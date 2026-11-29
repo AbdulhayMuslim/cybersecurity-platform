@@ -1,7 +1,30 @@
-import { Eye, MailWarning } from "lucide-react";
-import { eyebrow, heading, index, shell, split } from "./shared";
+import { Eye, Link2, MailWarning, TimerReset } from "lucide-react";
+import { SectionIntro, shell } from "./shared";
+
+const signals = [
+  { icon: Eye, title: "Check the sender", text: "Look closely at the address, not only the display name." },
+  { icon: TimerReset, title: "Question urgency", text: "Pressure and fear are common tricks used to stop you thinking." },
+  { icon: Link2, title: "Inspect links", text: "Preview the real destination before opening any link." },
+];
 
 export default function PhishingSection() {
-  const threats = [["Spoofed sender", "-left-6 top-[18%]"], ["Urgent language", "-right-8 top-[46%]"], ["Unknown attachment", "left-[8%] -bottom-5"]];
-  return <section id="phishing" className={`${shell} bg-[#873316]`}><span className={index}>01 / Spot the bait</span><div className={split}><div><p className={eyebrow}><MailWarning size={18} />Phishing defense</p><p className="mb-5 font-mono text-xs uppercase tracking-[.25em] text-white/40">Security / 01</p><h2 className={heading}>Pause before<br />you <em className="text-[#ffd05a] not-italic">click.</em></h2></div><div className="relative mx-auto w-[min(90%,43rem)] rotate-[3deg]"><div className="rounded-[2.3rem] bg-[#f7f1f1] p-8 text-[#251900] shadow-[34px_38px_0_rgba(76,25,9,.3)]"><div className="mb-7 border-b border-slate-300 pb-5 text-right font-mono text-xs text-slate-500">INBOX / ACTION REQUIRED</div><div className="flex items-center gap-4"><span className="grid size-16 place-items-center rounded-full bg-blue-100 text-xl font-bold text-sky-700">IT</span><div><strong className="block text-xl">Security Team</strong><span className="text-slate-500">support@secure-check.co</span></div><b className="ml-auto rounded-full bg-rose-100 px-4 py-2 font-mono text-xs text-rose-600">SUSPICIOUS</b></div><h3 className="mt-12 font-display text-3xl font-bold leading-tight">Your account will be locked today.</h3><p className="mt-6 text-xl leading-8 text-slate-500">We detected unusual activity. Confirm your password immediately to keep access.</p><button className="mt-9 w-full rounded-xl bg-[#e91e4d] py-4 text-xl font-bold text-white hover:bg-[#cc1742]">Verify account</button></div>{threats.map(([label, position]) => <span key={label} className={`absolute hidden items-center gap-3 rounded-xl bg-[#211800] px-5 py-4 font-bold text-[#ffd05a] shadow-[12px_12px_0_rgba(73,24,7,.25)] lg:inline-flex ${position}`}><Eye size={18} />{label}</span>)}</div></div></section>;
+  return <section id="phishing" className={`${shell} bg-surface/45`}>
+    <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[.8fr_1.2fr] lg:gap-20">
+      <div className="mx-auto w-full max-w-sm"><div className="relative aspect-[4/5]">
+        <div className="absolute inset-0 rotate-3 rounded-[2.25rem] bg-brand-secondary/15" />
+        <div className="absolute inset-0 -rotate-3 rounded-[2.25rem] border border-brand-primary/30 bg-brand-primary/10" />
+        <div className="absolute inset-3 overflow-hidden rounded-[1.7rem] border border-[var(--showcase-border)] bg-[var(--showcase-bg)] p-5 text-[var(--showcase-text)] shadow-xl">
+          <div className="flex items-center justify-between text-xs text-[var(--showcase-muted)]"><span>INBOX</span><span className="rounded-full bg-red-500/15 px-3 py-1 text-red-500 dark:text-red-300">Suspicious</span></div>
+          <div className="mt-8 flex items-center gap-3"><span className="grid size-11 place-items-center rounded-full bg-[var(--showcase-soft)] text-sm font-semibold">IT</span><div><p className="font-semibold">Security Team</p><p className="text-xs text-[var(--showcase-muted)]">support@secure-check.co</p></div></div>
+          <h3 className="mt-10 font-display text-2xl font-semibold">Your account will be locked today.</h3>
+          <p className="mt-4 text-sm leading-6 text-[var(--showcase-muted)]">Confirm your password immediately to keep access.</p>
+          <div className="mt-8 rounded-full bg-red-500 py-3 text-center text-sm font-semibold text-white">Verify account</div>
+          <div className="mt-6 flex items-center gap-2 rounded-2xl border border-amber-500/25 bg-amber-500/10 p-4 text-xs leading-5 text-amber-700 dark:text-amber-100"><MailWarning size={20} className="shrink-0" />This message uses urgency and an unfamiliar domain.</div>
+        </div>
+      </div></div>
+      <div><SectionIntro eyebrow="Phishing defense" icon={MailWarning} title={<>Pause before you click.</>} description="Phishing succeeds when a message feels more urgent than it feels suspicious. A ten-second check can protect your account." />
+        <div className="mt-9 grid gap-3 sm:grid-cols-3">{signals.map(({ icon: Icon, title, text }, index) => <article key={title} className={`group rounded-2xl border p-5 transition hover:-translate-y-1 hover:shadow-xl ${index === 1 ? "border-brand-primary bg-brand-primary text-brand-contrast shadow-lg shadow-brand-primary/15" : "border-border bg-background"}`}><span className={`grid size-10 place-items-center rounded-xl ${index === 1 ? "bg-brand-contrast/15" : "bg-brand-primary/10 text-brand-primary"}`}><Icon size={19} /></span><h3 className={`mt-6 font-display text-lg font-semibold ${index === 1 ? "text-brand-contrast" : "text-foreground"}`}>{title}</h3><p className={`mt-2 text-sm leading-6 ${index === 1 ? "text-brand-contrast/80" : "text-muted"}`}>{text}</p></article>)}</div>
+      </div>
+    </div>
+  </section>;
 }

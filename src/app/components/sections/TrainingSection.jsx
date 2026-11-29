@@ -1,7 +1,19 @@
-import { BadgeCheck, BookOpen, LockKeyhole, Network, Radar } from "lucide-react";
-import { eyebrow, heading, index, shell, split } from "./shared";
+import { BadgeCheck, BookOpen, Eye, Fingerprint, Network, ShieldCheck } from "lucide-react";
+import { shell } from "./shared";
+
+const steps = [
+  { icon: Eye, title: "Spot", text: "Learn the warning signs.", accent: "#f38022" },
+  { icon: Fingerprint, title: "Protect", text: "Secure your identity.", accent: "#a855f7" },
+  { icon: Network, title: "Connect", text: "Use networks safely.", accent: "#1e5aa8" },
+  { icon: BadgeCheck, title: "Practice", text: "Build lasting habits.", accent: "#22a06b" },
+];
 
 export default function TrainingSection() {
-  const lessons=[[BadgeCheck,"Phishing signals","+240 XP"],[LockKeyhole,"Password defense","08 MIN"],[Network,"Safe connections","LOCKED"]];
-  return <section id="training" className={`${shell} bg-[#08a8aa]`}><span className={index}>04 / Train your instincts</span><div className={split}><div className="mx-auto w-[min(90vw,39rem)] -rotate-2 rounded-lg bg-[#083a3a] p-8 text-white shadow-[22px_22px_0_rgba(6,85,84,.45)]"><div className="flex justify-between font-mono text-xs tracking-wider text-[#a8fff0]"><span className="flex gap-2"><Radar size={17} />READINESS CONSOLE</span><b className="rounded-full bg-[#a8fff0] px-3 py-1 text-[#083a3a]">LIVE</b></div><div className="mx-auto my-8 grid size-40 place-items-center rounded-full border-[14px] border-[#ffe26c] font-display text-5xl font-bold">92<small className="-mt-10 font-mono text-[.55rem] font-normal text-[#a8fff0]">READINESS</small></div>{lessons.map(([Icon,title,value], i)=><div key={title} className={`mt-3 flex items-center gap-4 rounded-2xl border p-4 ${i === 0 ? "border-yellow-300/60 bg-yellow-200/10" : "border-white/20 bg-white/5"}`}><Icon className="text-yellow-300" size={21}/><span className="flex-1 text-sm font-bold">{title}<small className="mt-1 block text-base font-normal text-white/55">{i === 0 ? "Mission complete" : i === 1 ? "Ready to begin" : "Next mission"}</small></span><b className="font-mono text-[.62rem] text-yellow-200">{value}</b></div>)}</div><div><p className={eyebrow}><BookOpen size={18} />Practical training</p><p className="mb-5 font-mono text-xs uppercase tracking-[.25em] text-white/40">Security / 04</p><h2 className={heading}>Learn it.<br />Practice it.<br /><em className="text-[#ffe67c] not-italic">Own it.</em></h2></div></div></section>;
+  return <section id="training" className={shell}>
+    <div className="mx-auto max-w-7xl">
+      <div className="grid items-end gap-8 lg:grid-cols-[1.1fr_.9fr]"><div><span className="inline-flex items-center gap-2 rounded-full bg-brand-primary/10 px-4 py-2 text-sm font-semibold text-brand-primary"><BookOpen size={16} />How training works</span><h2 className="mt-6 max-w-3xl font-display text-[clamp(2.8rem,5vw,4.75rem)] font-semibold leading-[.98] tracking-[-.06em] text-foreground">From awareness to confident action.</h2></div><p className="max-w-xl text-base leading-8 text-muted">Four focused stages make security easier to understand, remember, and use when it matters.</p></div>
+      <ol className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-4">{steps.map(({ icon: Icon, title, text, accent }, index) => <li key={title} className="group relative overflow-hidden rounded-[1.75rem] border border-border bg-surface p-6 shadow-[0_12px_35px_rgba(15,23,42,.05)] transition duration-300 hover:-translate-y-2 hover:shadow-xl" style={{ "--step": accent }}><span className="grid size-14 place-items-center rounded-2xl bg-(--step) text-white shadow-lg"><Icon size={24} /></span><p className="mt-8 text-sm font-semibold text-muted">Step {index + 1}</p><h3 className="mt-2 font-display text-2xl font-semibold text-foreground">{title}</h3><p className="mt-3 text-sm leading-7 text-muted">{text}</p><div className="mt-7 flex items-center gap-2 border-t border-border pt-5 text-xs font-medium text-foreground"><ShieldCheck size={15} style={{ color: accent }} />Practical and focused</div></li>)}</ol>
+      <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl border border-border bg-surface px-5 py-4 text-center sm:flex-row sm:text-left"><p className="text-sm text-muted"><strong className="text-foreground">No technical background needed.</strong> Start with what you already know.</p><a href="/login" className="rounded-full bg-foreground px-5 py-3 text-sm font-semibold text-background">Begin your first lesson</a></div>
+    </div>
+  </section>;
 }

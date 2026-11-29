@@ -1,9 +1,17 @@
-export const shell = "relative isolate grid min-h-svh snap-start items-center overflow-hidden px-[3vw] pb-8 pt-24 sm:px-[4.3vw]";
-export const split = "relative z-10 grid w-full items-center gap-10 md:grid-cols-2 md:gap-[5vw]";
-export const heading = "font-display text-[clamp(3rem,6.2vw,7.4rem)] font-extrabold leading-[.86] tracking-[-.065em] text-white";
-export const eyebrow = "mb-5 flex items-center gap-2 font-mono text-[.68rem] font-bold uppercase tracking-[.18em] text-white/70";
-export const index = "absolute right-[4.3vw] top-[14.5%] z-20 font-mono text-sm font-bold uppercase tracking-[.24em] text-white/70";
+export const shell = "relative isolate overflow-hidden px-5 py-20 sm:px-8 lg:py-28";
+export const split = "relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-20";
+export const heading = "font-display text-[clamp(2.6rem,5vw,4.75rem)] font-semibold leading-[.98] tracking-[-.065em] text-foreground";
+export const eyebrow = "inline-flex items-center gap-2 rounded-full bg-brand-primary/10 px-4 py-2 text-sm font-semibold text-brand-primary";
+export const index = "sr-only";
 
 export function Atmosphere({ diagonal = false }) {
   return diagonal ? <div className="pointer-events-none absolute inset-0 -z-10 opacity-25 [background-image:repeating-linear-gradient(135deg,transparent_0,transparent_96px,rgba(5,64,54,.35)_97px,rgba(5,64,54,.35)_99px)]" aria-hidden="true" /> : null;
+}
+
+export function SectionIntro({ eyebrow: label, icon: Icon, title, description, centered = false }) {
+  return <div className={centered ? "mx-auto flex max-w-3xl flex-col items-center text-center" : "flex flex-col items-start"}>
+    <span className={eyebrow}>{Icon ? <Icon size={16} /> : null}{label}</span>
+    <h2 className={`${heading} mt-5`}>{title}</h2>
+    {description ? <p className="mt-5 max-w-2xl text-base leading-7 text-muted sm:text-lg sm:leading-8">{description}</p> : null}
+  </div>;
 }

@@ -45,7 +45,7 @@ export default function SectionDots() {
   }, [active]);
 
   return (
-    <nav className="fixed right-[2.8vw] top-1/2 z-[60] flex -translate-y-1/2 flex-col gap-5" aria-label="Section navigation">
+    <nav className="fixed right-[2.8vw] top-1/2 z-[60] hidden -translate-y-1/2 flex-col gap-5 lg:flex" aria-label="Section navigation">
       {sections.map(({ id, title }, index) => (
         <a
           key={id}
@@ -54,8 +54,8 @@ export default function SectionDots() {
           aria-label={`Go to ${title}`}
           aria-current={active === index ? "step" : undefined}
         >
-          <span className={`rounded-full border border-white/85 transition-all duration-300 ${active === index ? "size-4 bg-white shadow-[0_0_14px_white]" : "size-2 group-hover:bg-white/80"}`} />
-          <b className="invisible absolute right-7 top-1/2 w-max -translate-y-1/2 translate-x-1 rounded-lg border border-white/20 bg-slate-950/80 px-3 py-2 font-mono text-[.65rem] text-white opacity-0 backdrop-blur transition-all group-hover:visible group-hover:translate-x-0 group-hover:opacity-100">{title}</b>
+          <span className={`rounded-full border border-[#171717]/60 transition-all duration-300 ${active === index ? "size-4 bg-[#f38022] shadow-[0_0_14px_rgba(243,128,34,.45)]" : "size-2 group-hover:bg-[#f38022]"}`} />
+          <b className="invisible absolute right-7 top-1/2 w-max -translate-y-1/2 translate-x-1 rounded-lg border border-black/10 bg-[#faf9f6]/95 px-3 py-2 font-mono text-[.65rem] text-[#171717] opacity-0 shadow-lg backdrop-blur transition-all group-hover:visible group-hover:translate-x-0 group-hover:opacity-100">{title}</b>
         </a>
       ))}
     </nav>

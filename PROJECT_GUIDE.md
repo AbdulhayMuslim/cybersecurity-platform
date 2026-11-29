@@ -13,7 +13,7 @@ The reusable rules and structure conventions below come from `globalvision-websi
 5. The required composition is `reusable components → sections → pages`. Detailed markup, styling, data presentation, and behavior belong in reusable components and sections. Pages only import and compose sections.
 6. Do not use CSS outlines or Tailwind ring utilities on clickable elements. Use accessible brand-appropriate background, border, shadow, opacity, or color changes for hover and focus feedback.
 7. In mobile view, center every practical element, text block, image, control, and content group unless doing so would reduce usability, comprehension, accessibility, or form completion.
-8. Use the approved AM Security brand colors: primary blue `#0091DE` and secondary green `#6EB102`. Do not change them without explicit user confirmation.
+8. Use the approved AM Security brand colors: primary blue `#0091DE` and secondary green `#6EB102`. In dark mode, map primary-color usage to the secondary green palette while preserving the light-mode blue palette. Do not change these colors without explicit user confirmation.
 9. Use Lucide React for general interface icons. Use React Icons only for social-media brand icons.
 10. Keep the codebase modular and maintainable. Reuse components and structured content instead of duplicating markup.
 11. Do not add a dependency when the existing stack can implement the requirement clearly. Every dependency needs an active use case, active maintenance, and no overlap with existing tools.
@@ -192,6 +192,9 @@ Use the `@/*` alias for imports that cross multiple directories and relative imp
 - Do not create a component merely to hide one line of markup.
 - Convert repeated controls, cards, headings, labels, icons, fields, media, and content patterns into reusable components.
 - Never duplicate headers, footers, navigation, overlays, or page shells inside pages.
+- Shared headers must use an inline navigation at `lg` and above and an accessible collapsible navigation below `lg` when the full menu cannot fit. Compact navigation must expose the same destinations, close after selection and on Escape, report `aria-expanded`/`aria-controls`, remain scrollable on short screens, and keep primary actions available at every breakpoint.
+- Responsive menus should follow the Global Vision off-canvas pattern: a full-screen `bg-black/50` backdrop, a left-side `w-3/4 md:w-1/2` drawer with one navigation item per row, `translate-x` transitions around 300ms, body-scroll locking while open, focus restoration on Escape/close, and `motion-reduce` fallbacks. Keep the drawer mounted during transitions and animate menu icons with opacity/rotate/scale instead of abruptly replacing them.
+- Section navigation must use a shared `useActiveSection` IntersectionObserver hook with `rootMargin: "-18% 0px -72%"`, mark the visible section with `aria-current="location"`, and share the active color/underline state across desktop and compact menus.
 
 ### Hooks and data
 
@@ -256,8 +259,18 @@ Shared branding colors, fonts, light and dark class colors, and necessary global
 
 - `src/app/globals.css` is the only global stylesheet for the public application.
 - Keep Tailwind import/setup, font mappings, semantic design tokens, explicit `.light` and `.dark` theme palettes, focus behavior, selection styling, and minimal document defaults there.
-- Keep theme-dependent colors inside `.light` and `.dark`; do not duplicate them in `:root` or scatter them through component CSS.
+- Keep theme-dependent colors in the explicit `.light` and `.dark` palettes. `:root` may share the light fallback declaration, but components must not scatter or redefine theme values.
 - Keep font variables and other theme-independent values separate from theme palettes.
+- Choose theme persistence according to the rendering architecture; never use request APIs such as `cookies()` in a project configured with Next.js `output: "export"`.
+- For static exports, persist `light` or `dark` in localStorage and use a small client component with `useServerInsertedHTML` to emit the bootstrap as a native inline head script. This produces the parser-blocking behavior required for a flash-free first paint without rendering a raw script during client React rendering.
+- Do not assume Next.js `Script` with `strategy="beforeInteractive"` is parser-blocking in exported output. Verify the emitted HTML: the initializer must appear as an immediately executable `<script>...</script>`, not as a queued `self.__next_s.push(...)` instruction.
+- The static initializer must follow the Abdullah website pattern: read `theme-bootstrap-mode` with `theme` as a compatibility fallback, validate the value, fall back to the operating-system preference, then synchronously set the root class, `data-theme`, and `colorScheme` before `<body>` is parsed. Add `suppressHydrationWarning` only to `<html>` because that class difference is intentional.
+- For request-time SSR projects, a server-readable cookie may instead be validated in the root layout and rendered directly as the `<html>` class. Do not copy the SSR cookie approach into a static-export project.
+- Theme controls must update the root class, `colorScheme`, and the persistence mechanism used by the current architecture together.
+- Do not apply the theme in `useEffect`, reverse the default palettes, hide the page, or use transitions to conceal a flash. These workarounds cause opposite-theme flashes or hydration problems.
+- Keep font variable classes on `<body>` so the theme initializer exclusively owns the dynamic theme class on `<html>`.
+- Keep `:root` aligned with the normal light fallback and define explicit `.light` and `.dark` palettes. Do not reverse palette defaults as a flash workaround.
+- In dark mode, `--brand-primary` must use the approved secondary green values; in light mode, `--brand-primary` must use the approved primary blue values.
 - Use semantic variables in `body`, Tailwind theme mappings, and shared global behavior; components should consume semantic utilities or tokens rather than redefine global colors.
 - Keep detailed component styling in JSX with Tailwind utilities. Do not turn `globals.css` into a component stylesheet.
 - Preserve reduced-motion behavior and accessible focus feedback in the global stylesheet.

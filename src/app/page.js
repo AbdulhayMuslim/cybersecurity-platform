@@ -1,5 +1,4 @@
 import Header from "./components/layout/Header";
-import SectionDots from "./components/ui/SectionDots";
 import ContactSection from "./components/sections/ContactSection";
 import HeroSection from "./components/sections/HeroSection";
 import NetworkSection from "./components/sections/NetworkSection";
@@ -9,9 +8,8 @@ import TrainingSection from "./components/sections/TrainingSection";
 
 export default function HomePage() {
   return (
-    <main className="overflow-clip bg-[#07111f] text-slate-50 [scroll-snap-type:y_mandatory]">
+    <main className="overflow-clip bg-background text-foreground transition-colors duration-300">
       <Header />
-      <SectionDots />
       <HeroSection />
       <PhishingSection />
       <PasswordSection />

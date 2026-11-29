@@ -1,6 +1,18 @@
-import { Fingerprint, LockKeyhole, Zap } from "lucide-react";
-import { Atmosphere, eyebrow, heading, index, shell, split } from "./shared";
+import { Fingerprint, KeyRound, LockKeyhole, ShieldCheck } from "lucide-react";
+import { SectionIntro, shell } from "./shared";
+
+const practices = [
+  { icon: KeyRound, title: "Use a manager", text: "Let a password manager create and remember strong passwords for you.", tags: ["Encrypted", "Convenient"] },
+  { icon: Fingerprint, title: "Turn on MFA", text: "Add a second check so a stolen password is not enough to sign in.", tags: ["Authenticator", "Passkeys"], featured: true },
+  { icon: LockKeyhole, title: "Keep each one unique", text: "Never reuse a password across important accounts and services.", tags: ["No reuse", "16+ characters"] },
+];
 
 export default function PasswordSection() {
-  return <section id="passwords" className={`${shell} bg-[#177c73] text-[#102900]`}><Atmosphere diagonal /><span className={index}>02 / Build the lock</span><div className={split}><div className="relative mx-auto grid aspect-square w-[min(76vw,41rem)] place-items-center"><div className="absolute inset-[3%] rounded-full border border-[#194f41]" /><div className="absolute inset-[15%] rounded-full border border-dashed border-[#194f41]/60" /><div className="relative grid size-[44%] place-items-center rounded-[4rem] bg-[#102d00] text-[#a8ffe9] shadow-[24px_24px_0_rgba(16,69,55,.5),0_0_55px_rgba(142,255,226,.15)]"><Fingerprint className="size-[42%]" strokeWidth={1.7} /></div><div className="absolute -bottom-[2%] right-[-7%] w-[48%] rounded-3xl bg-[#122f00] p-6 text-white shadow-[18px_18px_0_rgba(15,68,51,.55)]"><span className="font-mono text-xs uppercase tracking-wider">Strength</span><div className="mt-5 grid grid-cols-4 gap-1">{[0,1,2,3].map(item => <i key={item} className="h-2 rounded-full bg-[#c9ff71]" />)}</div><div className="mt-3 h-5 bg-[#c9ff71]" /></div></div><div><p className={`${eyebrow} text-white/85`}><LockKeyhole size={18} />Password security</p><p className="mb-5 font-mono text-xs uppercase tracking-[.25em] text-[#153e2f]">Security / 02</p><h2 className={`${heading} !text-[#102900]`}>Long. Unique.<br /><em className="text-[#abffe9] not-italic">Locked down.</em></h2><div className="mt-10 grid gap-5 text-lg font-bold text-white"><span className="flex items-center gap-3"><Zap className="text-fuchsia-300" size={22} />Use a password manager</span><span className="flex items-center gap-3"><Fingerprint className="text-fuchsia-300" size={22} />Turn on MFA</span></div></div></div></section>;
+  return <section id="passwords" className={shell}>
+    <div className="mx-auto max-w-7xl">
+      <SectionIntro centered eyebrow="Password security" icon={LockKeyhole} title={<>Three habits. Much stronger accounts.</>} description="Good password security should feel simple. Use the right tools once, then let them protect you every day." />
+      <div className="mt-12 grid gap-5 lg:grid-cols-3">{practices.map(({ icon: Icon, title, text, tags, featured }) => <article key={title} className={`relative overflow-hidden rounded-[2rem] border p-7 shadow-[0_18px_50px_rgba(15,23,42,.06)] transition hover:-translate-y-1 ${featured ? "border-brand-primary bg-brand-primary text-brand-contrast" : "border-border bg-surface"}`}><div className={`grid size-14 place-items-center rounded-2xl ${featured ? "bg-brand-contrast/15" : "bg-brand-primary/10 text-brand-primary"}`}><Icon size={25} /></div><h3 className={`mt-8 font-display text-2xl font-semibold ${featured ? "text-brand-contrast" : "text-foreground"}`}>{title}</h3><p className={`mt-3 min-h-20 text-sm leading-7 ${featured ? "text-brand-contrast/80" : "text-muted"}`}>{text}</p><div className={`mt-7 flex flex-wrap gap-2 border-t pt-5 ${featured ? "border-brand-contrast/20" : "border-border"}`}>{tags.map(tag => <span key={tag} className={`rounded-full px-3 py-1.5 text-xs font-medium ${featured ? "bg-brand-contrast/10" : "bg-background text-muted"}`}>{tag}</span>)}</div></article>)}</div>
+      <div className="mt-8 flex items-center justify-center gap-3 rounded-2xl border border-border bg-surface px-5 py-4 text-center text-sm text-muted"><ShieldCheck size={20} className="text-brand-primary" /><span><strong className="text-foreground">Best first step:</strong> enable MFA on your email account today.</span></div>
+    </div>
+  </section>;
 }
