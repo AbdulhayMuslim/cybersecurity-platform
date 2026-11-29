@@ -8,10 +8,11 @@ export function Atmosphere({ diagonal = false }) {
   return diagonal ? <div className="pointer-events-none absolute inset-0 -z-10 opacity-25 [background-image:repeating-linear-gradient(135deg,transparent_0,transparent_96px,rgba(5,64,54,.35)_97px,rgba(5,64,54,.35)_99px)]" aria-hidden="true" /> : null;
 }
 
-export function SectionIntro({ eyebrow: label, icon: Icon, title, description, centered = false }) {
-  return <div className={centered ? "mx-auto flex max-w-3xl flex-col items-center text-center" : "flex flex-col items-start"}>
+export function SectionIntro({ eyebrow: label, icon: Icon, title, description, centered = false, responsiveCentered = false }) {
+  const alignment = centered ? "mx-auto flex max-w-3xl flex-col items-center text-center" : responsiveCentered ? "flex flex-col items-center text-center lg:items-start lg:text-left" : "flex flex-col items-start";
+  return <div className={alignment}>
     <span className={eyebrow}>{Icon ? <Icon size={16} /> : null}{label}</span>
     <h2 className={`${heading} mt-5`}>{title}</h2>
-    {description ? <p className="mt-5 max-w-2xl text-base leading-7 text-muted sm:text-lg sm:leading-8">{description}</p> : null}
+    {description ? <p className="mt-5 max-w-2xl text-sm leading-6 text-muted sm:text-base sm:leading-7">{description}</p> : null}
   </div>;
 }

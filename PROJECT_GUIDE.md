@@ -26,6 +26,7 @@ The reusable rules and structure conventions below come from `globalvision-websi
 18. Code genuinely reused by routes and features belongs under `src/app/shared/`.
 19. Use semantic HTML, accessible names, keyboard interaction, and visible focus feedback.
 20. Do not describe planned functionality as implemented.
+21. Keep user-facing website copy natural and conversational. Avoid unnecessary hyphenated phrases in visible text; use clear wording or commas instead. Keep hyphens in technical identifiers, URLs, CSS classes, and other code syntax where required.
 
 ## Mandatory File Structure Pattern
 
