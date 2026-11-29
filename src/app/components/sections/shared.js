@@ -1,6 +1,6 @@
-export const shell = "relative isolate overflow-hidden px-5 py-20 sm:px-8 lg:py-28";
+export const shell = "relative isolate overflow-hidden px-5 py-16 sm:px-8 lg:py-20";
 export const split = "relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-20";
-export const heading = "font-display text-[clamp(2.6rem,5vw,4.75rem)] font-semibold leading-[.98] tracking-[-.065em] text-foreground";
+export const heading = "font-display text-[clamp(2.2rem,5vw,4.75rem)] font-semibold leading-[.98] tracking-[-.065em] text-foreground sm:text-[clamp(2.6rem,5vw,4.75rem)]";
 export const eyebrow = "inline-flex items-center gap-2 rounded-full bg-brand-primary/10 px-4 py-2 text-sm font-semibold text-brand-primary";
 export const index = "sr-only";
 
