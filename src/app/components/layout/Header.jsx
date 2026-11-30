@@ -29,7 +29,7 @@ export default function Header() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between overflow-hidden rounded-none border border-white/60 border-x-0 border-t-0 border-b-white/60 bg-[linear-gradient(115deg,rgb(255_255_255_/.48),rgb(255_255_255_/.13)_46%,rgb(255_255_255_/.38)),color-mix(in_srgb,var(--page-bg)_38%,transparent)] px-3 shadow-[0_10px_36px_rgb(20_20_20_/.055),inset_0_1px_0_rgb(255_255_255_/.9),inset_0_-1px_0_rgb(255_255_255_/.22)] backdrop-blur-[32px] backdrop-saturate-[2.05] sm:px-5 md:px-8 dark:border-white/15 dark:bg-[linear-gradient(110deg,rgb(255_255_255_/.09),rgb(10_10_10_/.34)_48%,rgb(255_255_255_/.055))] dark:shadow-[0_12px_36px_rgb(0_0_0_/.42),0_2px_8px_rgb(0_0_0_/.24),inset_0_1px_0_rgb(255_255_255_/.16)]">
+      <div className="flex h-16 w-full items-center justify-between overflow-visible rounded-none border border-white/60 bg-[linear-gradient(115deg,rgb(255_255_255_/.48),rgb(255_255_255_/.13)_46%,rgb(255_255_255_/.38)),color-mix(in_srgb,var(--page-bg)_38%,transparent)] px-3 shadow-[0_10px_36px_rgb(20_20_20_/.055),inset_0_1px_0_rgb(255_255_255_/.9),inset_0_-1px_0_rgb(255_255_255_/.22)] backdrop-blur-[32px] backdrop-saturate-[2.05] sm:px-5 md:px-8 dark:border-white/15 dark:bg-[linear-gradient(110deg,rgb(255_255_255_/.09),rgb(10_10_10_/.34)_48%,rgb(255_255_255_/.055))] dark:shadow-[0_12px_36px_rgb(0_0_0_/.42),0_2px_8px_rgb(0_0_0_/.24),inset_0_1px_0_rgb(255_255_255_/.16)]">
         <a href="#top" onClick={() => setMenuOpen(false)} className="group flex shrink-0 items-center gap-2.5">
           <Image src="/site logo.webp" alt="AM Security" width={150} height={29} priority className="h-auto w-32 object-contain sm:w-36" />
         </a>

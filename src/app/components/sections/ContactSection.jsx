@@ -9,7 +9,7 @@ import { shell } from "./shared";
 
 export default function ContactSection() {
   return (
-    <section id="contact" className={`${shell} !pb-4`}>
+    <section id="contact" className={`${shell} pb-4!`}>
       <div className="mx-auto mb-10 flex max-w-4xl flex-col items-center text-center">
         <span className="inline-flex items-center gap-2 rounded-full bg-brand-primary/10 px-4 py-2 text-sm font-semibold text-brand-primary">
           <ShieldCheck size={16} />
@@ -21,31 +21,31 @@ export default function ContactSection() {
       </div>
       <div className="mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] border border-border bg-surface shadow-[0_30px_90px_rgba(15,23,42,.12)]">
         <div className="grid lg:grid-cols-[.9fr_1.1fr]">
-          <div className="relative overflow-hidden bg-[var(--showcase-soft)] p-7 text-center text-[var(--showcase-text)] sm:p-10 lg:p-12 lg:text-left">
+          <div className="relative overflow-hidden bg-(--showcase-soft p-7 text-center text-(--showcase-text) sm:p-10 lg:p-12 lg:text-left">
             <div className="absolute -bottom-28 -left-20 size-72 rounded-full bg-brand-primary/25 blur-[70px]" />
             <div className="relative flex flex-col items-center lg:items-start">
-              <span className="rounded-full border border-[var(--showcase-border)] bg-[var(--showcase-bg)]/60 px-3 py-2 text-sm">
+              <span className="rounded-full border border-(--showcase-border) bg-(--showcase-bg)/60 px-3 py-2 text-sm">
                 Training is available
               </span>
               <h3 className="mt-8 max-w-md font-display text-3xl font-semibold leading-tight sm:text-4xl">
                 Build your security confidence one lesson at a time.
               </h3>
-              <p className="mt-5 max-w-md text-sm leading-6 text-[var(--showcase-muted)] sm:text-base sm:leading-7">
+              <p className="mt-5 max-w-md text-sm leading-6 text-(--showcase-muted) sm:text-base sm:leading-7">
                 Short lessons, clear examples, and practical habits you can use
                 right away.
               </p>
               <div className="mt-10 grid grid-cols-2 gap-3 text-left">
-                <div className="rounded-2xl border border-[var(--showcase-border)] bg-[var(--showcase-bg)]/55 p-4">
+                <div className="rounded-2xl border border-(--showcase-border) bg-(--showcase-bg)/55 p-4">
                   <Clock3 className="text-brand-secondary" />
                   <p className="mt-3 font-semibold">Short lessons</p>
-                  <p className="mt-1 text-sm text-[var(--showcase-muted)]">
+                  <p className="mt-1 text-sm text-(--showcase-muted)">
                     Learn at your own pace
                   </p>
                 </div>
-                <div className="rounded-2xl border border-[var(--showcase-border)] bg-[var(--showcase-bg)]/55 p-4">
+                <div className="rounded-2xl border border-(--showcase-border) bg-(--showcase-bg)/55 p-4">
                   <MessageCircle className="text-brand-secondary" />
                   <p className="mt-3 font-semibold">Clear guidance</p>
-                  <p className="mt-1 text-sm text-[var(--showcase-muted)]">
+                  <p className="mt-1 text-sm text-(--showcase-muted)">
                     No confusing jargon
                   </p>
                 </div>
