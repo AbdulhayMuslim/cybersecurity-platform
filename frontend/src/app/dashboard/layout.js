@@ -1,4 +1,4 @@
-import DashboardShell from "./components/DashboardShell";
+import DashboardShell from "@/components/student/DashboardShell";
 
 export const metadata = {
   title: "Student dashboard | AM Security",

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, UserPlus } from "lucide-react";
-import PasswordInput from "../shared/PasswordInput";
-import ThemeSwitcher from "../shared/ThemeSwitcher";
+import PasswordInput from "@/components/shared/PasswordInput";
+import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
 
 export const metadata = {
   title: "Create an account | AM Security",

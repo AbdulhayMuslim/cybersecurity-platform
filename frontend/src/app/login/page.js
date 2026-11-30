@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import ThemeSwitcher from "../shared/ThemeSwitcher";
-import PasswordInput from "../shared/PasswordInput";
+import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
+import PasswordInput from "@/components/shared/PasswordInput";
 
 export const metadata = {
   title: "Sign in | AM Security",

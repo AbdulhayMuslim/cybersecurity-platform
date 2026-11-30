@@ -15,7 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import ThemeSwitcher from "../../shared/ThemeSwitcher";
+import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
 
 const navigation = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },

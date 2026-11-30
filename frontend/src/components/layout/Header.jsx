@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { Menu, UserRound, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import ThemeSwitcher from "../../shared/ThemeSwitcher";
+import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
 import NavMenu from "./NavMenu";
 
 export default function Header() {

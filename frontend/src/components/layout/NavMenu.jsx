@@ -7,7 +7,7 @@ import {
   Network,
   ShieldAlert,
 } from "lucide-react";
-import useActiveSection from "../../shared/hooks/useActiveSection";
+import useActiveSection from "@/hooks/useActiveSection";
 
 const navigationItems = [
   ["#top", "Home", House],
