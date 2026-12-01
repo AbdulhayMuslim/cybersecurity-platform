@@ -3,10 +3,10 @@
 
 :root, .light {
   color-scheme: light;
-  --brand-primary: #0091de;
-  --brand-primary-hover: #007fc4;
-  --brand-secondary: #6eb102;
-  --brand-secondary-hover: #5f9800;
+  --brand-primary: #f38022;
+  --brand-primary-hover: #d96d12;
+  --brand-secondary: #78adff;
+  --brand-secondary-hover: #5f96e6;
   --brand-contrast: #ffffff;
   --page-bg: #faf9f6;
   --surface: #ffffff;
@@ -22,10 +22,10 @@
 
 .dark {
   color-scheme: dark;
-  --brand-primary: #6eb102;
-  --brand-primary-hover: #5f9800;
-  --brand-secondary: #0091de;
-  --brand-secondary-hover: #007fc4;
+  --brand-primary: #f38022;
+  --brand-primary-hover: #d96d12;
+  --brand-secondary: #78adff;
+  --brand-secondary-hover: #5f96e6;
   --brand-contrast: #10243e;
   --page-bg: #2a2d33;
   --surface: #343840;
@@ -60,6 +60,14 @@ html { background: var(--page-bg); scroll-behavior: smooth; }
 body { margin: 0; overflow-x: hidden; background: var(--page-bg); color: var(--text-primary); font-family: var(--font-inter), sans-serif; -webkit-font-smoothing: antialiased; transition: background-color 300ms ease, color 300ms ease; }
 button, a, input { transition-duration: 250ms; }
 ::selection { background: rgb(0 145 222 / .32); color: #fff; }
+
+.dashboard-spacing .grid.gap-6 { gap: 1rem; }
+.dashboard-spacing .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+.dashboard-spacing form > .border-t { border-top-width: 0; }
+.dashboard-spacing form > .p-5 { padding-top: 0.25rem; }
+.dashboard-spacing .uppercase { display: none; }
+.dashboard-spacing a:focus,
+.dashboard-spacing button:focus { outline: none; }
 
 @keyframes float { 50% { transform: translateY(-10px); } }
 @keyframes hero-card-float { 0%, 100% { transform: translateY(0) rotate(var(--card-rotation)); } 50% { transform: translateY(-9px) rotate(var(--card-rotation)); } }

@@ -6,28 +6,43 @@ import { usePathname } from "next/navigation";
 import {
   Award,
   BookOpen,
+  Flame,
   LayoutDashboard,
   LogOut,
   Menu,
-  ShieldCheck,
+  Settings,
   TrendingUp,
   UserRound,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
+import ThemeSwitcher, { headerIconButton } from "@/components/shared/ThemeSwitcher";
 
 const navigation = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/lessons", label: "My lessons", icon: BookOpen },
   { href: "/dashboard/progress", label: "Progress", icon: TrendingUp },
   { href: "/dashboard/achievements", label: "Achievements", icon: Award },
-  { href: "/dashboard/profile", label: "Profile", icon: UserRound },
+  { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
 export default function DashboardShell({ children }) {
   const pathname = usePathname();
+  const normalizedPathname = pathname.replace(/\/+$/, "") || "/";
   const [menuOpen, setMenuOpen] = useState(false);
+  const [studentName, setStudentName] = useState(() => {
+    if (typeof window === "undefined") return "Alex Student";
+    try {
+      const stored = window.localStorage.getItem("am-security-profile");
+      return stored ? JSON.parse(stored).name || "Alex Student" : "Alex Student";
+    } catch { return "Alex Student"; }
+  });
+
+  useEffect(() => {
+    const updateName = (event) => setStudentName(event.detail?.name || "Alex Student");
+    window.addEventListener("am-profile-updated", updateName);
+    return () => window.removeEventListener("am-profile-updated", updateName);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -38,7 +53,7 @@ export default function DashboardShell({ children }) {
 
   const sidebar = (
     <div className="flex h-full flex-col">
-      <div className="flex h-20 items-center justify-between border-b border-border px-5">
+      <div className="flex h-16 items-center justify-between border-b border-border px-5">
         <Link href="/" aria-label="AM Security home">
           <Image
             src="/site logo.webp"
@@ -51,7 +66,7 @@ export default function DashboardShell({ children }) {
         </Link>
         <button
           type="button"
-          className="grid size-10 place-items-center rounded-xl border border-border text-muted hover:text-foreground lg:hidden"
+          className="grid size-10 place-items-center rounded-xl border border-border text-muted transition-colors duration-200 hover:text-foreground lg:hidden"
           onClick={() => setMenuOpen(false)}
           aria-label="Close dashboard menu"
         >
@@ -59,12 +74,14 @@ export default function DashboardShell({ children }) {
         </button>
       </div>
 
-      <nav className="flex-1 space-y-1.5 px-3 py-6" aria-label="Dashboard navigation">
+      <nav className="flex-1 space-y-1.5 px-3 py-5" aria-label="Dashboard navigation">
         <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-[.18em] text-muted">
           Learning space
         </p>
         {navigation.map(({ href, label, icon: Icon }) => {
-          const active = href === "/dashboard" ? pathname === href : pathname.startsWith(href);
+          const active = href === "/dashboard"
+            ? normalizedPathname === href
+            : normalizedPathname.startsWith(href);
           return (
             <Link
               key={href}
@@ -73,7 +90,7 @@ export default function DashboardShell({ children }) {
               className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${
                 active
                   ? "bg-brand-primary text-white shadow-[0_8px_24px_rgb(0_145_222_/.22)] dark:text-brand-contrast"
-                  : "text-muted hover:bg-brand-primary/10 hover:text-foreground"
+                  : "text-muted transition-colors duration-200 hover:bg-brand-primary/10 hover:text-foreground"
               }`}
             >
               <Icon size={19} />
@@ -84,15 +101,9 @@ export default function DashboardShell({ children }) {
       </nav>
 
       <div className="border-t border-border p-3">
-        <div className="mb-3 rounded-2xl bg-brand-secondary/10 p-4">
-          <div className="flex items-center gap-2 font-display text-sm font-bold">
-            <ShieldCheck size={18} className="text-brand-secondary" /> Security streak
-          </div>
-          <p className="mt-2 text-xs leading-5 text-muted">You have trained 5 days in a row.</p>
-        </div>
         <Link
           href="/login"
-          className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted hover:bg-red-500/10 hover:text-red-500"
+          className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted transition-colors duration-200 hover:bg-red-500/10 hover:text-red-500"
         >
           <LogOut size={19} /> Sign out
         </Link>
@@ -102,7 +113,7 @@ export default function DashboardShell({ children }) {
 
   return (
     <div className="min-h-svh bg-background text-foreground">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-border bg-surface lg:block">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-border bg-gray-100 dark:border-white/10 dark:bg-gray-800 lg:block">
         {sidebar}
       </aside>
 
@@ -113,13 +124,13 @@ export default function DashboardShell({ children }) {
         className={`fixed inset-0 z-40 bg-black/45 backdrop-blur-sm transition lg:hidden ${menuOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
       />
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-[min(19rem,85vw)] border-r border-border bg-surface shadow-2xl transition-transform lg:hidden ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-50 w-[min(19rem,85vw)] border-r border-border bg-gray-100 shadow-2xl transition-transform dark:border-white/10 dark:bg-gray-800 lg:hidden ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
         {sidebar}
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-border bg-background/85 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-gray-100 px-4 backdrop-blur-xl dark:border-white/10 dark:bg-gray-800 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -130,27 +141,35 @@ export default function DashboardShell({ children }) {
               <Menu size={20} />
             </button>
             <div>
-              <p className="font-display text-base font-bold sm:text-lg">Student dashboard</p>
-              <p className="hidden text-xs text-muted sm:block">Learn, practice, and track your growth.</p>
+              <p className="font-display text-base font-bold uppercase tracking-[.08em] sm:text-lg">Student dashboard</p>
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex h-10 items-center gap-1.5 rounded-full bg-brand-primary/10 px-2.5 text-xs font-bold text-brand-primary sm:gap-2 sm:px-3">
+              <Flame size={16} />
+              <span className="hidden sm:inline">5 day streak</span>
+              <span className="sm:hidden">5d</span>
+            </div>
             <ThemeSwitcher />
             <Link
               href="/dashboard/profile"
-              className="flex items-center gap-3 rounded-full border border-border bg-surface p-1.5 pr-3 hover:border-brand-primary"
+              aria-label={`Open profile for ${studentName}`}
+              className={`${headerIconButton} group relative`}
             >
-              <span className="grid size-8 place-items-center rounded-full bg-brand-primary text-sm font-bold text-white dark:text-brand-contrast">
-                AS
-              </span>
-              <span className="hidden text-left sm:block">
-                <span className="block text-xs font-semibold">Alex Student</span>
-                <span className="block text-[.6875rem] text-muted">Level 4</span>
+              <Image
+                src="/assets/images/avatar.png"
+                alt=""
+                width={24}
+                height={24}
+                className="size-6 scale-[1.5] rounded-full object-contain"
+              />
+              <span className="pointer-events-none absolute right-0 top-[calc(100%+0.6rem)] z-50 translate-y-1 whitespace-nowrap rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-foreground opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                {studentName}
               </span>
             </Link>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[90rem] p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-[90rem] px-4 pb-4 pt-2 sm:px-6 sm:pb-6 sm:pt-3 lg:px-8 lg:pb-8 lg:pt-4">{children}</main>
       </div>
     </div>
   );

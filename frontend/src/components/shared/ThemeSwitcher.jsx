@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
+
+export const headerIconButton = "grid size-10 shrink-0 place-items-center rounded-full border border-border bg-surface p-0 text-muted outline-none transition hover:-translate-y-px hover:border-brand-primary hover:bg-brand-primary/10 hover:text-brand-primary focus-visible:border-brand-primary active:scale-[.97]";
 
 export default function ThemeSwitcher() {
   const theme = useSyncExternalStore(
@@ -12,8 +14,6 @@ export default function ThemeSwitcher() {
     () => (document.documentElement.classList.contains("dark") ? "dark" : "light"),
     () => "light",
   );
-  const [hovered, setHovered] = useState(false);
-
   const toggleTheme = () => {
     const root = document.documentElement;
     const next = root.classList.contains("dark") ? "light" : "dark";
@@ -27,16 +27,12 @@ export default function ThemeSwitcher() {
   };
 
   const isDark = theme === "dark";
-  const colors = "border-border bg-surface text-muted hover:bg-brand-primary/10 hover:text-brand-primary dark:border-white/20 dark:bg-white/10";
-
   return (
     <button
       type="button"
       suppressHydrationWarning
       onClick={toggleTheme}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className={`grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border p-0 font-normal outline-none transition-all duration-250 ${colors} ${hovered ? "-translate-y-px" : ""}`}
+      className={`${headerIconButton} cursor-pointer font-normal dark:border-white/20 dark:bg-white/10`}
       aria-label="Toggle color theme"
       title="Toggle theme"
     >

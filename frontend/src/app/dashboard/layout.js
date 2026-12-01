@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function DashboardLayout({ children }) {
-  return <DashboardShell>{children}</DashboardShell>;
+  return <div className="dashboard-spacing"><DashboardShell>{children}</DashboardShell></div>;
 }

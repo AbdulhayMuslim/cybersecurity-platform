@@ -2,9 +2,9 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   Award,
+  Brain,
   BookOpen,
   CheckCircle2,
-  Clock3,
   Flame,
   LockKeyhole,
   Play,
@@ -13,18 +13,20 @@ import {
   Target,
   Trophy,
 } from "lucide-react";
+import { Breadcrumbs } from "@/components/student/LearningUI";
+import ActivityRange from "@/components/student/ActivityRange";
 
 const stats = [
-  { label: "Lessons complete", value: "12", note: "of 20 lessons", icon: BookOpen, color: "text-brand-primary", bg: "bg-brand-primary/10" },
-  { label: "Learning time", value: "6.5h", note: "+45 min this week", icon: Clock3, color: "text-violet-500", bg: "bg-violet-500/10" },
-  { label: "Points earned", value: "1,280", note: "220 to next level", icon: Star, color: "text-amber-500", bg: "bg-amber-500/10" },
-  { label: "Current streak", value: "5 days", note: "Personal best: 8", icon: Flame, color: "text-orange-500", bg: "bg-orange-500/10" },
+  { label: "Lessons complete", value: "7", note: "of 20 lessons", icon: BookOpen, color: "text-brand-primary", bg: "bg-brand-primary/10", visual: "lessons" },
+  { label: "Average quiz score", value: "86%", note: "Best score: 100%", icon: Brain, color: "text-violet-500", bg: "bg-violet-500/10", visual: "quiz" },
+  { label: "Points earned", value: "1,280", note: "220 to next level", icon: Star, color: "text-amber-500", bg: "bg-amber-500/10", visual: "points" },
+  { label: "Current streak", value: "5 days", note: "Personal best: 8", icon: Flame, color: "text-orange-500", bg: "bg-orange-500/10", visual: "streak" },
 ];
 
 const courses = [
-  { title: "Password Security", detail: "3 of 4 lessons", progress: 75, icon: LockKeyhole, color: "bg-brand-primary" },
-  { title: "Spotting Phishing", detail: "2 of 5 lessons", progress: 40, icon: Target, color: "bg-violet-500" },
-  { title: "Safe Browsing", detail: "1 of 3 lessons", progress: 33, icon: ShieldCheck, color: "bg-brand-secondary" },
+  { title: "Account Safety", detail: "4 of 4 lessons", progress: 100, icon: LockKeyhole, color: "bg-brand-primary" },
+  { title: "Spotting Phishing", detail: "2 of 4 lessons", progress: 50, icon: Target, color: "bg-violet-500" },
+  { title: "Safe Browsing", detail: "1 of 4 lessons", progress: 25, icon: ShieldCheck, color: "bg-brand-secondary" },
 ];
 
 const activity = [
@@ -36,28 +38,26 @@ const activity = [
 export default function DashboardPage() {
   return (
     <div className="space-y-6 lg:space-y-8">
-      <section className="overflow-hidden rounded-3xl bg-[linear-gradient(125deg,#008ed8,#006ca8_55%,#18496a)] p-6 text-white shadow-[0_22px_60px_rgb(0_109_168_/.22)] sm:p-8">
+      <Breadcrumbs items={[{ label: "Dashboard" }]} />
+      <section className="relative overflow-hidden rounded-3xl bg-[linear-gradient(125deg,#008ed8,#006ca8_55%,#18496a)] p-6 text-white shadow-[0_22px_60px_rgb(0_109_168_/.22)] sm:p-8">
         <div className="relative z-10 max-w-2xl">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[.2em] text-white/75">Welcome back, Alex</p>
+          <p className="font-mono text-xs font-semibold uppercase tracking-[.2em] text-white/75">Continue where you left off</p>
           <h1 className="mt-3 font-display text-2xl font-bold leading-tight sm:text-3xl lg:text-4xl">
-            Every lesson makes you harder to fool.
+            Spot the Fake Login Page
           </h1>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-white/80 sm:text-base">
-            You are 60% through your learning path. Continue where you left off and keep your streak alive.
-          </p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            <Link href="/dashboard/lessons" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-[#006ca8] shadow-lg hover:-translate-y-0.5">
+            <Link href="/dashboard/lessons/phishing-social-engineering/fake-login-pages" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-[#006ca8] shadow-lg transition-transform duration-200 hover:-translate-y-0.5">
               <Play size={17} fill="currentColor" /> Continue learning
             </Link>
-            <span className="text-sm font-semibold text-white/90">12 of 20 lessons complete</span>
+            <span className="text-sm font-semibold text-white/90">Overall path: 35% complete</span>
           </div>
         </div>
-        <div className="pointer-events-none absolute" />
+        <div className="pointer-events-none absolute -right-10 -top-16 size-64 rounded-full border-[28px] border-white/10" /><div className="pointer-events-none absolute -bottom-24 right-24 size-56 rounded-full border-[18px] border-white/[.07]" />
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Learning summary">
-        {stats.map(({ label, value, note, icon: Icon, color, bg }) => (
-          <article key={label} className="rounded-2xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)]">
+        {stats.map(({ label, value, note, icon: Icon, color, bg, visual }) => (
+          <article key={label} className="rounded-2xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgb(20_20_20_/.08)]">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-sm text-muted">{label}</p>
@@ -66,22 +66,23 @@ export default function DashboardPage() {
               </div>
               <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${bg} ${color}`}><Icon size={21} /></span>
             </div>
+            <KpiVisual type={visual} color={color} />
           </article>
         ))}
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(20rem,.75fr)]">
+      <div>
         <section className="rounded-3xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6">
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[.15em] text-brand-primary">Your learning</p>
               <h2 className="mt-1 font-display text-xl font-bold">Courses in progress</h2>
             </div>
-            <Link href="/dashboard/lessons" className="text-sm font-semibold text-brand-primary hover:underline">View all</Link>
+            <Link href="/dashboard/lessons" className="text-sm font-semibold text-brand-primary transition-colors duration-200 hover:underline">View all</Link>
           </div>
           <div className="mt-5 grid gap-4 md:grid-cols-3">
             {courses.map(({ title, detail, progress, icon: Icon, color }) => (
-              <article key={title} className="rounded-2xl border border-border p-4">
+              <article key={title} className="rounded-2xl border border-border bg-background/40 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-brand-primary/40 hover:shadow-[0_10px_24px_rgb(20_20_20_/.06)]">
                 <span className={`grid size-11 place-items-center rounded-xl text-white ${color}`}><Icon size={21} /></span>
                 <h3 className="mt-4 font-display text-base font-bold">{title}</h3>
                 <p className="mt-1 text-xs text-muted">{detail}</p>
@@ -96,35 +97,20 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        <section className="rounded-3xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[.15em] text-brand-secondary">Weekly goal</p>
-              <h2 className="mt-1 font-display text-xl font-bold">3 of 5 lessons</h2>
-            </div>
-            <span className="grid size-12 place-items-center rounded-full bg-brand-secondary/10 text-brand-secondary"><Target size={23} /></span>
-          </div>
-          <div className="mt-6 h-3 overflow-hidden rounded-full bg-foreground/10">
-            <div className="h-full w-3/5 rounded-full bg-brand-secondary" />
-          </div>
-          <p className="mt-3 text-sm leading-6 text-muted">Complete two more lessons before Sunday to reach your weekly goal.</p>
-          <div className="mt-5 grid grid-cols-5 gap-2" aria-label="Weekly lesson activity">
-            {[true, true, true, false, false].map((complete, index) => (
-              <div key={index} className="text-center">
-                <span className={`mx-auto grid size-8 place-items-center rounded-full ${complete ? "bg-brand-secondary text-white dark:text-brand-contrast" : "border border-border text-muted"}`}>
-                  {complete ? <CheckCircle2 size={16} /> : index + 1}
-                </span>
-              </div>
-            ))}
-          </div>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(20rem,.65fr)]">
+        <section className="overflow-hidden rounded-3xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6">
+          <ActivityRange />
         </section>
+        <section className="rounded-3xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6"><div className="flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-[.15em] text-violet-500">Next milestone</p><h2 className="mt-1 font-display text-xl font-bold">Level 2</h2></div><span className="grid size-12 place-items-center rounded-2xl bg-violet-500/10 text-violet-500"><Trophy size={24} /></span></div><p className="mt-5 text-sm leading-6 text-muted">You are 220 points away from your next level. Keep completing lessons and quizzes to move up.</p><div className="mt-5 h-3 overflow-hidden rounded-full bg-foreground/10"><div className="h-full w-[78%] rounded-full bg-violet-500" /></div><div className="mt-2 flex justify-between text-xs text-muted"><span>1,280 XP</span><span>1,500 XP</span></div><Link href="/dashboard/achievements" className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-violet-500 px-4 text-sm font-bold text-white transition hover:brightness-110">View milestones <ArrowUpRight size={16} /></Link></section>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-3xl border border-border bg-surface p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-xl font-bold">Recent activity</h2>
-            <Link href="/dashboard/progress" aria-label="View progress" className="grid size-9 place-items-center rounded-full border border-border text-muted hover:text-brand-primary"><ArrowUpRight size={17} /></Link>
+            <Link href="/dashboard/progress" aria-label="View progress" className="grid size-9 place-items-center rounded-full border border-border text-muted transition-colors duration-200 hover:text-brand-primary"><ArrowUpRight size={17} /></Link>
           </div>
           <div className="mt-4 divide-y divide-border">
             {activity.map(({ title, meta, icon: Icon, color, bg }) => (
@@ -142,9 +128,16 @@ export default function DashboardPage() {
             <span className="grid size-14 place-items-center rounded-2xl bg-violet-500/10 text-violet-500"><Award size={28} /></span>
           </div>
           <p className="mt-5 text-sm leading-6 text-muted">You scored 90% or higher on three quizzes. Keep the sharp thinking going.</p>
-          <Link href="/dashboard/achievements" className="mt-5 inline-flex min-h-10 items-center rounded-xl border border-border px-4 text-sm font-semibold hover:border-violet-500 hover:text-violet-500">See achievements</Link>
+          <Link href="/dashboard/achievements" className="mt-5 inline-flex min-h-10 items-center rounded-xl border border-border px-4 text-sm font-semibold transition-colors duration-200 hover:border-violet-500 hover:text-violet-500">See achievements</Link>
         </section>
       </div>
     </div>
   );
+}
+
+function KpiVisual({ type, color }) {
+  if (type === "lessons") return <div className="mt-4 flex items-center gap-3"><span className={`grid size-10 place-items-center rounded-full ${color}`} style={{ background: "conic-gradient(currentColor 35%, color-mix(in srgb, currentColor 10%, transparent) 0)" }}><span className="grid size-6 place-items-center rounded-full bg-surface text-[10px] font-bold text-foreground">35%</span></span><span className="text-xs text-muted">Overall path</span></div>;
+  if (type === "quiz") return <svg viewBox="0 0 160 32" className={`mt-4 h-8 w-full ${color}`} role="img" aria-label="Quiz score trend" title="Recent quiz score trend"><path d="M2 25 C22 28, 25 12, 45 17 S69 23, 86 10 S113 20, 132 8 S148 11, 158 4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>;
+  if (type === "points") return <div className="mt-4"><div className="h-2 overflow-hidden rounded-full bg-foreground/10"><div className={`h-full w-[85%] rounded-full bg-current ${color}`} /></div><div className="mt-1 flex justify-between text-[10px] text-muted"><span>1,280 XP</span><span>1,500 XP</span></div></div>;
+  return <div className="mt-4 flex items-center gap-1.5" aria-label="Five day streak" title="Five active days this week"><span className="sr-only">Five active days this week</span>{[1, 2, 3, 4, 5, 6, 7].map((day) => <span key={day} className={`size-3 rounded-full ${day <= 5 ? `bg-current ${color}` : "bg-foreground/10"}`} />)}</div>;
 }
