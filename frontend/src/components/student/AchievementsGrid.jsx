@@ -1,11 +1,20 @@
 import { achievements } from "@/data/studentLearning";
-import { LockKeyhole, Sparkles } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 import { iconMap, PageHeading, ProgressBar } from "./LearningUI";
 
+const iconColors = {
+  footprints: "bg-orange-500",
+  zap: "bg-violet-500",
+  brain: "bg-violet-500",
+  flame: "bg-orange-500",
+  "shield-check": "bg-brand-secondary",
+  "scan-search": "bg-violet-500",
+  globe: "bg-brand-secondary",
+  trophy: "bg-amber-500",
+};
+
 export default function AchievementsGrid() {
-  const unlocked = achievements.filter((item) => item.unlocked).length;
-  return <div className="space-y-7"><PageHeading title="Achievements" action={<div className="rounded-2xl border border-border bg-surface px-5 py-3"><p className="text-sm text-muted">Unlocked</p><p className="font-display text-2xl font-bold">{unlocked} / {achievements.length}</p></div>} />
-    <section className="rounded-3xl bg-[linear-gradient(120deg,#6f42c1,#8b5cf6)] p-6 text-white sm:p-8"><span className="grid size-12 place-items-center rounded-2xl bg-white/15"><Sparkles size={24} /></span><p className="mt-5 text-sm font-bold uppercase tracking-[.16em] text-white/75">Latest achievement</p><h2 className="mt-2 font-display text-3xl font-bold">Security Streak</h2><p className="mt-2 max-w-xl text-base leading-7 text-white/80">You trained five days in a row. Small, consistent practice builds strong instincts.</p></section>
-    <section><h2 className="font-display text-2xl font-bold">Your badge collection</h2><div className="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{achievements.map((item) => { const Icon = iconMap[item.icon]; return <article key={item.id} className={`rounded-3xl border p-5 ${item.unlocked ? "border-border bg-surface" : "border-border bg-foreground/[.025]"}`}><div className="flex items-start justify-between"><span className={`grid size-14 place-items-center rounded-2xl ${item.unlocked ? "bg-violet-500/10 text-violet-500" : "bg-foreground/5 text-muted"}`}><Icon size={27} /></span>{item.unlocked ? <span className="rounded-full bg-brand-secondary/10 px-3 py-1 text-xs font-bold text-brand-secondary">Unlocked</span> : <LockKeyhole size={18} className="text-muted" />}</div><h3 className={`mt-5 font-display text-lg font-bold ${item.unlocked ? "" : "text-muted"}`}>{item.title}</h3><p className="mt-2 text-sm leading-6 text-muted">{item.description}</p>{item.unlocked ? <p className="mt-4 text-xs font-semibold text-muted">Earned {item.date}</p> : <div className="mt-4"><ProgressBar value={item.progress} color="bg-violet-500" /><p className="mt-2 text-xs font-semibold text-muted">{item.progress}% complete</p></div>}</article>; })}</div></section>
+  return <div className="space-y-4 lg:space-y-6"><PageHeading title="Achievements" />
+    <section><div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{achievements.map((item) => { const Icon = iconMap[item.icon]; const locked = !item.unlocked; const completed = item.progress >= 100; return <article key={item.id} className={`rounded-3xl border p-5 ${locked ? "border-border bg-foreground/[.025]" : "border-border bg-surface"}`}><div className="flex items-center justify-between"><span className={`grid size-10 place-items-center rounded-xl text-white ${locked ? "bg-foreground/10 text-muted" : iconColors[item.icon]}`}><Icon size={20} /></span>{locked ? <LockKeyhole size={18} className="text-muted" /> : <span className={`rounded-full px-3 py-1 text-xs font-bold ${completed ? "bg-brand-secondary/10 text-brand-secondary" : "bg-brand-primary/10 text-brand-primary"}`}>{completed ? "Completed" : "In progress"}</span>}</div><h3 className={`mt-5 font-display text-lg font-bold ${locked ? "text-muted" : ""}`}>{item.title}</h3><p className="mt-2 text-sm leading-6 text-muted">{item.description}</p>{locked ? null : <div className="mt-4"><ProgressBar value={item.progress || 0} color={completed ? "bg-brand-secondary" : "bg-brand-primary"} /><p className="mt-2 text-xs font-semibold text-muted">{completed ? "100% complete" : `${item.progress || 0}% complete`}</p>{completed && item.date ? <p className="mt-2 text-xs font-semibold text-muted">Earned {item.date}</p> : null}</div>}</article>; })}</div></section>
   </div>;
 }

@@ -1,5 +1,59 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { KeyRound, ShieldCheck, X } from "lucide-react";
 import { Breadcrumbs } from "@/components/student/LearningUI";
+import PasswordInput from "@/components/shared/PasswordInput";
 
 export default function SettingsPage() {
-  return <div className="space-y-7"><Breadcrumbs items={[{ label: "Dashboard", href: "/dashboard" }, { label: "Settings" }]} /><section className="rounded-3xl border border-border bg-surface p-6"><h1 className="font-display text-2xl font-bold">Settings</h1></section></div>;
+  const [modal, setModal] = useState(null);
+
+  useEffect(() => {
+    if (!modal) return undefined;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, [modal]);
+
+  return <div className="space-y-4 lg:space-y-6">
+    <Breadcrumbs items={[{ label: "Dashboard", href: "/dashboard" }, { label: "Settings" }]} />
+    <div className="grid gap-4 md:grid-cols-2"><PasswordAction icon={ShieldCheck} title="Change password" description="Update your current password with a new one." action="Change" onClick={() => setModal("change")} /><PasswordAction icon={KeyRound} title="Reset password" description="Send a secure reset link to your email." action="Reset" onClick={() => setModal("reset")} /></div>
+    {modal ? <PasswordModal type={modal} onClose={() => setModal(null)} /> : null}
+  </div>;
 }
+
+function PasswordAction({ icon: Icon, title, description, action, onClick }) {
+  return <article className="flex min-h-52 flex-col rounded-2xl border border-border bg-foreground/[.025] p-5"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-orange-500/15 text-orange-500"><Icon size={21} /></span><h2 className="mt-5 font-display text-lg font-bold">{title}</h2><p className="mt-2 text-sm leading-6 text-muted">{description}</p><button type="button" onClick={onClick} className="mt-5 inline-flex min-h-10 self-start items-center justify-center rounded-xl border border-border bg-foreground/[.04] px-6 text-sm font-semibold text-muted transition hover:border-brand-primary hover:bg-brand-primary/10 hover:text-brand-primary">{action}</button></article>;
+}
+
+function PasswordModal({ type, onClose }) {
+  const change = type === "change";
+  const [closing, setClosing] = useState(false);
+  const close = () => {
+    if (closing) return;
+    setClosing(true);
+    window.setTimeout(onClose, 180);
+  };
+  useEffect(() => {
+    const handleKeyDown = (event) => event.key === "Escape" && close();
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  });
+  return createPortal(<div className={`fixed inset-0 z-[9999] grid place-items-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-sm sm:p-4 ${closing ? "animate-[modal-backdrop-out_.18s_ease-in_forwards]" : "animate-[modal-backdrop-in_.2s_ease-out]"}`} role="presentation" onMouseDown={(event) => event.target === event.currentTarget && close()}>
+    <section className={`my-auto max-h-[calc(100svh-1.5rem)] w-full max-w-xl overflow-y-auto rounded-2xl border border-border bg-surface shadow-2xl sm:rounded-3xl ${closing ? "animate-[modal-panel-out_.18s_ease-in_forwards]" : "animate-[modal-panel-in_.22s_cubic-bezier(.22,1,.36,1)]"}`} role="dialog" aria-modal="true" aria-labelledby="password-modal-title">
+      <header className="flex items-center gap-3 border-b border-border px-5 py-4 sm:px-7"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-orange-500/15 text-orange-500">{change ? <ShieldCheck size={22} /> : <KeyRound size={22} />}</span><h2 id="password-modal-title" className="min-w-0 flex-1 font-display text-lg font-bold sm:text-xl">{change ? "Change password" : "Reset password"}</h2><button type="button" onClick={close} aria-label="Close dialog" className="grid size-10 shrink-0 place-items-center rounded-xl border border-border text-muted transition hover:border-brand-primary hover:text-brand-primary"><X size={20} /></button></header>
+      {change ? <ChangePasswordForm onClose={close} /> : <ResetPasswordForm onClose={close} />}
+    </section>
+  </div>, document.body);
+}
+
+function ChangePasswordForm({ onClose }) {
+  return <form className="grid gap-4 p-5 sm:p-7" onSubmit={(event) => { event.preventDefault(); onClose(); }}><PasswordField id="modal-current-password" label="Current password" autoComplete="current-password" /><PasswordField id="modal-new-password" label="New password" minLength="8" autoComplete="new-password" /><PasswordField id="modal-confirm-password" label="Repeat the new password" minLength="8" autoComplete="new-password" /><ModalActions onClose={onClose} submit="Save profile" /></form>;
+}
+
+function ResetPasswordForm({ onClose }) {
+  return <div className="p-5 sm:p-7"><div className="rounded-2xl border border-border bg-foreground/[.035] p-5"><p className="text-sm leading-6 text-muted">Send a secure password reset link to your email.</p><p className="mt-4 font-bold">alex@example.com</p></div><div className="mt-5"><ModalActions onClose={onClose} submit="Reset password" /></div></div>;
+}
+
+function PasswordField({ id, label, ...props }) { return <label className="grid gap-2 text-sm font-bold" htmlFor={id}>{label}<PasswordInput id={id} name={id} {...props} required /></label>; }
+function ModalActions({ onClose, submit }) { return <div className="flex flex-col-reverse gap-3 border-t border-border pt-4 min-[400px]:flex-row min-[400px]:justify-end"><button type="button" onClick={onClose} className="min-h-11 rounded-xl border border-border bg-foreground/[.04] px-4 text-sm font-semibold text-muted transition hover:border-brand-primary hover:text-brand-primary">Cancel</button><button type="submit" className="min-h-11 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-brand-contrast transition hover:-translate-y-0.5 hover:bg-brand-primary-hover">{submit}</button></div>; }

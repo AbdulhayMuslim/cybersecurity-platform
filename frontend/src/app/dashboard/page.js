@@ -37,7 +37,7 @@ const activity = [
 
 export default function DashboardPage() {
   return (
-    <div className="space-y-6 lg:space-y-8">
+    <div className="space-y-4 lg:space-y-6">
       <Breadcrumbs items={[{ label: "Dashboard" }]} />
       <section className="relative overflow-hidden rounded-3xl bg-[linear-gradient(125deg,#008ed8,#006ca8_55%,#18496a)] p-6 text-white shadow-[0_22px_60px_rgb(0_109_168_/.22)] sm:p-8">
         <div className="relative z-10 max-w-2xl">
@@ -73,12 +73,12 @@ export default function DashboardPage() {
 
       <div>
         <section className="rounded-3xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[.15em] text-brand-primary">Your learning</p>
               <h2 className="mt-1 font-display text-xl font-bold">Courses in progress</h2>
             </div>
-            <Link href="/dashboard/lessons" className="text-sm font-semibold text-brand-primary transition-colors duration-200 hover:underline">View all</Link>
+            <Link href="/dashboard/lessons" className="shrink-0 text-sm font-semibold text-brand-primary transition-colors duration-200 hover:underline">View all</Link>
           </div>
           <div className="mt-5 grid gap-4 md:grid-cols-3">
             {courses.map(({ title, detail, progress, icon: Icon, color }) => (

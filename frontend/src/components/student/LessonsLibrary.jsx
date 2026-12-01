@@ -17,7 +17,7 @@ export default function LessonsLibrary({ courses }) {
   });
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-4 lg:space-y-6">
       <PageHeading title="My courses" />
       <section className="rounded-2xl border border-border bg-surface p-4" aria-label="Course filters">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

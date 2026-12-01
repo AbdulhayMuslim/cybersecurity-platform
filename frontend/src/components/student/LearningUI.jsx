@@ -41,7 +41,7 @@ export const courseColor = {
 export function Breadcrumbs({ items }) {
   const labels = { Dashboard: "Overview", "Your profile": "Profile", "My courses": "Courses", "Your progress": "Progress" };
   const visibleItems = items.map((item) => ({ ...item, label: labels[item.label] || item.label }));
-  return <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-muted">{visibleItems.map((item, index) => <span key={`${item.label}-${index}`} className="flex items-center gap-1.5">{index > 0 ? <span aria-hidden="true">/</span> : null}{item.href ? <Link href={item.href} className="transition-colors hover:text-brand-primary">{item.label}</Link> : <span className={index === visibleItems.length - 1 ? "text-foreground" : undefined}>{item.label}</span>}</span>)}</nav>;
+  return <nav aria-label="Breadcrumb" className="dashboard-breadcrumb flex flex-wrap items-center gap-1.5 text-xs font-semibold text-muted">{visibleItems.map((item, index) => <span key={`${item.label}-${index}`} className="flex items-center gap-1.5">{index > 0 ? <span aria-hidden="true">/</span> : null}{item.href ? <Link href={item.href} className="transition-colors hover:text-brand-primary">{item.label}</Link> : <span className={index === visibleItems.length - 1 ? "text-foreground" : undefined}>{item.label}</span>}</span>)}</nav>;
 }
 
 export function ProgressBar({ value, color = "bg-brand-primary", label }) {
@@ -58,7 +58,7 @@ export function ProgressBar({ value, color = "bg-brand-primary", label }) {
 
 export function PageHeading({ title }) {
   return (
-    <header>
+    <header className="dashboard-breadcrumb-wrap">
       <Breadcrumbs items={[{ label: "Dashboard", href: "/dashboard" }, { label: title }]} />
     </header>
   );

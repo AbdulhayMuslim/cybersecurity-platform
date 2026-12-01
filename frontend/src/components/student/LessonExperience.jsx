@@ -16,7 +16,7 @@ export default function LessonExperience({ course, lesson }) {
   const safeChoice = choice === "check";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 lg:space-y-6">
       <Breadcrumbs items={[{ label: "Dashboard", href: "/dashboard" }, { label: "My courses", href: "/dashboard/lessons" }, { label: course.shortTitle, href: `/dashboard/lessons/${course.id}` }, { label: lesson.title }]} />
       <section className="rounded-3xl border border-border bg-surface p-6 sm:p-8">
         <p className="text-sm font-bold uppercase tracking-[.16em] text-brand-primary">Lesson · {lesson.minutes} min</p>
@@ -31,7 +31,7 @@ export default function LessonExperience({ course, lesson }) {
           <span className="grid size-11 place-items-center rounded-xl bg-brand-primary/10 text-brand-primary"><ExternalLink size={21} /></span>
           <h2 className="mt-4 font-display text-2xl font-bold">A copied page can look convincing</h2>
           <p className="mt-3 text-base leading-7 text-muted">Attackers can copy a logo, layout, and colors. The web address is harder to copy exactly, which makes it one of your strongest clues.</p>
-          <div className="mt-5 rounded-2xl border border-red-500/25 bg-red-500/5 p-4 font-mono text-sm"><span className="text-muted">https://</span><span className="font-bold text-red-500">accounts-go0gle.example</span><span className="text-muted">/signin</span></div>
+          <div className="mt-5 break-all rounded-2xl border border-red-500/25 bg-red-500/5 p-4 font-mono text-sm"><span className="text-muted">https://</span><span className="font-bold text-red-500">accounts-go0gle.example</span><span className="text-muted">/signin</span></div>
           <p className="mt-3 text-sm leading-6 text-muted">The zero in “go0gle” and the unrelated ending are warning signs.</p>
         </article>
         <aside className="rounded-3xl bg-[#102f45] p-6 text-white dark:bg-[#20242b]">

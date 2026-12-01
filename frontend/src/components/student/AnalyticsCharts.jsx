@@ -59,16 +59,16 @@ export function MasteryRadarChart() {
     ...sharedOptions(theme),
     chart: { ...sharedOptions(theme).chart, type: "radar" },
     colors: ["#6EB102"],
-    xaxis: { categories: courses.map((course) => course.shortTitle), labels: { style: { fontSize: "12px", fontWeight: 600 } } },
+    xaxis: { categories: ["Account safety", "Phishing", "Safe browsing", "Privacy", "Incident"], labels: { style: { fontSize: "12px", fontWeight: 600 } } },
     yaxis: { show: false, min: 0, max: 100, tickAmount: 5 },
     stroke: { width: 2 },
     fill: { opacity: .22 },
     markers: { size: 4, colors: ["#6EB102"], strokeColors: theme === "dark" ? "#343840" : "#ffffff", strokeWidth: 2 },
-    plotOptions: { radar: { polygons: { strokeColors: theme === "dark" ? "#50555e" : "#dedbd4", connectorColors: theme === "dark" ? "#50555e" : "#dedbd4", fill: { colors: ["transparent"] } } } },
+    plotOptions: { radar: { size: 68, polygons: { strokeColors: theme === "dark" ? "#50555e" : "#dedbd4", connectorColors: theme === "dark" ? "#50555e" : "#dedbd4", fill: { colors: ["transparent"] } } } },
     dataLabels: { enabled: false },
     tooltip: { theme, y: { formatter: (value) => `${value}% mastery` } },
   };
-  return <Chart key={theme} options={options} series={[{ name: "Mastery", data: courses.map((course) => course.mastery) }]} type="radar" height={315} />;
+  return <Chart key={theme} options={options} series={[{ name: "Mastery", data: courses.map((course) => course.mastery) }]} type="radar" height={260} />;
 }
 
 export function LearningHealthChart() {
@@ -82,9 +82,9 @@ export function LearningHealthChart() {
       radialBar: {
         startAngle: -125,
         endAngle: 125,
-        hollow: { size: "30%", background: "transparent" },
-        track: { background: theme === "dark" ? "#494e57" : "#ebe8e2", strokeWidth: "100%", margin: 7 },
-        dataLabels: { name: { fontSize: "13px" }, value: { fontSize: "20px", fontWeight: 700, formatter: (value) => `${Math.round(value)}%` }, total: { show: true, label: "Learning health", fontSize: "13px", formatter: () => "68%" } },
+        hollow: { size: "44%", background: "transparent" },
+        track: { background: theme === "dark" ? "#494e57" : "#ebe8e2", strokeWidth: "100%", margin: 9 },
+        dataLabels: { name: { fontSize: "12px", fontWeight: 600, offsetY: -5 }, value: { fontSize: "20px", fontWeight: 700, offsetY: 5, formatter: (value) => `${Math.round(value)}%` }, total: { show: true, label: "Learning health", fontSize: "12px", fontWeight: 600, formatter: () => "68%" } },
       },
     },
     legend: { show: true, position: "bottom", fontSize: "13px", markers: { size: 6 } },

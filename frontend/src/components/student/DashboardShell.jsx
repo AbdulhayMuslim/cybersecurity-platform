@@ -51,6 +51,12 @@ export default function DashboardShell({ children }) {
     return () => window.removeEventListener("keydown", close);
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    }
+  }, [normalizedPathname]);
+
   const sidebar = (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center justify-between border-b border-border px-5">
@@ -130,8 +136,8 @@ export default function DashboardShell({ children }) {
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-gray-100 px-4 backdrop-blur-xl dark:border-white/10 dark:bg-gray-800 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-2 border-b border-border bg-gray-100 px-3 py-2 backdrop-blur-xl dark:border-white/10 dark:bg-gray-800 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
@@ -140,11 +146,11 @@ export default function DashboardShell({ children }) {
             >
               <Menu size={20} />
             </button>
-            <div>
-              <p className="font-display text-base font-bold uppercase tracking-[.08em] sm:text-lg">Student dashboard</p>
+            <div className="min-w-0">
+              <p className="truncate font-display text-sm font-bold uppercase tracking-[.06em] sm:text-lg sm:tracking-[.08em]">Student dashboard</p>
             </div>
           </div>
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <div className="flex h-10 items-center gap-1.5 rounded-full bg-brand-primary/10 px-2.5 text-xs font-bold text-brand-primary sm:gap-2 sm:px-3">
               <Flame size={16} />
               <span className="hidden sm:inline">5 day streak</span>
@@ -169,7 +175,7 @@ export default function DashboardShell({ children }) {
             </Link>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[90rem] px-4 pb-4 pt-2 sm:px-6 sm:pb-6 sm:pt-3 lg:px-8 lg:pb-8 lg:pt-4">{children}</main>
+        <main className="mx-auto w-full min-w-0 max-w-[90rem] px-3 pb-5 pt-5 sm:px-6 sm:pb-6 sm:pt-6 lg:px-8 lg:pb-8 lg:pt-4">{children}</main>
       </div>
     </div>
   );

@@ -112,11 +112,11 @@ function lesson(id, title, description, minutes, status) {
 }
 
 export const achievements = [
-  { id: "first-step", title: "First Step", description: "Complete your first lesson.", icon: "footprints", unlocked: true, date: "Oct 18" },
-  { id: "quick-learner", title: "Quick Learner", description: "Complete three lessons.", icon: "zap", unlocked: true, date: "Oct 21" },
-  { id: "quiz-master", title: "Quiz Master", description: "Score 90% or higher on three quizzes.", icon: "brain", unlocked: true, date: "Nov 26" },
-  { id: "security-streak", title: "Security Streak", description: "Learn five days in a row.", icon: "flame", unlocked: true, date: "Nov 30" },
-  { id: "account-guardian", title: "Account Guardian", description: "Complete the Account Safety course.", icon: "shield-check", unlocked: true, date: "Nov 22" },
+  { id: "first-step", title: "First Step", description: "Complete your first lesson.", icon: "footprints", unlocked: true, progress: 100, date: "Oct 18" },
+  { id: "quick-learner", title: "Quick Learner", description: "Complete three lessons.", icon: "zap", unlocked: true, progress: 100, date: "Oct 21" },
+  { id: "quiz-master", title: "Quiz Master", description: "Score 90% or higher on three quizzes.", icon: "brain", unlocked: true, progress: 100, date: "Nov 26" },
+  { id: "security-streak", title: "Security Streak", description: "Learn five days in a row.", icon: "flame", unlocked: true, progress: 100, date: "Nov 30" },
+  { id: "account-guardian", title: "Account Guardian", description: "Complete the Account Safety course.", icon: "shield-check", unlocked: true, progress: 60 },
   { id: "phishing-spotter", title: "Phishing Spotter", description: "Pass every phishing activity.", icon: "scan-search", unlocked: false, progress: 50 },
   { id: "safe-surfer", title: "Safe Surfer", description: "Complete the Safe Browsing course.", icon: "globe", unlocked: false, progress: 25 },
   { id: "cyber-ready", title: "Cyber Ready", description: "Finish the complete learning path.", icon: "trophy", unlocked: false, progress: 35 },
