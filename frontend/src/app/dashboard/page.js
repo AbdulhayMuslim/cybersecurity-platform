@@ -106,7 +106,7 @@ export default function DashboardPage() {
         <section className="rounded-3xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6"><div className="flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-[.15em] text-violet-500">Next milestone</p><h2 className="mt-1 font-display text-xl font-bold">Level 2</h2></div><span className="grid size-12 place-items-center rounded-2xl bg-violet-500/10 text-violet-500"><Trophy size={24} /></span></div><p className="mt-5 text-sm leading-6 text-muted">You are 220 points away from your next level. Keep completing lessons and quizzes to move up.</p><div className="mt-5 h-3 overflow-hidden rounded-full bg-foreground/10"><div className="h-full w-[78%] rounded-full bg-violet-500" /></div><div className="mt-2 flex justify-between text-xs text-muted"><span>1,280 XP</span><span>1,500 XP</span></div><Link href="/dashboard/achievements" className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-violet-500 px-4 text-sm font-bold text-white transition hover:brightness-110">View milestones <ArrowUpRight size={16} /></Link></section>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 lg:gap-6 lg:grid-cols-2">
         <section className="rounded-3xl border border-border bg-surface p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-xl font-bold">Recent activity</h2>

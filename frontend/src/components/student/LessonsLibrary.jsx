@@ -30,7 +30,7 @@ export default function LessonsLibrary({ courses }) {
           </label>
         </div>
       </section>
-      {visibleCourses.length ? <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-label="Courses">{visibleCourses.map((course) => <CourseCard key={course.id} course={course} />)}</section> : <section className="rounded-3xl border border-dashed border-border p-10 text-center"><h2 className="font-display text-xl font-bold">No courses found</h2><p className="mt-2 text-sm text-muted">Try a different search or filter.</p></section>}
+      {visibleCourses.length ? <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Courses">{visibleCourses.map((course) => <CourseCard key={course.id} course={course} />)}</section> : <section className="rounded-3xl border border-dashed border-border p-10 text-center"><h2 className="font-display text-xl font-bold">No courses found</h2><p className="mt-2 text-sm text-muted">Try a different search or filter.</p></section>}
     </div>
   );
 }

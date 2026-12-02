@@ -1,0 +1,29 @@
+.avatarAction { z-index: 20; border-radius: 9999px; }
+.editAction { right: -.5rem; bottom: -.5rem; }
+.deleteAction { left: -.5rem; bottom: -.5rem; }
+.avatarAction::after {
+  pointer-events: none;
+  position: absolute;
+  top: calc(100% + .55rem);
+  z-index: 50;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: var(--surface);
+  padding: .5rem .75rem;
+  color: var(--text-primary);
+  font-size: .75rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(.25rem);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+.editAction::after { right: 0; content: "Edit profile photo"; }
+.deleteAction::after { left: 0; content: "Delete profile photo"; }
+.avatarAction:hover::after,
+.avatarAction:focus-visible::after { opacity: 1; transform: translateY(0); }
+@media (max-width: 639px) {
+  .avatarAction::after { left: 0; right: auto; }
+  .editAction::after { top: calc(100% + .5rem); }
+  .deleteAction::after { top: calc(100% + 2.5rem); }
+}

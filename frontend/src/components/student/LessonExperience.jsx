@@ -26,7 +26,7 @@ export default function LessonExperience({ course, lesson }) {
         <p className="mt-2 text-xs font-semibold text-muted">Lesson progress: 2 of 3 activities</p>
       </section>
 
-      <section className="grid gap-5 lg:grid-cols-[1fr_.9fr]">
+      <section className="grid gap-4 lg:grid-cols-[1fr_.9fr]">
         <article className="rounded-3xl border border-border bg-surface p-6">
           <span className="grid size-11 place-items-center rounded-xl bg-brand-primary/10 text-brand-primary"><ExternalLink size={21} /></span>
           <h2 className="mt-4 font-display text-2xl font-bold">A copied page can look convincing</h2>
