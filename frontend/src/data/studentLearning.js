@@ -107,19 +107,18 @@ export const courses = [
 ];
 
 function lesson(id, title, description, status) {
-  return { id, title, description, status, xp: 50 };
+  return { id, title, description, status, xp: 50, quizzes: [{ id: "knowledge-check", title: `${title} check`, passingScore: 80 }] };
 }
 
-export const achievements = [
-  { id: "first-step", title: "First Step", description: "Complete your first lesson.", icon: "footprints", unlocked: true, progress: 100, date: "Oct 18" },
-  { id: "quick-learner", title: "Quick Learner", description: "Complete three lessons.", icon: "zap", unlocked: true, progress: 100, date: "Oct 21" },
-  { id: "quiz-master", title: "Quiz Master", description: "Score 90% or higher on three quizzes.", icon: "brain", unlocked: true, progress: 100, date: "Nov 26" },
-  { id: "security-streak", title: "Security Streak", description: "Learn five days in a row.", icon: "flame", unlocked: true, progress: 100, date: "Nov 30" },
-  { id: "account-guardian", title: "Account Guardian", description: "Complete the Account Safety course.", icon: "shield-check", unlocked: true, progress: 60 },
-  { id: "phishing-spotter", title: "Phishing Spotter", description: "Pass every phishing activity.", icon: "scan-search", unlocked: false, progress: 50 },
-  { id: "safe-surfer", title: "Safe Surfer", description: "Complete the Safe Browsing course.", icon: "globe", unlocked: false, progress: 25 },
-  { id: "cyber-ready", title: "Cyber Ready", description: "Finish the complete learning path.", icon: "trophy", unlocked: false, progress: 35 },
+// Each achievement card is a level. Levels own courses, courses own lessons,
+// and lessons own the quizzes required for completion.
+export const levels = [
+  { id: "foundations", title: "Level 1: Foundations", description: "Build safe account habits and learn to spot phishing.", icon: "shield-check", courseIds: ["password-account-safety", "phishing-social-engineering"] },
+  { id: "digital-safety", title: "Level 2: Digital Safety", description: "Practice safer browsing and protect your privacy.", icon: "globe", courseIds: ["safe-browsing-downloads", "privacy-digital-footprint"] },
+  { id: "cyber-ready", title: "Level 3: Cyber Ready", description: "Learn what to do when something goes wrong.", icon: "trophy", courseIds: ["incident-response"] },
 ];
+
+export const achievements = levels;
 
 export const quizHistory = [
   { title: "Account recovery", course: "Account Safety", score: 90, date: "Nov 28", status: "Passed" },
@@ -139,16 +138,16 @@ export function getLesson(courseId, lessonId) {
   return getCourse(courseId)?.lessons.find((lessonItem) => lessonItem.id === lessonId);
 }
 
-export function getQuiz(courseId, lessonId) {
+export function getQuiz(courseId, lessonId, quizId = "knowledge-check") {
   const course = getCourse(courseId);
   const selectedLesson = getLesson(courseId, lessonId);
 
-  if (!course || !selectedLesson) return null;
+  const quiz = selectedLesson?.quizzes.find((item) => item.id === quizId);
+  if (!course || !quiz) return null;
 
   return {
-    title: `${selectedLesson.title} check`,
+    ...quiz,
     courseTitle: course.title,
-    passingScore: 80,
     questions: [
       {
         id: "clue",

@@ -4,12 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, RotateCcw, XCircle } from "lucide-react";
 import { Breadcrumbs } from "./LearningUI";
+import { courseUnlocked, recordQuizPass, useLearningProgress } from "@/data/learningProgress";
 
 export default function QuizExperience({ quiz, courseId, lessonId }) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState([]);
   const [selected, setSelected] = useState(null);
   const [submitted, setSubmitted] = useState(false);
+  const progress = useLearningProgress();
   const question = quiz.questions[index];
   const finished = index === quiz.questions.length;
   const correctCount = answers.filter(Boolean).length;
@@ -22,7 +24,11 @@ export default function QuizExperience({ quiz, courseId, lessonId }) {
   }
 
   function nextQuestion() {
-    setAnswers((current) => [...current, selected === question.answer]);
+    const nextAnswers = [...answers, selected === question.answer];
+    if (index === quiz.questions.length - 1) {
+      recordQuizPass(courseId, lessonId, quiz.id, Math.round(nextAnswers.filter(Boolean).length / quiz.questions.length * 100));
+    }
+    setAnswers(nextAnswers);
     setIndex((current) => current + 1);
     setSelected(null);
     setSubmitted(false);
@@ -32,9 +38,11 @@ export default function QuizExperience({ quiz, courseId, lessonId }) {
     setIndex(0); setAnswers([]); setSelected(null); setSubmitted(false);
   }
 
+  if (!courseUnlocked(courseId, progress)) return <div className="rounded-2xl border border-border bg-surface p-8"><h1 className="font-display text-2xl font-bold">This level is locked</h1><p className="mt-2 text-muted">Complete the previous level to unlock this quiz.</p><Link className="mt-4 inline-block text-brand-primary underline" href="/dashboard/achievements">View levels</Link></div>;
+
   if (finished) {
     const passed = score >= quiz.passingScore;
-    return <div className="space-y-5"><Breadcrumbs items={breadcrumbs} /><section className="mx-auto max-w-2xl rounded-3xl border border-border bg-surface p-6 text-center sm:p-10"><span className={`mx-auto grid size-20 place-items-center rounded-full ${passed ? "bg-brand-secondary/10 text-brand-secondary" : "bg-amber-500/10 text-amber-500"}`}>{passed ? <CheckCircle2 size={38} /> : <RotateCcw size={36} />}</span><p className="mt-6 text-sm font-bold uppercase tracking-[.16em] text-brand-primary">Quiz complete</p><h1 className="mt-2 font-display text-3xl font-bold">{passed ? "Great work—you passed!" : "Good practice—review and retry"}</h1><p className="mt-3 text-base leading-7 text-muted">You scored {score}% and answered {correctCount} of {quiz.questions.length} questions correctly.</p><div className="mx-auto mt-6 max-w-sm"><div className="h-3 overflow-hidden rounded-full bg-foreground/10"><div className={`h-full rounded-full ${passed ? "bg-brand-secondary" : "bg-amber-500"}`} style={{ width: `${score}%` }} /></div><div className="mt-2 flex justify-between text-sm"><span className="text-muted">Passing score: {quiz.passingScore}%</span><span className="font-bold">{score}%</span></div></div>{passed ? <div className="mt-6 rounded-2xl bg-brand-primary/10 p-4 text-brand-primary"><p className="font-bold">+100 XP earned</p><p className="mt-1 text-sm">Your lesson progress is ready to be saved when the backend is connected.</p></div> : <div className="mt-6 rounded-2xl bg-amber-500/10 p-4 text-left text-amber-700 dark:text-amber-300"><p className="font-bold">Recommended review</p><p className="mt-1 text-sm leading-6">Review how web addresses and urgency clues work, then try again. Mistakes are part of learning.</p></div>}<div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row"><Link href={`/dashboard/lessons/${courseId}/${lessonId}`} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-5 text-sm font-bold transition-colors duration-200 hover:border-brand-primary hover:text-brand-primary">Review lesson</Link><button type="button" onClick={retry} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-bold text-white duration-200 transition-colors hover:bg-brand-primary-hover dark:text-brand-contrast"><RotateCcw size={16} /> Retry quiz</button></div></section></div>;
+    return <div className="space-y-5"><Breadcrumbs items={breadcrumbs} /><section className="mx-auto max-w-2xl rounded-3xl border border-border bg-surface p-6 text-center sm:p-10"><span className={`mx-auto grid size-20 place-items-center rounded-full ${passed ? "bg-brand-secondary/10 text-brand-secondary" : "bg-amber-500/10 text-amber-500"}`}>{passed ? <CheckCircle2 size={38} /> : <RotateCcw size={36} />}</span><p className="mt-6 text-sm font-bold uppercase tracking-[.16em] text-brand-primary">Quiz complete</p><h1 className="mt-2 font-display text-3xl font-bold">{passed ? "Great work—you passed!" : "Good practice—review and retry"}</h1><p className="mt-3 text-base leading-7 text-muted">You scored {score}% and answered {correctCount} of {quiz.questions.length} questions correctly.</p><div className="mx-auto mt-6 max-w-sm"><div className="h-3 overflow-hidden rounded-full bg-foreground/10"><div className={`h-full rounded-full ${passed ? "bg-brand-secondary" : "bg-amber-500"}`} style={{ width: `${score}%` }} /></div><div className="mt-2 flex justify-between text-sm"><span className="text-muted">Passing score: {quiz.passingScore}%</span><span className="font-bold">{score}%</span></div></div>{passed ? <div className="mt-6 rounded-2xl bg-brand-primary/10 p-4 text-brand-primary"><p className="font-bold">Quiz passed</p><p className="mt-1 text-sm">Your progress is saved on this device.</p></div> : <div className="mt-6 rounded-2xl bg-amber-500/10 p-4 text-left text-amber-700 dark:text-amber-300"><p className="font-bold">Recommended review</p><p className="mt-1 text-sm leading-6">Review the lesson, then try again. Mistakes are part of learning.</p></div>}<div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row"><Link href={`/dashboard/lessons/${courseId}/${lessonId}`} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-5 text-sm font-bold transition-colors duration-200 hover:border-brand-primary hover:text-brand-primary">Review lesson</Link><button type="button" onClick={retry} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-bold text-white duration-200 transition-colors hover:bg-brand-primary-hover dark:text-brand-contrast"><RotateCcw size={16} /> Retry quiz</button></div></section></div>;
   }
 
   const isCorrect = selected === question.answer;

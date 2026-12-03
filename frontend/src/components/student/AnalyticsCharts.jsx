@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useSyncExternalStore } from "react";
 import { courses } from "@/data/studentLearning";
+import { courseProgress, useLearningProgress } from "@/data/learningProgress";
 
 const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -37,6 +38,7 @@ function sharedOptions(theme) {
 
 export function MasteryRadarChart() {
   const theme = useChartTheme();
+  const progress = useLearningProgress();
   const options = {
     ...sharedOptions(theme),
     chart: { ...sharedOptions(theme).chart, type: "radar" },
@@ -48,9 +50,9 @@ export function MasteryRadarChart() {
     markers: { size: 4, colors: ["#6EB102"], strokeColors: theme === "dark" ? "#343840" : "#ffffff", strokeWidth: 2 },
     plotOptions: { radar: { size: 68, polygons: { strokeColors: theme === "dark" ? "#50555e" : "#dedbd4", connectorColors: theme === "dark" ? "#50555e" : "#dedbd4", fill: { colors: ["transparent"] } } } },
     dataLabels: { enabled: false },
-    tooltip: { theme, y: { formatter: (value) => `${value}% mastery` } },
+    tooltip: { theme, y: { formatter: (value) => `${value}% complete` } },
   };
-  return <Chart key={theme} options={options} series={[{ name: "Mastery", data: courses.map((course) => course.mastery) }]} type="radar" height={260} />;
+  return <Chart key={theme} options={options} series={[{ name: "Completion", data: courses.map((course) => courseProgress(course, progress)) }]} type="radar" height={260} />;
 }
 
 export function LearningHealthChart() {

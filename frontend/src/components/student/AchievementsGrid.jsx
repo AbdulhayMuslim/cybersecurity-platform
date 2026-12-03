@@ -1,20 +1,24 @@
-import { achievements } from "@/data/studentLearning";
+"use client";
+
+import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
+import { courses, levels } from "@/data/studentLearning";
+import { courseProgress, levelProgress, levelUnlocked, useLearningProgress } from "@/data/learningProgress";
 import { iconMap, PageHeading, ProgressBar } from "./LearningUI";
 
-const iconColors = {
-  footprints: "bg-orange-500",
-  zap: "bg-violet-500",
-  brain: "bg-violet-500",
-  flame: "bg-orange-500",
-  "shield-check": "bg-brand-secondary",
-  "scan-search": "bg-violet-500",
-  globe: "bg-brand-secondary",
-  trophy: "bg-amber-500",
-};
-
 export default function AchievementsGrid() {
-  return <div className="space-y-4 lg:space-y-6"><PageHeading title="Achievements" />
-    <section><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{achievements.map((item) => { const Icon = iconMap[item.icon]; const locked = !item.unlocked; const completed = item.progress >= 100; return <article key={item.id} className={`rounded-3xl border p-5 ${locked ? "border-border bg-foreground/[.025]" : "border-border bg-surface"}`}><div className="flex items-center justify-between"><span className={`grid size-10 place-items-center rounded-xl text-white ${locked ? "bg-foreground/10 text-muted" : iconColors[item.icon]}`}><Icon size={20} /></span>{locked ? <LockKeyhole size={18} className="text-muted" /> : <span className={`rounded-full px-3 py-1 text-xs font-bold ${completed ? "bg-brand-secondary/10 text-brand-secondary" : "bg-brand-primary/10 text-brand-primary"}`}>{completed ? "Completed" : "In progress"}</span>}</div><h3 className={`mt-5 font-display text-lg font-bold ${locked ? "text-muted" : ""}`}>{item.title}</h3><p className="mt-2 text-sm leading-6 text-muted">{item.description}</p>{locked ? null : <div className="mt-4"><ProgressBar value={item.progress || 0} color={completed ? "bg-brand-secondary" : "bg-brand-primary"} /><p className="mt-2 text-xs font-semibold text-muted">{completed ? "100% complete" : `${item.progress || 0}% complete`}</p>{completed && item.date ? <p className="mt-2 text-xs font-semibold text-muted">Earned {item.date}</p> : null}</div>}</article>; })}</div></section>
+  const progress = useLearningProgress();
+  return <div className="space-y-4 lg:space-y-6"><PageHeading title="Achievements & levels" />
+    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{levels.map((level, index) => {
+      const unlocked = levelUnlocked(index, progress);
+      const percent = levelProgress(level, progress);
+      const Icon = iconMap[level.icon];
+      return <article key={level.id} className="rounded-3xl border border-border bg-surface p-5">
+        <div className="flex items-center justify-between"><span className={`grid size-10 place-items-center rounded-xl ${unlocked ? "bg-brand-primary text-white" : "bg-foreground/10 text-muted"}`}><Icon size={20} /></span>{unlocked ? <span className="rounded-full bg-brand-primary/10 px-3 py-1 text-xs font-bold text-brand-primary">{percent === 100 ? "Completed" : "Unlocked"}</span> : <LockKeyhole size={18} className="text-muted" />}</div>
+        <h2 className="mt-5 font-display text-lg font-bold">{level.title}</h2><p className="mt-2 text-sm leading-6 text-muted">{level.description}</p>
+        <div className="mt-4 space-y-2">{level.courseIds.map((id) => { const course = courses.find((item) => item.id === id); return course ? <div key={id} className="flex justify-between gap-2 text-sm"><span>{unlocked ? <Link className="hover:text-brand-primary hover:underline" href={`/dashboard/lessons/${id}`}>{course.title}</Link> : course.title}</span><span className="shrink-0 text-muted">{courseProgress(course, progress)}%</span></div> : null; })}</div>
+        <div className="mt-4"><ProgressBar value={percent} color={percent === 100 ? "bg-brand-secondary" : "bg-brand-primary"} label="Level progress" /><p className="mt-2 text-xs font-semibold text-muted">{unlocked ? `${percent}% complete` : "Complete the previous level to unlock"}</p></div>
+      </article>;
+    })}</section>
   </div>;
 }

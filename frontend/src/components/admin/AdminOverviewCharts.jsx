@@ -30,9 +30,11 @@ export default function AdminOverviewCharts() {
 }
 
 export function ContentStatusCard() {
-  const donutOptions = { ...chartBase, colors: ["#10b981", "#64748b"], labels: ["Published", "Draft"], legend: { position: "bottom", offsetY: 10, itemMargin: { horizontal: 8, vertical: 4 }, markers: { offsetX: -6 }, labels: { colors: "#d0d3d8" } }, plotOptions: { pie: { donut: { size: "72%" } } } };
-  return <Card title="Content status" icon={PieChart}><Chart type="donut" height={210} options={donutOptions} series={[3, 2]} /></Card>;
+  return <Card title="Content status" icon={PieChart}><div className="flex flex-col items-center"><RoundedDonut published={3} draft={2} /><div className="mt-2 flex items-center gap-4 text-sm text-muted"><LegendDot color="bg-emerald-500" label="Published" /><LegendDot color="bg-slate-500" label="Draft" /></div></div></Card>;
 }
+
+function RoundedDonut({ published, draft }) { const total = published + draft; const publishedPercent = (published / total) * 100; return <div className="relative grid size-56 place-items-center text-emerald-500"><svg className="absolute inset-0 size-full -rotate-90" viewBox="0 0 224 224" aria-label="Content status chart" role="img"><circle cx="112" cy="112" r="76" fill="none" stroke="#64748b" strokeWidth="12" /><circle cx="112" cy="112" r="76" fill="none" stroke="#10b981" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${publishedPercent} ${100 - publishedPercent}`} pathLength="100" /></svg></div>; }
+function LegendDot({ color, label }) { return <span className="inline-flex items-center gap-2"><span className={`size-3 rounded-full ${color}`} />{label}</span>; }
 
 function Card({ className = "", title, icon: Icon, children }) { return <article className={`overflow-hidden rounded-3xl border border-border bg-surface p-5 shadow-[0_18px_45px_rgb(10_15_25_/.16)] sm:p-6 ${className}`}><div className="flex items-center gap-3"><div className="grid size-10 place-items-center rounded-xl bg-brand-primary/10 text-brand-primary">{Icon ? <Icon size={19} /> : null}</div><h2 className="font-display text-xl font-bold">{title}</h2></div><div className="mt-4">{children}</div></article>; }
 function QueueItem({ label, value }) { return <div className="flex items-center justify-between rounded-xl bg-background p-3.5"><span className="text-sm text-muted">{label}</span><span className="grid size-7 place-items-center rounded-full bg-violet-500/10 text-sm font-bold text-violet-500">{value}</span></div>; }

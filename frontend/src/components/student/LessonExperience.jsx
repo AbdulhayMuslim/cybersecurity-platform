@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, ExternalLink, MousePointerClick, ShieldCheck } from "lucide-react";
 import { Breadcrumbs } from "./LearningUI";
+import { courseUnlocked, useLearningProgress } from "@/data/learningProgress";
 
 const clues = [
   { title: "Check the full web address", text: "Look for misspellings, extra words, or a different ending. A familiar logo does not prove the address is real." },
@@ -12,8 +13,11 @@ const clues = [
 ];
 
 export default function LessonExperience({ course, lesson }) {
+  const progress = useLearningProgress();
   const [choice, setChoice] = useState(null);
   const safeChoice = choice === "check";
+
+  if (!courseUnlocked(course.id, progress)) return <div className="rounded-2xl border border-border bg-surface p-8"><h1 className="font-display text-2xl font-bold">This level is locked</h1><p className="mt-2 text-muted">Complete the previous level to unlock this course.</p><Link className="mt-4 inline-block text-brand-primary underline" href="/dashboard/achievements">View levels</Link></div>;
 
   return (
     <div className="space-y-4 lg:space-y-6">
@@ -47,7 +51,7 @@ export default function LessonExperience({ course, lesson }) {
         {choice ? <div className={`mt-5 flex gap-3 rounded-2xl p-4 ${safeChoice ? "bg-brand-secondary/10 text-brand-secondary" : "bg-amber-500/10 text-amber-700 dark:text-amber-300"}`}>{safeChoice ? <ShieldCheck className="shrink-0" /> : <AlertTriangle className="shrink-0" />}<div><p className="font-bold">{safeChoice ? "Good decision" : "Pause before clicking"}</p><p className="mt-1 text-sm leading-6">{safeChoice ? "You avoided the message link and used a trusted route to check the claim." : "The urgent deadline and unrelated address are warning signs. Open the official portal yourself instead."}</p></div></div> : null}
       </section>
 
-      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center"><div><p className="font-display font-bold">Ready to check your understanding?</p><p className="mt-1 text-sm text-muted">Five questions · Passing score 80% · +100 XP</p></div><Link href={`/dashboard/lessons/${course.id}/${lesson.id}/quiz`} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-primary px-5 text-sm font-bold text-white transition-colors duration-200 hover:bg-brand-primary-hover dark:text-brand-contrast">Start lesson quiz</Link></div>
+      <div className="rounded-2xl border border-border bg-surface p-4"><p className="font-display font-bold">Required quizzes</p><p className="mt-1 text-sm text-muted">Pass each quiz to complete this lesson.</p><div className="mt-4 flex flex-wrap gap-3">{lesson.quizzes.map((quiz) => <Link key={quiz.id} href={`/dashboard/lessons/${course.id}/${lesson.id}/quiz/${quiz.id}`} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-primary px-5 text-sm font-bold text-white transition-colors duration-200 hover:bg-brand-primary-hover dark:text-brand-contrast">{quiz.title} · {quiz.passingScore}% to pass</Link>)}</div></div>
     </div>
   );
 }

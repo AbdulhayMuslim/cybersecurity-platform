@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, BookOpenCheck, Brain, Radar, TrendingUp, Trophy } from "lucide-react";
-import { quizHistory } from "@/data/studentLearning";
+import { courses, quizHistory } from "@/data/studentLearning";
+import { lessonComplete, useLearningProgress } from "@/data/learningProgress";
 import { PageHeading } from "./LearningUI";
 import { LearningHealthChart, MasteryRadarChart } from "./AnalyticsCharts";
 
@@ -18,11 +21,15 @@ const mastery = [
 ];
 
 export default function ProgressDashboard() {
+  const progress = useLearningProgress();
+  const completedLessons = courses.reduce((sum, course) => sum + course.lessons.filter((lesson) => lessonComplete(course.id, lesson, progress)).length, 0);
+  const totalLessons = courses.reduce((sum, course) => sum + course.lessons.length, 0);
+  const overallProgress = Math.round(completedLessons / totalLessons * 100);
   return <div className="space-y-4 lg:space-y-6">
     <PageHeading title="Your progress" />
 
     <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Progress summary">
-      {stats.map((item) => <StatCard key={item.label} {...item} />)}
+      {stats.map((item) => <StatCard key={item.label} {...item} value={item.visual === "ring" ? `${overallProgress}%` : item.value} note={item.visual === "ring" ? `${completedLessons} of ${totalLessons} lessons` : item.note} overallProgress={overallProgress} />)}
     </section>
 
     <div>
@@ -44,12 +51,12 @@ export default function ProgressDashboard() {
   </div>;
 }
 
-function StatCard({ label, value, note, icon: Icon, tone, soft, visual }) {
-  return <article className="rounded-2xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] transition duration-200 hover:-translate-y-0.5"><div className="flex items-start justify-between gap-3"><div><p className="text-sm text-muted">{label}</p><p className="mt-2 font-display text-2xl font-bold">{value}</p><p className="mt-1 text-xs text-muted">{note}</p></div><span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone} ${soft}`}><Icon size={21} /></span></div><StatVisual type={visual} tone={tone} /></article>;
+function StatCard({ label, value, note, icon: Icon, tone, soft, visual, overallProgress }) {
+  return <article className="rounded-2xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] transition duration-200 hover:-translate-y-0.5"><div className="flex items-start justify-between gap-3"><div><p className="text-sm text-muted">{label}</p><p className="mt-2 font-display text-2xl font-bold">{value}</p><p className="mt-1 text-xs text-muted">{note}</p></div><span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone} ${soft}`}><Icon size={21} /></span></div><StatVisual type={visual} tone={tone} overallProgress={overallProgress} /></article>;
 }
 
-function StatVisual({ type, tone }) {
-  if (type === "ring") return <div className="mt-4 flex items-center gap-3"><span className={`grid size-10 place-items-center rounded-full ${tone}`} style={{ background: "conic-gradient(currentColor 35%, color-mix(in srgb, currentColor 10%, transparent) 0)" }}><span className="grid size-6 place-items-center rounded-full bg-surface text-[10px] font-bold text-foreground">35%</span></span><span className="text-xs text-muted">Course path</span></div>;
+function StatVisual({ type, tone, overallProgress }) {
+  if (type === "ring") return <div className="mt-4 flex items-center gap-3"><span className={`relative grid size-10 place-items-center ${tone}`}><svg className="absolute inset-0 size-full -rotate-90" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" strokeOpacity=".1" strokeWidth="6" /><circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeDasharray="35 100" pathLength="100" /></svg><span className="relative grid size-7 place-items-center rounded-full bg-surface text-[10px] font-bold text-foreground">35%</span></span><span className="text-xs text-muted">Course path</span></div>;
   if (type === "spark") return <svg viewBox="0 0 160 30" className={`mt-4 h-8 w-full ${tone}`} aria-label="Quiz score trend"><path d="M2 24 C22 26 27 12 46 17 S70 22 88 9 S113 18 133 7 S150 10 158 4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>;
   if (type === "bars") return <div className="mt-4 flex h-8 items-end gap-1.5">{[35, 55, 42, 75, 62, 90, 70].map((height, index) => <span key={index} className={`flex-1 rounded-t ${tone} bg-current`} style={{ height: `${height}%`, opacity: index === 5 ? 1 : .6 }} />)}</div>;
   return <div className="mt-4 h-2 overflow-hidden rounded-full bg-foreground/10"><div className={`h-full w-full rounded-full ${tone} bg-current`} /></div>;

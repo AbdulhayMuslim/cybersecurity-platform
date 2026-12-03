@@ -4,15 +4,18 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import CourseCard from "./CourseCard";
 import { PageHeading } from "./LearningUI";
+import { courseProgress, courseUnlocked, useLearningProgress } from "@/data/learningProgress";
 
 const filters = ["All", "In progress", "Completed", "Not started"];
 
 export default function LessonsLibrary({ courses }) {
+  const progress = useLearningProgress();
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
   const visibleCourses = courses.filter((course) => {
     const matchesQuery = `${course.title} ${course.description}`.toLowerCase().includes(query.trim().toLowerCase());
-    const status = course.progress === 100 ? "Completed" : course.progress === 0 ? "Not started" : "In progress";
+    const value = courseProgress(course, progress);
+    const status = !courseUnlocked(course.id, progress) ? "Not started" : value === 100 ? "Completed" : value === 0 ? "Not started" : "In progress";
     return matchesQuery && (filter === "All" || filter === status);
   });
 
