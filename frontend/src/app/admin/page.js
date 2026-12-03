@@ -12,7 +12,7 @@ const stats = [
 ];
 
 const activity = [
-  { text: "Mina Rahimi completed Account Safety", time: "8 minutes ago", icon: CheckCircle2, color: "text-emerald-500" },
+  { text: "Mina Rahimi completed Account Safety", time: "Recently", icon: CheckCircle2, color: "text-emerald-500" },
   { text: "Phishing Spotter quiz was updated", time: "1 hour ago", icon: ClipboardCheck, color: "text-violet-500" },
   { text: "18 new students joined the platform", time: "Today", icon: Users, color: "text-brand-primary" },
   { text: "Privacy Basics is ready for review", time: "Yesterday", icon: CircleAlert, color: "text-amber-500" },
@@ -20,7 +20,7 @@ const activity = [
 
 export default function AdminOverview() {
   return <div className="space-y-4 lg:space-y-6">
-    <AdminPageHeader eyebrow="Overview" title="Welcome back, Admin" description="Here is what is happening across your learning platform today." />
+    <AdminPageHeader eyebrow="Overview" title="Welcome back, AM" description="Here is what is happening across your learning platform today." />
     <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Platform summary">{stats.map(({ label, value, note, icon: Icon, color, bg }) => <article key={label} className="flex min-h-48 flex-col justify-between rounded-2xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)]"><div className="flex items-start justify-between gap-4"><p className="text-sm text-muted">{label}</p><span className={`-mt-1 grid size-11 shrink-0 place-items-center rounded-xl ${bg} ${color}`}><Icon size={21} /></span></div><p className="font-display text-3xl font-bold">{value}</p><p className="text-xs text-muted">{note}</p></article>)}</section>
     <AdminOverviewCharts />
     <div className="grid gap-4 xl:grid-cols-3">

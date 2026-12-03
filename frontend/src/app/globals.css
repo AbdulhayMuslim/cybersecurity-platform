@@ -10,11 +10,11 @@
   --brand-contrast: #ffffff;
   --page-bg: #faf9f6;
   --surface: #ffffff;
-  --text-primary: #171717;
+  --text-primary: #333333;
   --text-muted: #686868;
   --border: #dedbd4;
   --showcase-bg: #ffffff;
-  --showcase-text: #171717;
+  --showcase-text: #333333;
   --showcase-muted: #686868;
   --showcase-border: #dedbd4;
   --showcase-soft: #f3f1ec;
@@ -56,10 +56,16 @@
 }
 
 * { box-sizing: border-box; }
-html { background: var(--page-bg); scroll-behavior: smooth; }
+html { background: var(--page-bg); scroll-behavior: smooth; overflow-y: scroll; scrollbar-gutter: stable; }
+html.page-scroll-locked { scrollbar-color: rgb(110 116 126 / .45) rgb(8 12 20 / .52); }
+html.page-scroll-locked::-webkit-scrollbar-track { background: rgb(8 12 20 / .52); }
+html.page-scroll-locked::-webkit-scrollbar-thumb { background: rgb(110 116 126 / .45); border-radius: 999px; }
+html.dark.page-scroll-locked { scrollbar-color: rgb(190 197 208 / .35) rgb(8 12 20 / .52); }
+html.dark.page-scroll-locked::-webkit-scrollbar-thumb { background: rgb(190 197 208 / .35); }
 body { margin: 0; overflow-x: hidden; background: var(--page-bg); color: var(--text-primary); font-family: var(--font-inter), sans-serif; -webkit-font-smoothing: antialiased; transition: background-color 300ms ease, color 300ms ease; }
 .font-display { font-family: var(--font-oxanium), sans-serif; }
 button, a, input { transition-duration: 250ms; }
+:is(a, button, select, summary, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]):focus { outline: none; }
 [aria-label="Edit profile photo"], [aria-label="Delete profile photo"] { border-radius: 9999px; bottom: -0.75rem; }
 [aria-label="Edit profile photo"] { right: -0.75rem; }
 [aria-label="Delete profile photo"] { left: -0.75rem; }

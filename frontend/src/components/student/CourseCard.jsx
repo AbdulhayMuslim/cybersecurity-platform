@@ -1,12 +1,10 @@
 import Link from "next/link";
-import { BookOpen, CheckCircle2, Clock3 } from "lucide-react";
+import { BookOpen, CheckCircle2 } from "lucide-react";
 import { courseColor, iconMap, ProgressBar } from "./LearningUI";
 
 export default function CourseCard({ course }) {
   const Icon = iconMap[course.icon];
   const colors = courseColor[course.color];
-  const totalMinutes = course.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
-
   return (
     <article className="group flex h-full flex-col rounded-3xl border border-border bg-surface p-5 shadow-[0_12px_34px_rgb(20_20_20_/.04)] transition duration-200 hover:-translate-y-1 hover:border-brand-primary/50">
       <div className="flex items-center justify-between gap-4">
@@ -18,7 +16,6 @@ export default function CourseCard({ course }) {
       <h2 className="mt-5 min-h-[3.5rem] font-display text-xl font-bold leading-7">{course.title}</h2>
       <div className="mt-5 flex flex-wrap gap-3 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5"><BookOpen size={14} /> {course.lessons.length} lessons</span>
-        <span className="inline-flex items-center gap-1.5"><Clock3 size={14} /> {totalMinutes} min</span>
         {course.quizScore ? <span className="inline-flex items-center gap-1.5"><CheckCircle2 size={14} /> Quiz {course.quizScore}%</span> : null}
       </div>
       <div className="mt-auto pt-5">

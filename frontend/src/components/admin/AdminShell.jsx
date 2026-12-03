@@ -3,9 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Award, BarChart3, BookOpen, ClipboardCheck, FileText, LayoutDashboard, LogOut, Menu, Settings, Users, X } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Award, BookOpen, ClipboardCheck, FileText, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, Users, X } from "lucide-react";
 import ThemeSwitcher, { headerIconButton } from "@/components/shared/ThemeSwitcher";
+import AdminToaster from "@/components/admin/records/AdminToaster";
+import { lockPageScroll } from "@/components/shared/lockPageScroll";
 
 const navigation = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -14,38 +16,60 @@ const navigation = [
   { href: "/admin/quizzes", label: "Quizzes", icon: ClipboardCheck },
   { href: "/admin/students", label: "Students", icon: Users },
   { href: "/admin/achievements", label: "Achievements", icon: Award },
-  { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
+
+const sidebarStorageKey = "am-security-admin-sidebar-collapsed";
+const sidebarChangeEvent = "adminsidebarchange";
+
+function subscribeToSidebar(onChange) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(sidebarChangeEvent, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(sidebarChangeEvent, onChange);
+  };
+}
+
+function getSidebarCollapsed() {
+  return window.localStorage.getItem(sidebarStorageKey) === "true";
+}
 
 export default function AdminShell({ children }) {
   const pathname = usePathname();
   const normalized = pathname.replace(/\/+$/, "") || "/";
   const [menuOpen, setMenuOpen] = useState(false);
+  const sidebarCollapsed = useSyncExternalStore(subscribeToSidebar, getSidebarCollapsed, () => false);
+  const toggleSidebar = () => {
+    window.localStorage.setItem(sidebarStorageKey, String(!sidebarCollapsed));
+    window.dispatchEvent(new Event(sidebarChangeEvent));
+  };
   useEffect(() => { window.scrollTo({ top: 0, behavior: "auto" }); }, [normalized]);
-  useEffect(() => { document.body.style.overflow = menuOpen ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [menuOpen]);
+  useEffect(() => { if (menuOpen) return lockPageScroll(); }, [menuOpen]);
 
   const sidebar = <div className="flex h-full flex-col">
-    <div className="flex h-16 items-center justify-between border-b border-border px-5">
-      <Link href="/" aria-label="AM Security home"><Image src="/site logo.webp" alt="AM Security" width={150} height={29} className="h-auto w-36 object-contain" priority /></Link>
+    <div className={`flex h-16 items-center justify-between gap-2 border-b border-border px-5 ${sidebarCollapsed ? "lg:justify-center lg:px-2" : ""}`}>
+      <Link href="/" aria-label="AM Security home" className={sidebarCollapsed ? "lg:hidden" : ""}><Image src="/site logo.webp" alt="AM Security" width={150} height={29} className="h-auto w-36 object-contain" priority /></Link>
+      <button type="button" onClick={toggleSidebar} className={`hidden size-9 shrink-0 place-items-center rounded-xl border border-border bg-surface text-muted transition hover:border-brand-primary hover:bg-brand-primary/10 hover:text-brand-primary lg:grid ${sidebarCollapsed ? "lg:size-10 lg:border-0" : ""}`} aria-label={sidebarCollapsed ? "Expand admin sidebar" : "Collapse admin sidebar"} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}>{sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}</button>
       <button type="button" onClick={() => setMenuOpen(false)} className="grid size-10 place-items-center rounded-xl border border-border text-muted lg:hidden" aria-label="Close admin menu"><X size={19} /></button>
     </div>
-    <nav className="flex-1 overflow-y-auto px-3 py-5" aria-label="Admin navigation">
-      <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-[.18em] text-muted">Management</p>
+    <nav className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-5" aria-label="Admin navigation">
+      <p className={`mb-3 px-3 text-xs font-semibold uppercase tracking-[.18em] text-muted ${sidebarCollapsed ? "lg:invisible" : ""}`}>Management</p>
       <div className="space-y-1.5">{navigation.map(({ href, label, icon: Icon }) => {
         const active = href === "/admin" ? normalized === href : normalized.startsWith(href);
-        return <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${active ? "bg-brand-primary text-white shadow-[0_8px_24px_rgb(243_128_34_/.2)]" : "text-muted hover:bg-brand-primary/10 hover:text-foreground"}`}><Icon size={19} />{label}</Link>;
+        return <Link key={href} href={href} onClick={() => setMenuOpen(false)} aria-current={active ? "page" : undefined} title={sidebarCollapsed ? label : undefined} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${sidebarCollapsed ? "lg:justify-center lg:px-0" : ""} ${active ? "bg-brand-primary text-white shadow-[0_8px_24px_rgb(243_128_34_/.2)]" : "text-muted hover:bg-brand-primary/10 hover:text-foreground"}`}><Icon size={19} className="shrink-0" /><span className={sidebarCollapsed ? "lg:sr-only" : ""}>{label}</span></Link>;
       })}</div>
     </nav>
-    <div className="border-t border-border p-3"><Link href="/login" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted hover:bg-red-500/10 hover:text-red-500"><LogOut size={19} />Sign out</Link></div>
+    <div className="border-t border-border p-3"><Link href="/login" title={sidebarCollapsed ? "Sign out" : undefined} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted hover:bg-red-500/10 hover:text-red-500 ${sidebarCollapsed ? "lg:justify-center lg:px-0" : ""}`}><LogOut size={19} className="shrink-0" /><span className={sidebarCollapsed ? "lg:sr-only" : ""}>Sign out</span></Link></div>
   </div>;
 
   return <div className="min-h-svh bg-background text-foreground">
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-border bg-gray-100 dark:bg-gray-800 lg:block">{sidebar}</aside>
+    <AdminToaster />
+    <aside className={`fixed inset-y-0 left-0 z-40 hidden w-64 overflow-hidden border-r border-border bg-gray-100 transition-[width] duration-300 dark:bg-gray-800 lg:block ${sidebarCollapsed ? "lg:w-16" : ""}`}>{sidebar}</aside>
     <button type="button" aria-label="Close admin menu" onClick={() => setMenuOpen(false)} className={`fixed inset-0 z-40 bg-black/45 backdrop-blur-sm transition lg:hidden ${menuOpen ? "opacity-100" : "pointer-events-none opacity-0"}`} />
     <aside className={`fixed inset-y-0 left-0 z-50 w-[min(19rem,85vw)] border-r border-border bg-gray-100 shadow-2xl transition-transform dark:bg-gray-800 lg:hidden ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}>{sidebar}</aside>
-    <div className="lg:pl-64">
-      <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-2 border-b border-border bg-gray-100 px-3 py-2 backdrop-blur-xl dark:border-white/10 dark:bg-gray-800 sm:px-6 lg:px-8">
+    <div className={`pt-16 transition-[padding] duration-300 ${sidebarCollapsed ? "lg:pl-16" : "lg:pl-64"}`}>
+      <header className={`fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-border bg-gray-100 px-3 py-2 backdrop-blur-xl transition-[left] duration-300 dark:border-white/10 dark:bg-gray-800 sm:px-6 lg:px-8 ${sidebarCollapsed ? "lg:left-16" : "lg:left-64"}`}>
         <div className="flex min-w-0 items-center gap-2 sm:gap-3"><button type="button" onClick={() => setMenuOpen(true)} className="grid size-10 place-items-center rounded-xl border border-border bg-surface text-foreground lg:hidden" aria-label="Open admin menu"><Menu size={20} /></button><p className="truncate font-display text-sm font-bold uppercase tracking-[.06em] sm:text-lg sm:tracking-[.08em]">Admin dashboard</p></div>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3"><ThemeSwitcher /><Link href="/admin/profile" aria-label="Open administrator profile" className={`${headerIconButton} group relative`}><Image src="/assets/images/avatar.png" alt="" width={24} height={24} className="size-6 scale-[1.5] rounded-full object-contain" /><span className="pointer-events-none absolute right-0 top-[calc(100%+0.6rem)] z-50 translate-y-1 whitespace-nowrap rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-foreground opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">Administrator</span></Link></div>
       </header>

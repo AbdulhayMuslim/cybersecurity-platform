@@ -19,7 +19,7 @@ export default function LessonExperience({ course, lesson }) {
     <div className="space-y-4 lg:space-y-6">
       <Breadcrumbs items={[{ label: "Dashboard", href: "/dashboard" }, { label: "My courses", href: "/dashboard/lessons" }, { label: course.shortTitle, href: `/dashboard/lessons/${course.id}` }, { label: lesson.title }]} />
       <section className="rounded-3xl border border-border bg-surface p-6 sm:p-8">
-        <p className="text-sm font-bold uppercase tracking-[.16em] text-brand-primary">Lesson · {lesson.minutes} min</p>
+        <p className="text-sm font-bold uppercase tracking-[.16em] text-brand-primary">Lesson</p>
         <h1 className="mt-2 font-display text-3xl font-bold sm:text-4xl">{lesson.title}</h1>
         <p className="mt-3 max-w-3xl text-base leading-7 text-muted">{lesson.description}</p>
         <div className="mt-6 h-2 overflow-hidden rounded-full bg-foreground/10"><div className="h-full w-2/3 rounded-full bg-brand-primary" /></div>

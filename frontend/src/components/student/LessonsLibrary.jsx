@@ -11,7 +11,7 @@ export default function LessonsLibrary({ courses }) {
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
   const visibleCourses = courses.filter((course) => {
-    const matchesQuery = `${course.title} ${course.description}`.toLowerCase().includes(query.toLowerCase());
+    const matchesQuery = `${course.title} ${course.description}`.toLowerCase().includes(query.trim().toLowerCase());
     const status = course.progress === 100 ? "Completed" : course.progress === 0 ? "Not started" : "In progress";
     return matchesQuery && (filter === "All" || filter === status);
   });
@@ -22,7 +22,7 @@ export default function LessonsLibrary({ courses }) {
       <section className="rounded-2xl border border-border bg-surface p-4" aria-label="Course filters">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap gap-2">
-            {filters.map((item) => <button key={item} type="button" onClick={() => setFilter(item)} className={`min-h-10 rounded-xl px-4 text-sm font-semibold transition-colors duration-200 ${filter === item ? "bg-brand-primary text-white dark:text-brand-contrast" : "bg-foreground/5 text-muted hover:text-foreground"}`}>{item}</button>)}
+            {filters.map((item) => <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)} className={`min-h-10 rounded-xl px-4 text-sm font-semibold transition-colors duration-200 ${filter === item ? "bg-brand-primary text-white dark:text-brand-contrast" : "bg-foreground/5 text-muted hover:text-foreground"}`}>{item}</button>)}
           </div>
           <label className="relative block w-full lg:max-w-xs">
             <span className="sr-only">Search courses</span><Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={18} />

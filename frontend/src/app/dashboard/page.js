@@ -14,7 +14,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { Breadcrumbs } from "@/components/student/LearningUI";
-import ActivityRange from "@/components/student/ActivityRange";
+import { student } from "@/data/studentLearning";
 
 const stats = [
   { label: "Lessons complete", value: "7", note: "of 20 lessons", icon: BookOpen, color: "text-brand-primary", bg: "bg-brand-primary/10", visual: "lessons" },
@@ -38,7 +38,7 @@ const activity = [
 export default function DashboardPage() {
   return (
     <div className="space-y-4 lg:space-y-6">
-      <Breadcrumbs items={[{ label: "Dashboard" }]} />
+      <Breadcrumbs items={[{ label: "Dashboard", href: "/dashboard" }, { label: `Welcome back, ${student.firstName}` }]} />
       <section className="relative overflow-hidden rounded-3xl bg-[linear-gradient(125deg,#008ed8,#006ca8_55%,#18496a)] p-6 text-white shadow-[0_22px_60px_rgb(0_109_168_/.22)] sm:p-8">
         <div className="relative z-10 max-w-2xl">
           <p className="font-mono text-xs font-semibold uppercase tracking-[.2em] text-white/75">Continue where you left off</p>
@@ -100,9 +100,6 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(20rem,.65fr)]">
-        <section className="overflow-hidden rounded-3xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6">
-          <ActivityRange />
-        </section>
         <section className="rounded-3xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6"><div className="flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-[.15em] text-violet-500">Next milestone</p><h2 className="mt-1 font-display text-xl font-bold">Level 2</h2></div><span className="grid size-12 place-items-center rounded-2xl bg-violet-500/10 text-violet-500"><Trophy size={24} /></span></div><p className="mt-5 text-sm leading-6 text-muted">You are 220 points away from your next level. Keep completing lessons and quizzes to move up.</p><div className="mt-5 h-3 overflow-hidden rounded-full bg-foreground/10"><div className="h-full w-[78%] rounded-full bg-violet-500" /></div><div className="mt-2 flex justify-between text-xs text-muted"><span>1,280 XP</span><span>1,500 XP</span></div><Link href="/dashboard/achievements" className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-violet-500 px-4 text-sm font-bold text-white transition hover:brightness-110">View milestones <ArrowUpRight size={16} /></Link></section>
       </div>
 

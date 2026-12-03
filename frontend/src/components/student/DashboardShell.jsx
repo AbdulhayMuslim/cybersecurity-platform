@@ -135,8 +135,8 @@ export default function DashboardShell({ children }) {
         {sidebar}
       </aside>
 
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-2 border-b border-border bg-gray-100 px-3 py-2 backdrop-blur-xl dark:border-white/10 dark:bg-gray-800 sm:px-6 lg:px-8">
+      <div className="pt-16 lg:pl-64">
+        <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-border bg-gray-100 px-3 py-2 backdrop-blur-xl dark:border-white/10 dark:bg-gray-800 sm:px-6 lg:left-64 lg:px-8">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"

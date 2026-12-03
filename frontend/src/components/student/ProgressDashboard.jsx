@@ -1,14 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, BookOpenCheck, Brain, Clock3, Radar, TrendingUp, Trophy } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Brain, Radar, TrendingUp, Trophy } from "lucide-react";
 import { quizHistory } from "@/data/studentLearning";
-import ActivityRange from "./ActivityRange";
 import { PageHeading } from "./LearningUI";
 import { LearningHealthChart, MasteryRadarChart } from "./AnalyticsCharts";
 
 const stats = [
   { label: "Overall completion", value: "35%", note: "7 of 20 lessons", icon: BookOpenCheck, tone: "text-brand-primary", soft: "bg-brand-primary/10", visual: "ring" },
   { label: "Average quiz score", value: "86%", note: "Across 4 quizzes", icon: Brain, tone: "text-violet-500", soft: "bg-violet-500/10", visual: "spark" },
-  { label: "Learning time", value: "6h 30m", note: "2h 12m this week", icon: Clock3, tone: "text-brand-secondary", soft: "bg-brand-secondary/10", visual: "bars" },
   { label: "Best quiz score", value: "100%", note: "Password managers", icon: Trophy, tone: "text-amber-500", soft: "bg-amber-500/10", visual: "trophy" },
 ];
 
@@ -27,8 +25,7 @@ export default function ProgressDashboard() {
       {stats.map((item) => <StatCard key={item.label} {...item} />)}
     </section>
 
-    <div className="grid gap-4 xl:grid-cols-[2fr_1fr]">
-      <section className="h-full rounded-3xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6"><ActivityRange /></section>
+    <div>
       <section className="flex h-full flex-col rounded-3xl border border-amber-500/25 bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-amber-500/10 text-amber-500"><TrendingUp size={21} /></span><h2 className="font-display text-lg font-bold sm:text-xl">Needs review</h2></div><span className="shrink-0 whitespace-nowrap rounded-full bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-600 dark:text-amber-300">76% score</span></div>
         <h3 className="mt-6 font-display text-lg font-bold">Unsafe links</h3>

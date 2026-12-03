@@ -7,7 +7,6 @@ export const student = {
   nextLevelXp: 1500,
   streak: 5,
   bestStreak: 8,
-  learningMinutes: 390,
   weeklyGoal: 5,
   weeklyCompleted: 3,
   averageQuizScore: 86,
@@ -27,10 +26,10 @@ export const courses = [
     completedLessons: 4,
     quizScore: 92,
     lessons: [
-      lesson("strong-passwords", "Strong passwords", "Create passwords that are difficult to guess and easy for you to manage.", 6, "complete"),
-      lesson("password-managers", "Password managers", "See how a password manager stores unique passwords safely.", 7, "complete"),
-      lesson("multi-factor-authentication", "Multi-factor authentication", "Add a second check that protects your account if a password leaks.", 6, "complete"),
-      lesson("account-recovery", "Account recovery", "Recover access without giving personal details to the wrong person.", 8, "complete"),
+      lesson("strong-passwords", "Strong passwords", "Create passwords that are difficult to guess and easy for you to manage.", "complete"),
+      lesson("password-managers", "Password managers", "See how a password manager stores unique passwords safely.", "complete"),
+      lesson("multi-factor-authentication", "Multi-factor authentication", "Add a second check that protects your account if a password leaks.", "complete"),
+      lesson("account-recovery", "Account recovery", "Recover access without giving personal details to the wrong person.", "complete"),
     ],
   },
   {
@@ -45,10 +44,10 @@ export const courses = [
     completedLessons: 2,
     quizScore: 84,
     lessons: [
-      lesson("suspicious-emails", "Suspicious emails", "Inspect the sender, request, links, and tone before you respond.", 7, "complete"),
-      lesson("urgent-messages", "Urgent messages and scams", "Slow down when a message tries to create fear or urgency.", 6, "complete"),
-      lesson("fake-login-pages", "Spot the fake login page", "Compare web addresses and page details before entering a password.", 8, "current"),
-      lesson("impersonation-tactics", "Impersonation tactics", "Check identities when someone pretends to be a teacher, friend, or company.", 7, "locked"),
+      lesson("suspicious-emails", "Suspicious emails", "Inspect the sender, request, links, and tone before you respond.", "complete"),
+      lesson("urgent-messages", "Urgent messages and scams", "Slow down when a message tries to create fear or urgency.", "complete"),
+      lesson("fake-login-pages", "Spot the fake login page", "Compare web addresses and page details before entering a password.", "current"),
+      lesson("impersonation-tactics", "Impersonation tactics", "Check identities when someone pretends to be a teacher, friend, or company.", "locked"),
     ],
   },
   {
@@ -63,10 +62,10 @@ export const courses = [
     completedLessons: 1,
     quizScore: 76,
     lessons: [
-      lesson("trustworthy-websites", "Trustworthy websites", "Use several clues to decide whether a website deserves your trust.", 7, "complete"),
-      lesson("unsafe-links", "Unsafe links", "Preview and inspect links before opening them.", 6, "available"),
-      lesson("downloads-warnings", "Downloads and browser warnings", "Understand warnings and avoid risky files.", 8, "locked"),
-      lesson("public-wifi", "Public Wi-Fi", "Protect accounts and private information on shared networks.", 6, "locked"),
+      lesson("trustworthy-websites", "Trustworthy websites", "Use several clues to decide whether a website deserves your trust.", "complete"),
+      lesson("unsafe-links", "Unsafe links", "Preview and inspect links before opening them.", "available"),
+      lesson("downloads-warnings", "Downloads and browser warnings", "Understand warnings and avoid risky files.", "locked"),
+      lesson("public-wifi", "Public Wi-Fi", "Protect accounts and private information on shared networks.", "locked"),
     ],
   },
   {
@@ -81,10 +80,10 @@ export const courses = [
     completedLessons: 0,
     quizScore: null,
     lessons: [
-      lesson("personal-information", "Sharing personal information", "Decide what information is safe to share and with whom.", 7, "available"),
-      lesson("app-permissions", "App permissions", "Review camera, microphone, contacts, and location access.", 6, "locked"),
-      lesson("social-media-privacy", "Social media privacy", "Use privacy controls and think before posting.", 8, "locked"),
-      lesson("location-photo-safety", "Location and photo safety", "Notice how photos and location data can reveal more than expected.", 7, "locked"),
+      lesson("personal-information", "Sharing personal information", "Decide what information is safe to share and with whom.", "available"),
+      lesson("app-permissions", "App permissions", "Review camera, microphone, contacts, and location access.", "locked"),
+      lesson("social-media-privacy", "Social media privacy", "Use privacy controls and think before posting.", "locked"),
+      lesson("location-photo-safety", "Location and photo safety", "Notice how photos and location data can reveal more than expected.", "locked"),
     ],
   },
   {
@@ -99,16 +98,16 @@ export const courses = [
     completedLessons: 0,
     quizScore: null,
     lessons: [
-      lesson("after-suspicious-click", "After a suspicious click", "Act quickly without panicking or hiding the mistake.", 7, "available"),
-      lesson("reporting-problems", "Reporting problems", "Share the right details with a teacher, parent, or support person.", 6, "locked"),
-      lesson("changing-passwords", "Changing passwords safely", "Secure affected accounts in the right order.", 7, "locked"),
-      lesson("ask-for-help", "When and how to ask for help", "Know when a trusted adult or teacher should step in.", 6, "locked"),
+      lesson("after-suspicious-click", "After a suspicious click", "Act quickly without panicking or hiding the mistake.", "available"),
+      lesson("reporting-problems", "Reporting problems", "Share the right details with a teacher, parent, or support person.", "locked"),
+      lesson("changing-passwords", "Changing passwords safely", "Secure affected accounts in the right order.", "locked"),
+      lesson("ask-for-help", "When and how to ask for help", "Know when a trusted adult or teacher should step in.", "locked"),
     ],
   },
 ];
 
-function lesson(id, title, description, minutes, status) {
-  return { id, title, description, minutes, status, xp: 50 };
+function lesson(id, title, description, status) {
+  return { id, title, description, status, xp: 50 };
 }
 
 export const achievements = [
@@ -127,16 +126,6 @@ export const quizHistory = [
   { title: "Urgent messages", course: "Spotting Phishing", score: 80, date: "Nov 25", status: "Passed" },
   { title: "Password managers", course: "Account Safety", score: 100, date: "Nov 22", status: "Passed" },
   { title: "Trustworthy websites", course: "Safe Browsing", score: 76, date: "Nov 18", status: "Review" },
-];
-
-export const weeklyActivity = [
-  { day: "Mon", minutes: 18 },
-  { day: "Tue", minutes: 32 },
-  { day: "Wed", minutes: 12 },
-  { day: "Thu", minutes: 45 },
-  { day: "Fri", minutes: 25 },
-  { day: "Sat", minutes: 0 },
-  { day: "Sun", minutes: 0 },
 ];
 
 export const currentCourse = courses[1];
@@ -170,7 +159,7 @@ export function getQuiz(courseId, lessonId) {
       },
       {
         id: "message",
-        prompt: "A message says your account closes in ten minutes unless you sign in through its link. What is the safest first step?",
+        prompt: "A message says your account will close soon unless you sign in through its link. What is the safest first step?",
         options: ["Open the link quickly", "Reply with your password", "Open the official website yourself", "Forward it to friends"],
         answer: 2,
         explanation: "Open the service through a saved bookmark or by typing its known address. Urgency is often used to stop people from checking carefully.",

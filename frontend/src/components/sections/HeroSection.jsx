@@ -1,8 +1,8 @@
 import { ArrowRight, Fingerprint, LockKeyhole, Radar, ShieldCheck } from "lucide-react";
 
 const cards = [
-  { icon: Fingerprint, title: "Identity", text: "Use MFA everywhere", className: "self-start -rotate-2" },
-  { icon: Radar, title: "Awareness", text: "Spot threats early", className: "self-end rotate-2" },
+  { icon: Fingerprint, title: "Identity", text: "Use MFA everywhere", className: "self-start" },
+  { icon: Radar, title: "Awareness", text: "Spot threats early", className: "self-end" },
 ];
 
 export default function HeroSection() {
@@ -21,7 +21,7 @@ export default function HeroSection() {
         <div className="relative flex min-h-[22rem] flex-col justify-center gap-5 px-2 pt-4 pb-0 sm:min-h-[24rem] sm:px-8 sm:py-5 md:min-h-[23rem] md:py-3 lg:min-h-[32rem] lg:py-10">
           <div className="absolute left-1/2 top-1/2 size-72 -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-primary/20 bg-brand-primary/5 sm:size-80 lg:size-[22rem]" />
           <div className="absolute left-1/2 top-1/2 grid size-28 -translate-x-1/2 -translate-y-1/2 rotate-6 place-items-center rounded-[1.75rem] bg-brand-primary text-brand-contrast shadow-2xl shadow-brand-primary/25"><LockKeyhole size={44} /></div>
-          {cards.map(({ icon: Icon, title, text, className }, index) => <div key={title} style={{ "--card-rotation": index === 0 ? "-2deg" : "2deg" }} className={`relative z-10 w-[88%] max-w-sm animate-[hero-card-float_6s_ease-in-out_infinite] motion-reduce:animate-none transition-transform duration-300 hover:-translate-y-2 lg:w-[90%] lg:max-w-md ${index === 1 ? "[animation-delay:1.2s]" : ""} ${className}`}><div className="rounded-3xl border border-border bg-surface/95 p-5 shadow-[0_20px_60px_rgba(20,20,20,.10)] backdrop-blur-xl transition-shadow duration-300 hover:shadow-[0_26px_70px_rgba(20,20,20,.16)] dark:bg-gray-700 sm:p-6"><div className="flex items-center gap-4"><span className="grid size-11 place-items-center rounded-2xl bg-brand-primary/10 text-brand-primary"><Icon size={22} /></span><div><p className="font-display font-semibold text-foreground">{title}</p><p className="mt-1 text-sm text-muted">{text}</p></div><span className="ml-auto size-2.5 animate-pulse rounded-full bg-green-500 motion-reduce:animate-none" /></div></div></div>)}
+          {cards.map(({ icon: Icon, title, text, className }, index) => <div key={title} style={{ "--card-rotation": index === 0 ? "-2deg" : "2deg" }} className={`relative z-10 w-[88%] max-w-sm animate-[hero-card-float_6s_ease-in-out_infinite] [animation-fill-mode:both] motion-reduce:animate-none transition-transform duration-300 hover:-translate-y-2 lg:w-[90%] lg:max-w-md ${index === 1 ? "[animation-delay:1.2s]" : ""} ${className}`}><div className="rounded-3xl border border-border bg-surface/95 p-5 shadow-[0_20px_60px_rgba(20,20,20,.10)] backdrop-blur-xl transition-shadow duration-300 hover:shadow-[0_26px_70px_rgba(20,20,20,.16)] dark:bg-gray-700 sm:p-6"><div className="flex items-center gap-4"><span className="grid size-11 place-items-center rounded-2xl bg-brand-primary/10 text-brand-primary"><Icon size={22} /></span><div><p className="font-display font-semibold text-foreground">{title}</p><p className="mt-1 text-sm text-muted">{text}</p></div><span className="ml-auto size-2.5 animate-pulse rounded-full bg-green-500 motion-reduce:animate-none" /></div></div></div>)}
           <div className="relative z-20 mt-1 self-center rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground shadow-lg transition-transform duration-500 hover:-translate-y-1 dark:bg-gray-700"><span className="mr-2 inline-block size-2 animate-pulse rounded-full bg-green-500 motion-reduce:animate-none" />Defense status: ready</div>
         </div>
       </div>
