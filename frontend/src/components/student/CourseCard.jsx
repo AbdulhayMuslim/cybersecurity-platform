@@ -10,7 +10,7 @@ export default function CourseCard({ course }) {
   const Icon = iconMap[course.icon];
   const colors = courseColor[course.color];
   return (
-    <article className="group flex h-full flex-col rounded-3xl border border-border bg-surface p-5 shadow-[0_12px_34px_rgb(20_20_20_/.04)] transition duration-200 hover:-translate-y-1 hover:border-brand-primary/50">
+    <article className="group flex h-full flex-col rounded-2xl border border-border bg-surface p-5 shadow-[0_12px_34px_rgb(20_20_20_/.04)] transition duration-200 hover:-translate-y-1 hover:border-brand-primary/50">
       <div className="flex items-center justify-between gap-4">
         <span className={`grid size-10 place-items-center rounded-xl text-white ${colors.solid}`}><Icon size={20} /></span>
         <span className={`rounded-full px-3 py-1 text-xs font-bold ${progress === 100 ? "bg-brand-secondary/10 text-brand-secondary" : "bg-foreground/5 text-muted"}`}>

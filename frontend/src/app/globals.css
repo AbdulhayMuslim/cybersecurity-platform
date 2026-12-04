@@ -57,6 +57,7 @@
 
 * { box-sizing: border-box; }
 html { background: var(--page-bg); scroll-behavior: smooth; overflow-y: scroll; scrollbar-gutter: stable; }
+html:has(.student-dashboard-shell) { scroll-behavior: auto; }
 html.page-scroll-locked { scrollbar-color: rgb(110 116 126 / .45) rgb(8 12 20 / .52); }
 html.page-scroll-locked::-webkit-scrollbar-track { background: rgb(8 12 20 / .52); }
 html.page-scroll-locked::-webkit-scrollbar-thumb { background: rgb(110 116 126 / .45); border-radius: 999px; }
@@ -65,7 +66,13 @@ html.dark.page-scroll-locked::-webkit-scrollbar-thumb { background: rgb(190 197 
 body { margin: 0; overflow-x: hidden; background: var(--page-bg); color: var(--text-primary); font-family: var(--font-inter), sans-serif; -webkit-font-smoothing: antialiased; transition: background-color 300ms ease, color 300ms ease; }
 .font-display { font-family: var(--font-oxanium), sans-serif; }
 
-.dashboard-stat-icon { background-color: color-mix(in srgb, var(--icon-color) 15%, transparent); }
+.theme-icon-dark { display: none; }
+.dark .theme-icon-light { display: none; }
+.dark .theme-icon-dark { display: inline-flex; }
+
+.dashboard-stat-icon { position: relative; isolation: isolate; overflow: hidden; background-color: color-mix(in srgb, var(--icon-color) 15%, transparent); }
+.dashboard-stat-icon::before { position: absolute; top: -85%; left: -85%; width: 190%; aspect-ratio: 1; border-radius: 9999px; background: radial-gradient(circle, color-mix(in srgb, var(--icon-color) 42%, transparent) 0%, color-mix(in srgb, var(--icon-color) 16%, transparent) 44%, transparent 72%); content: ""; pointer-events: none; z-index: -1; }
+.dashboard-stat-icon > svg { position: relative; z-index: 1; }
 .dark .dashboard-stat-icon { background-color: color-mix(in srgb, var(--icon-color) 30%, transparent); }
 button, a, input { transition-duration: 250ms; }
 :is(a, button, select, summary, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]):focus { outline: none; }

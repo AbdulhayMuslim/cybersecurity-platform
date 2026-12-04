@@ -14,7 +14,7 @@ export default function CourseDetail({ course }) {
   return (
     <div className="space-y-4 lg:space-y-6">
       <Breadcrumbs items={[{ label: "Dashboard", href: "/dashboard" }, { label: "My courses", href: "/dashboard/lessons" }, { label: course.title }]} />
-      <section className="overflow-hidden rounded-3xl border border-border bg-surface">
+      <section className="overflow-hidden rounded-2xl border border-border bg-surface">
         <div className={`p-6 text-white sm:p-8 ${colors.solid}`}>
           <span className="grid size-12 place-items-center rounded-2xl bg-white/15"><Icon size={25} /></span>
           <p className="mt-6 text-sm font-bold uppercase tracking-[.16em] text-white/75">Course</p>

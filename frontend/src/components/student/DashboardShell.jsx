@@ -33,7 +33,7 @@ const NavItem = forwardRef(function NavItem(
       href={href}
       aria-label={label}
       aria-current={active ? "page" : undefined}
-      className={`group relative z-10 grid size-10 shrink-0 place-items-center rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 ${compact ? "" : "sm:size-11"} ${signOut ? "text-muted hover:bg-red-500/10 hover:text-red-600 focus-visible:outline-red-500 dark:hover:bg-red-400/15 dark:hover:text-red-300" : active ? "text-white focus-visible:outline-brand-primary dark:text-white" : "text-muted hover:bg-brand-primary/10 hover:text-brand-primary focus-visible:outline-brand-primary dark:hover:bg-white/10 dark:hover:text-foreground"}`}
+      className={`group relative z-10 grid size-[clamp(1.75rem,9vw,2.5rem)] shrink-0 place-items-center rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 ${compact ? "" : "sm:size-11"} sm:size-10 ${signOut ? "text-muted hover:bg-red-500/10 hover:text-red-600 focus-visible:outline-red-500 dark:hover:bg-red-400/15 dark:hover:text-red-300" : active ? "text-white focus-visible:outline-brand-primary dark:text-white" : "text-muted hover:bg-brand-primary/10 hover:text-brand-primary focus-visible:outline-brand-primary dark:hover:bg-white/10 dark:hover:text-foreground"}`}
     >
       <Icon
         className={signOut ? "-scale-x-100" : undefined}
@@ -58,28 +58,45 @@ export default function DashboardShell({ children }) {
   )?.href;
 
   useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  useLayoutEffect(() => {
     const nav = navRef.current;
     const item = activeHref ? itemRefs.current.get(activeHref) : null;
     if (!nav || !item) return;
-    const navBox = nav.getBoundingClientRect();
-    const itemBox = item.getBoundingClientRect();
-    setIndicator({
-      visible: true,
-      left: itemBox.left - navBox.left,
-      top: itemBox.top - navBox.top,
-      width: itemBox.width,
-      height: itemBox.height,
-    });
+
+    const updateIndicator = () => {
+      const navBox = nav.getBoundingClientRect();
+      const itemBox = item.getBoundingClientRect();
+      setIndicator({
+        visible: true,
+        left: itemBox.left - navBox.left,
+        top: itemBox.top - navBox.top,
+        width: itemBox.width,
+        height: itemBox.height,
+      });
+    };
+
+    updateIndicator();
+    window.addEventListener("resize", updateIndicator);
+    const observer = new ResizeObserver(updateIndicator);
+    observer.observe(nav);
+    observer.observe(item);
+    return () => {
+      window.removeEventListener("resize", updateIndicator);
+      observer.disconnect();
+    };
   }, [activeHref]);
 
   return (
-    <div className="min-h-svh bg-background text-foreground">
-      <div className="fixed bottom-4 left-4 z-50 flex flex-col items-center sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2">
-        <aside className="w-max max-w-[calc(100vw-2rem)] rounded-full border border-border bg-surface/95 p-1.5 shadow-[0_12px_40px_rgba(15,23,42,.14)] backdrop-blur-xl dark:shadow-[0_12px_40px_rgba(0,0,0,.4)]">
+    <div className="student-dashboard-shell min-h-svh bg-background text-foreground">
+      <div className="fixed bottom-2 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center sm:bottom-auto sm:left-4 sm:top-1/2 sm:translate-x-0 sm:-translate-y-1/2">
+        <aside className="w-[95vw] max-w-[95vw] rounded-full border border-border bg-surface/95 p-1.5 shadow-[0_12px_40px_rgba(15,23,42,.14)] backdrop-blur-xl dark:shadow-[0_12px_40px_rgba(0,0,0,.4)] sm:w-max sm:max-w-[calc(100vw-2rem)]">
           <nav
             ref={navRef}
             aria-label="Student navigation"
-            className="relative flex items-center gap-0.5 sm:flex-col sm:gap-1"
+            className="relative flex w-full items-center justify-between gap-0 sm:w-auto sm:flex-col sm:gap-1"
           >
             <span
               aria-hidden="true"
@@ -132,7 +149,7 @@ export default function DashboardShell({ children }) {
           </nav>
         </aside>
       </div>
-      <main className="mx-auto min-h-svh w-full max-w-360 min-w-0 px-2 pb-24 pt-12 sm:pb-8 sm:pl-24 sm:pr-4">
+      <main className="mx-auto min-h-svh w-full max-w-360 min-w-0 px-4 pb-24 pt-12 sm:pb-8 sm:pl-24 sm:pr-4">
         {children}
       </main>
     </div>

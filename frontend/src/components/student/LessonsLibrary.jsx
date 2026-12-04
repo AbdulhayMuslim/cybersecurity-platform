@@ -1,39 +1,121 @@
 "use client";
 
 import { useState } from "react";
-import { Search } from "lucide-react";
-import CourseCard from "./CourseCard";
-import { PageHeading } from "./LearningUI";
-import { courseProgress, courseUnlocked, useLearningProgress } from "@/data/learningProgress";
+import Link from "next/link";
+import { ArrowRight, Check, LockKeyhole, Play, Search } from "lucide-react";
+import { levels } from "@/data/studentLearning";
+import { courseUnlocked, lessonComplete, levelProgress, levelUnlocked, useLearningProgress } from "@/data/learningProgress";
+import { iconMap, PageHeading } from "./LearningUI";
 
 const filters = ["All", "In progress", "Completed", "Not started"];
+const levelColors = ["#d96d12", "#315da8", "#8651b5"];
 
 export default function LessonsLibrary({ courses }) {
   const progress = useLearningProgress();
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
-  const visibleCourses = courses.filter((course) => {
-    const matchesQuery = `${course.title} ${course.description}`.toLowerCase().includes(query.trim().toLowerCase());
-    const value = courseProgress(course, progress);
-    const status = !courseUnlocked(course.id, progress) ? "Not started" : value === 100 ? "Completed" : value === 0 ? "Not started" : "In progress";
-    return matchesQuery && (filter === "All" || filter === status);
-  });
+  const search = query.trim().toLowerCase();
+
+  const visibleLevels = levels.map((level, levelIndex) => {
+    const matchesLevel = `${level.title} ${level.description}`.toLowerCase().includes(search);
+    const groups = level.courseIds.map((id) => {
+      const course = courses.find((item) => item.id === id);
+      if (!course) return null;
+      const unlocked = courseUnlocked(course.id, progress);
+      const matchesCourse = `${course.title} ${course.description}`.toLowerCase().includes(search);
+      const lessons = course.lessons.map((lesson, index) => {
+        const complete = lessonComplete(course.id, lesson, progress);
+        const available = unlocked && course.lessons.slice(0, index).every((previous) => lessonComplete(course.id, previous, progress));
+        return { ...lesson, complete, available, number: index + 1, status: complete ? "Completed" : available ? "In progress" : "Not started" };
+      }).filter((lesson) =>
+        (!search || matchesLevel || matchesCourse || `${lesson.title} ${lesson.description}`.toLowerCase().includes(search)) &&
+        (filter === "All" || filter === lesson.status)
+      );
+      return lessons.length ? { course, lessons } : null;
+    }).filter(Boolean);
+    return groups.length ? { level, levelIndex, groups } : null;
+  }).filter(Boolean);
 
   return (
-    <div className="space-y-4 lg:space-y-6">
+    <div className="space-y-5 lg:space-y-7">
       <PageHeading title="My courses" />
-      <section className="rounded-2xl border border-border bg-surface p-4" aria-label="Course filters">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap gap-2">
-            {filters.map((item) => <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)} className={`min-h-10 rounded-xl px-4 text-sm font-semibold transition-colors duration-200 ${filter === item ? "bg-brand-primary text-white dark:text-brand-contrast" : "bg-foreground/5 text-muted hover:text-foreground"}`}>{item}</button>)}
-          </div>
-          <label className="relative block w-full lg:max-w-xs">
-            <span className="sr-only">Search courses</span><Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={18} />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search courses" className="min-h-11 w-full rounded-xl border border-border bg-gray-100 pl-10 pr-4 text-sm outline-none focus:border-brand-primary dark:bg-background" />
-          </label>
+
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-bold sm:text-3xl">Lessons</h1>
+          <p className="mt-1 text-sm text-muted">Follow the path, one lesson at a time.</p>
         </div>
-      </section>
-      {visibleCourses.length ? <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Courses">{visibleCourses.map((course) => <CourseCard key={course.id} course={course} />)}</section> : <section className="rounded-3xl border border-dashed border-border p-10 text-center"><h2 className="font-display text-xl font-bold">No courses found</h2><p className="mt-2 text-sm text-muted">Try a different search or filter.</p></section>}
+        <label className="relative block w-full sm:max-w-xs">
+          <span className="sr-only">Search lessons</span>
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={19} />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search lessons" className="min-h-11 w-full rounded-xl border border-border bg-surface pl-10 pr-4 text-sm outline-none focus:border-brand-primary" />
+        </label>
+      </div>
+
+      <div className="flex flex-wrap gap-2" aria-label="Filter lessons">
+        {filters.map((item) => (
+          <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}
+            className={`min-h-10 rounded-full px-4 text-sm font-semibold transition-colors ${filter === item ? "bg-brand-primary text-white" : "border border-border bg-surface text-muted hover:border-brand-primary hover:text-brand-primary"}`}>
+            {item}
+          </button>
+        ))}
+      </div>
+
+      {visibleLevels.length ? visibleLevels.map(({ level, levelIndex, groups }) => {
+        const unlocked = levelUnlocked(levelIndex, progress);
+        const percent = levelProgress(level, progress);
+        const LevelIcon = iconMap[level.icon];
+        return (
+          <section key={level.id} className="space-y-4" aria-labelledby={`level-${level.id}`}>
+            <div className="relative overflow-hidden rounded-2xl p-5 text-white sm:p-7" style={{ background: `linear-gradient(115deg, ${levelColors[levelIndex]}, color-mix(in srgb, ${levelColors[levelIndex]} 72%, #172033))` }}>
+              <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 size-56 rounded-full border-[28px] border-white/10" />
+              <div className="relative flex items-center gap-4">
+                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white/15 sm:size-14"><LevelIcon size={27} /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold uppercase tracking-[.14em] text-white/80">Level {levelIndex + 1} · {unlocked ? percent === 100 ? "Complete" : "Unlocked" : "Locked"}</p>
+                  <h2 id={`level-${level.id}`} className="mt-1 font-display text-xl font-bold sm:text-2xl">{level.title.replace(/^Level \d+: /, "")}</h2>
+                </div>
+                <span className="shrink-0 text-sm font-bold">{percent}%</span>
+              </div>
+              <div className="relative mt-5 h-2 overflow-hidden rounded-full bg-black/20"><div className="h-full rounded-full bg-white" style={{ width: `${percent}%` }} /></div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {groups.flatMap(({ course, lessons }) => lessons.map((lesson) => {
+                const CourseIcon = iconMap[course.icon];
+                const current = lesson.available && !lesson.complete;
+                const href = `/dashboard/lessons/${course.id}/${lesson.id}`;
+                const cardClass = `group relative flex min-h-56 flex-col overflow-hidden rounded-2xl border p-5 transition-all duration-200 ${current
+                  ? "border-brand-primary bg-brand-primary/10 shadow-[0_10px_30px_-18px_var(--brand-primary)] hover:-translate-y-1 hover:shadow-lg"
+                  : lesson.complete
+                    ? "border-border bg-surface hover:-translate-y-1 hover:border-brand-primary/50 hover:shadow-lg"
+                    : "border-border bg-surface text-muted"}`;
+                const content = (
+                  <>
+                    <div className="flex items-start justify-between gap-3">
+                      <span className={`grid size-12 place-items-center rounded-xl ${current ? "bg-brand-primary text-white" : lesson.complete ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-foreground/5 text-muted"}`}>
+                        {lesson.complete ? <Check size={25} strokeWidth={2.5} /> : current ? <Play size={23} fill="currentColor" /> : <CourseIcon size={25} />}
+                      </span>
+                      <span className="text-xs font-semibold">{String(lesson.number).padStart(2, "0")}</span>
+                    </div>
+                    <div className="mt-5 flex-1">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted">{course.shortTitle || course.title}</p>
+                      <h3 className={`mt-2 font-display text-lg font-bold leading-snug ${current ? "text-foreground" : lesson.complete ? "text-foreground" : ""}`}>{lesson.title}</h3>
+                    </div>
+                    <div className={`mt-5 flex items-center justify-between border-t pt-3 text-sm font-bold ${current ? "border-brand-primary/25 text-brand-primary" : lesson.complete ? "border-border text-emerald-600 dark:text-emerald-400" : "border-border text-muted"}`}>
+                      <span>{current ? "Start lesson" : lesson.complete ? "Review lesson" : "Locked"}</span>
+                      {lesson.available ? <ArrowRight size={19} className="transition-transform group-hover:translate-x-1" /> : <LockKeyhole size={18} />}
+                    </div>
+                  </>
+                );
+                return lesson.available
+                  ? <Link key={`${course.id}-${lesson.id}`} href={href} className={cardClass} aria-label={`${current ? "Start" : "Review"} ${lesson.title}`}>{content}</Link>
+                  : <div key={`${course.id}-${lesson.id}`} className={cardClass}>{content}</div>;
+              }))}
+            </div>
+          </section>
+        );
+      }) : <section className="rounded-2xl border border-dashed border-border bg-surface p-10 text-center"><h2 className="font-display text-xl font-bold">No lessons found</h2><p className="mt-2 text-sm text-muted">Try another search or filter.</p></section>}
     </div>
   );
 }
