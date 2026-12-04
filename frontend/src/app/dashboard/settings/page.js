@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { KeyRound, ShieldCheck, X } from "lucide-react";
-import { Breadcrumbs } from "@/components/student/LearningUI";
+import { PageHeading } from "@/components/student/LearningUI";
 import PasswordInput from "@/components/shared/PasswordInput";
 import { lockPageScroll } from "@/components/shared/lockPageScroll";
 
@@ -16,7 +16,7 @@ export function PasswordSettings({ breadcrumbHref = "/dashboard", breadcrumbLabe
   }, [modal]);
 
   return <div className="space-y-4 lg:space-y-6">
-    <Breadcrumbs items={[{ label: breadcrumbLabel, href: breadcrumbHref }, { label: "Settings" }]} />
+    <PageHeading items={[{ label: breadcrumbLabel, href: breadcrumbHref }, { label: "Settings" }]} />
     <div className="grid gap-4 md:grid-cols-2"><PasswordAction icon={ShieldCheck} title="Change password" description="Update your current password with a new one." action="Change" onClick={() => setModal("change")} /><PasswordAction icon={KeyRound} title="Reset password" description="Send a secure reset link to your email." action="Reset" onClick={() => setModal("reset")} /></div>
     {modal ? <PasswordModal type={modal} email={email} onClose={() => setModal(null)} /> : null}
   </div>;

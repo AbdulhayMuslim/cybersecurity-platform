@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import {
   Brain,
   Check,
@@ -39,9 +42,20 @@ export const courseColor = {
 };
 
 export function Breadcrumbs({ items }) {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    let previousY = 0;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setVisible(y < 110 || y < previousY);
+      previousY = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const labels = { Dashboard: "Overview", "Your profile": "Profile", "My courses": "Courses", "Your progress": "Progress" };
   const visibleItems = items.map((item) => ({ ...item, label: labels[item.label] || item.label }));
-  return <nav aria-label="Breadcrumb" className="dashboard-breadcrumb flex flex-wrap items-center gap-1.5 text-xs font-semibold text-muted">{visibleItems.map((item, index) => <span key={`${item.label}-${index}`} className="flex items-center gap-1.5">{index > 0 ? <span aria-hidden="true">/</span> : null}{item.href ? <Link href={item.href} className="transition-colors hover:text-brand-primary">{item.label}</Link> : <span className={index === visibleItems.length - 1 ? "text-foreground" : undefined}>{item.label}</span>}</span>)}</nav>;
+  return <nav aria-label="Breadcrumb" style={{ transform: `translate(-50%, ${visible ? "0" : "calc(-100% - 1rem)"})`, opacity: visible ? 1 : 0, pointerEvents: visible ? "auto" : "none", transition: "transform 700ms cubic-bezier(.4, 0, .2, 1), opacity 700ms cubic-bezier(.4, 0, .2, 1)", willChange: "transform, opacity" }} className="dashboard-breadcrumb fixed left-1/2 top-4 z-40 flex w-fit max-w-[calc(100vw-2rem)] flex-wrap items-center justify-center gap-1.5 rounded-full border border-brand-primary bg-brand-primary px-4 py-2 text-center text-xs font-semibold text-white shadow-sm">{visibleItems.map((item, index) => <span key={`${item.label}-${index}`} className="flex items-center gap-1.5">{index > 0 ? <span aria-hidden="true">/</span> : null}{item.href ? <Link href={item.href} className="transition-colors hover:text-white/75">{item.label}</Link> : <span className={index === visibleItems.length - 1 ? "text-white" : undefined}>{item.label}</span>}</span>)}</nav>;
 }
 
 export function ProgressBar({ value, color = "bg-brand-primary", label }) {
@@ -56,10 +70,10 @@ export function ProgressBar({ value, color = "bg-brand-primary", label }) {
   );
 }
 
-export function PageHeading({ title }) {
+export function PageHeading({ title, items }) {
   return (
     <header className="dashboard-breadcrumb-wrap">
-      <Breadcrumbs items={[{ label: "Dashboard", href: "/dashboard" }, { label: title }]} />
+      <Breadcrumbs items={items ?? [{ label: "Dashboard", href: "/dashboard" }, { label: title }]} />
     </header>
   );
 }

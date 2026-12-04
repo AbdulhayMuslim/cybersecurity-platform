@@ -1,182 +1,140 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { forwardRef, useLayoutEffect, useRef, useState } from "react";
 import {
   Award,
   BookOpen,
-  Flame,
   LayoutDashboard,
   LogOut,
-  Menu,
   Settings,
   TrendingUp,
   UserRound,
-  X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
-import ThemeSwitcher, { headerIconButton } from "@/components/shared/ThemeSwitcher";
+import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
 
 const navigation = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/dashboard/lessons", label: "My lessons", icon: BookOpen },
+  { href: "/dashboard/lessons", label: "Lessons", icon: BookOpen },
   { href: "/dashboard/progress", label: "Progress", icon: TrendingUp },
   { href: "/dashboard/achievements", label: "Achievements", icon: Award },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
+  { href: "/dashboard/profile", label: "Profile", icon: UserRound },
 ];
 
-export default function DashboardShell({ children }) {
-  const pathname = usePathname();
-  const normalizedPathname = pathname.replace(/\/+$/, "") || "/";
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [studentName, setStudentName] = useState(() => {
-    if (typeof window === "undefined") return "Alex Student";
-    try {
-      const stored = window.localStorage.getItem("am-security-profile");
-      return stored ? JSON.parse(stored).name || "Alex Student" : "Alex Student";
-    } catch { return "Alex Student"; }
-  });
-
-  useEffect(() => {
-    const updateName = (event) => setStudentName(event.detail?.name || "Alex Student");
-    window.addEventListener("am-profile-updated", updateName);
-    return () => window.removeEventListener("am-profile-updated", updateName);
-  }, []);
-
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-    const close = (event) => event.key === "Escape" && setMenuOpen(false);
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [menuOpen]);
-
-  useEffect(() => {
-    if (window.matchMedia("(max-width: 1023px)").matches) {
-      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-    }
-  }, [normalizedPathname]);
-
-  const sidebar = (
-    <div className="flex h-full flex-col">
-      <div className="flex h-16 items-center justify-between border-b border-border px-5">
-        <Link href="/" aria-label="AM Security home">
-          <Image
-            src="/site logo.webp"
-            alt="AM Security"
-            width={150}
-            height={29}
-            className="h-auto w-36 object-contain"
-            priority
-          />
-        </Link>
-        <button
-          type="button"
-          className="grid size-10 place-items-center rounded-xl border border-border text-muted transition-colors duration-200 hover:text-foreground lg:hidden"
-          onClick={() => setMenuOpen(false)}
-          aria-label="Close dashboard menu"
-        >
-          <X size={19} />
-        </button>
-      </div>
-
-      <nav className="flex-1 space-y-1.5 px-3 py-5" aria-label="Dashboard navigation">
-        <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-[.18em] text-muted">
-          Learning space
-        </p>
-        {navigation.map(({ href, label, icon: Icon }) => {
-          const active = href === "/dashboard"
-            ? normalizedPathname === href
-            : normalizedPathname.startsWith(href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setMenuOpen(false)}
-              className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${
-                active
-                  ? "bg-brand-primary text-white shadow-[0_8px_24px_rgb(0_145_222_/.22)] dark:text-brand-contrast"
-                  : "text-muted transition-colors duration-200 hover:bg-brand-primary/10 hover:text-foreground"
-              }`}
-            >
-              <Icon size={19} />
-              {label}
-            </Link>
-          );
-        })}
-      </nav>
-
-      <div className="border-t border-border p-3">
-        <Link
-          href="/login"
-          className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted transition-colors duration-200 hover:bg-red-500/10 hover:text-red-500"
-        >
-          <LogOut size={19} /> Sign out
-        </Link>
-      </div>
-    </div>
+const NavItem = forwardRef(function NavItem(
+  { href, label, icon: Icon, active, signOut = false, compact = false },
+  ref,
+) {
+  return (
+    <Link
+      ref={ref}
+      href={href}
+      aria-label={label}
+      aria-current={active ? "page" : undefined}
+      className={`group relative z-10 grid size-10 shrink-0 place-items-center rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 ${compact ? "" : "sm:size-11"} ${signOut ? "text-muted hover:bg-red-500/10 hover:text-red-600 focus-visible:outline-red-500 dark:hover:bg-red-400/15 dark:hover:text-red-300" : active ? "text-white focus-visible:outline-brand-primary dark:text-white" : "text-muted hover:bg-brand-primary/10 hover:text-brand-primary focus-visible:outline-brand-primary dark:hover:bg-white/10 dark:hover:text-foreground"}`}
+    >
+      <Icon
+        className={signOut ? "-scale-x-100" : undefined}
+        size={20}
+        strokeWidth={active ? 2.3 : 1.9}
+        aria-hidden="true"
+      />
+      <span className="pointer-events-none absolute bottom-[calc(100%+0.75rem)] left-1/2 z-10 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold tracking-wide text-foreground opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:bottom-auto sm:left-[calc(100%+0.75rem)] sm:top-1/2 sm:-translate-x-1 sm:-translate-y-1/2 sm:group-hover:translate-x-0 sm:group-focus-visible:translate-x-0">
+        {label}
+      </span>
+    </Link>
   );
+});
+
+export default function DashboardShell({ children }) {
+  const pathname = usePathname().replace(/\/+$/, "") || "/";
+  const navRef = useRef(null);
+  const itemRefs = useRef(new Map());
+  const [indicator, setIndicator] = useState({ visible: false });
+  const activeHref = navigation.find(({ href }) =>
+    href === "/dashboard" ? pathname === href : pathname.startsWith(href),
+  )?.href;
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const item = activeHref ? itemRefs.current.get(activeHref) : null;
+    if (!nav || !item) return;
+    const navBox = nav.getBoundingClientRect();
+    const itemBox = item.getBoundingClientRect();
+    setIndicator({
+      visible: true,
+      left: itemBox.left - navBox.left,
+      top: itemBox.top - navBox.top,
+      width: itemBox.width,
+      height: itemBox.height,
+    });
+  }, [activeHref]);
 
   return (
     <div className="min-h-svh bg-background text-foreground">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-border bg-gray-100 dark:border-white/10 dark:bg-gray-800 lg:block">
-        {sidebar}
-      </aside>
-
-      <button
-        type="button"
-        aria-label="Close dashboard menu"
-        onClick={() => setMenuOpen(false)}
-        className={`fixed inset-0 z-40 bg-black/45 backdrop-blur-sm transition lg:hidden ${menuOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
-      />
-      <aside
-        className={`fixed inset-y-0 left-0 z-50 w-[min(19rem,85vw)] border-r border-border bg-gray-100 shadow-2xl transition-transform dark:border-white/10 dark:bg-gray-800 lg:hidden ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}
-      >
-        {sidebar}
-      </aside>
-
-      <div className="pt-16 lg:pl-64">
-        <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-border bg-gray-100 px-3 py-2 backdrop-blur-xl dark:border-white/10 dark:bg-gray-800 sm:px-6 lg:left-64 lg:px-8">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              className="grid size-10 place-items-center rounded-xl border border-border bg-surface text-foreground lg:hidden"
-              aria-label="Open dashboard menu"
-            >
-              <Menu size={20} />
-            </button>
-            <div className="min-w-0">
-              <p className="truncate font-display text-sm font-bold uppercase tracking-[.06em] sm:text-lg sm:tracking-[.08em]">Student dashboard</p>
-            </div>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            <div className="flex h-10 items-center gap-1.5 rounded-full bg-brand-primary/10 px-2.5 text-xs font-bold text-brand-primary sm:gap-2 sm:px-3">
-              <Flame size={16} />
-              <span className="hidden sm:inline">5 day streak</span>
-              <span className="sm:hidden">5d</span>
-            </div>
-            <ThemeSwitcher />
-            <Link
-              href="/dashboard/profile"
-              aria-label={`Open profile for ${studentName}`}
-              className={`${headerIconButton} group relative`}
-            >
-              <Image
-                src="/assets/images/avatar.png"
-                alt=""
-                width={24}
-                height={24}
-                className="size-6 scale-[1.5] rounded-full object-contain"
-              />
-              <span className="pointer-events-none absolute right-0 top-[calc(100%+0.6rem)] z-50 translate-y-1 whitespace-nowrap rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-foreground opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
-                {studentName}
+      <div className="fixed bottom-4 left-4 z-50 flex flex-col items-center sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2">
+        <aside className="w-max max-w-[calc(100vw-2rem)] rounded-full border border-border bg-surface/95 p-1.5 shadow-[0_12px_40px_rgba(15,23,42,.14)] backdrop-blur-xl dark:shadow-[0_12px_40px_rgba(0,0,0,.4)]">
+          <nav
+            ref={navRef}
+            aria-label="Student navigation"
+            className="relative flex items-center gap-0.5 sm:flex-col sm:gap-1"
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute z-0 rounded-full bg-brand-primary shadow-[0_6px_18px_rgb(243_128_34_/.28)] transition-[left,top,width,height] duration-300 ease-out"
+              style={{
+                left: indicator.left,
+                top: indicator.top,
+                width: indicator.width,
+                height: indicator.height,
+                opacity: indicator.visible ? 1 : 0,
+              }}
+            />
+            <div className="group relative z-10">
+              <ThemeSwitcher bare />
+              <span className="pointer-events-none absolute bottom-[calc(100%+0.75rem)] left-1/2 z-10 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold tracking-wide text-foreground opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:bottom-auto sm:left-[calc(100%+0.75rem)] sm:top-1/2 sm:-translate-x-1 sm:-translate-y-1/2 sm:group-hover:translate-x-0 sm:group-focus-visible:translate-x-0">
+                Theme Toggle
               </span>
-            </Link>
-          </div>
-        </header>
-        <main className="mx-auto w-full min-w-0 max-w-[90rem] px-3 pb-5 pt-5 sm:px-6 sm:pb-6 sm:pt-6 lg:px-8 lg:pb-8 lg:pt-4">{children}</main>
+            </div>
+
+            <span aria-hidden="true" className="mx-0.5 h-6 w-px bg-border sm:my-1 sm:h-px sm:w-6" />
+
+            {navigation.map(({ href, label, icon }) => (
+              <NavItem
+                ref={(node) => {
+                  if (node) itemRefs.current.set(href, node);
+                  else itemRefs.current.delete(href);
+                }}
+                key={href}
+                href={href}
+                label={label}
+                icon={icon}
+                active={
+                  href === "/dashboard"
+                    ? pathname === href
+                    : pathname.startsWith(href)
+                }
+              />
+            ))}
+            <span
+              aria-hidden="true"
+              className="mx-0.5 h-6 w-px bg-border sm:my-1 sm:h-px sm:w-6"
+            />
+            <NavItem
+              href="/login"
+              label="Sign out"
+              icon={LogOut}
+              signOut
+              compact
+            />
+          </nav>
+        </aside>
       </div>
+      <main className="mx-auto min-h-svh w-full max-w-360 min-w-0 px-2 pb-24 pt-12 sm:pb-8 sm:pl-24 sm:pr-4">
+        {children}
+      </main>
     </div>
   );
 }

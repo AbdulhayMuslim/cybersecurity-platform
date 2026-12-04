@@ -5,7 +5,7 @@ import { Moon, Sun } from "lucide-react";
 
 export const headerIconButton = "grid size-10 shrink-0 place-items-center rounded-full border border-border bg-surface p-0 text-muted outline-none transition hover:-translate-y-px hover:border-brand-primary hover:bg-brand-primary/10 hover:text-brand-primary focus-visible:border-brand-primary active:scale-[.97]";
 
-export default function ThemeSwitcher() {
+export default function ThemeSwitcher({ bare = false }) {
   const theme = useSyncExternalStore(
     (onStoreChange) => {
       window.addEventListener("themechange", onStoreChange);
@@ -32,9 +32,9 @@ export default function ThemeSwitcher() {
       type="button"
       suppressHydrationWarning
       onClick={toggleTheme}
-      className={`${headerIconButton} cursor-pointer font-normal dark:border-white/20 dark:bg-white/10`}
+      className={`${bare ? "grid size-10 shrink-0 place-items-center rounded-full p-0 text-muted outline-none transition hover:-translate-y-px hover:bg-brand-primary/10 hover:text-brand-primary focus-visible:text-brand-primary active:scale-[.97]" : `${headerIconButton} dark:border-white/20 dark:bg-white/10`} cursor-pointer font-normal`}
       aria-label="Toggle color theme"
-      title="Toggle theme"
+      title={bare ? undefined : "Toggle theme"}
     >
       {isDark ? <Sun size={18} /> : <Moon size={18} />}
     </button>

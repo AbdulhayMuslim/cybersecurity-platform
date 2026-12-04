@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   ArrowUpRight,
   Award,
@@ -15,9 +16,11 @@ import {
   Target,
   Trophy,
 } from "lucide-react";
-import { Breadcrumbs } from "@/components/student/LearningUI";
+import { PageHeading } from "@/components/student/LearningUI";
 import { courses as learningCourses, levels, student } from "@/data/studentLearning";
 import { courseProgress, lessonComplete, levelProgress, levelUnlocked, useLearningProgress } from "@/data/learningProgress";
+
+const RadialProgress = dynamic(() => import("@/components/student/RadialProgress"), { ssr: false });
 
 const stats = [
   { label: "Lessons complete", value: "7", note: "of 20 lessons", icon: BookOpen, color: "text-brand-primary", bg: "bg-brand-primary/10", visual: "lessons" },
@@ -42,7 +45,7 @@ export default function DashboardPage() {
   const courseCards = learningCourses.filter((course) => courseProgress(course, progress) > 0).slice(0, 3);
   return (
     <div className="space-y-4 lg:space-y-6">
-      <Breadcrumbs items={[{ label: "Dashboard", href: "/dashboard" }, { label: `Welcome back, ${student.firstName}` }]} />
+      <PageHeading items={[{ label: "Dashboard", href: "/dashboard" }, { label: `Welcome back, ${student.firstName}` }]} />
       <section className="relative overflow-hidden rounded-3xl bg-[linear-gradient(125deg,#008ed8,#006ca8_55%,#18496a)] p-6 text-white shadow-[0_22px_60px_rgb(0_109_168_/.22)] sm:p-8">
         <div className="relative z-10 max-w-2xl">
           <p className="font-mono text-xs font-semibold uppercase tracking-[.2em] text-white/75">Continue where you left off</p>
@@ -61,16 +64,20 @@ export default function DashboardPage() {
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Learning summary">
         {stats.map(({ label, value, note, icon: Icon, color, bg, visual }) => (
-          <article key={label} className="rounded-2xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgb(20_20_20_/.08)]">
+          <article key={label} className="flex min-h-64 flex-col rounded-2xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)]">
             <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-sm text-muted">{label}</p>
-                <p className="mt-2 font-display text-2xl font-bold">{visual === "lessons" ? completedLessons : value}</p>
-                <p className="mt-1 text-xs text-muted">{visual === "lessons" ? `of ${totalLessons} lessons` : note}</p>
-              </div>
-              <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${bg} ${color}`}><Icon size={21} /></span>
+              <p className="text-sm text-muted">{label}</p>
+              <span className={`dashboard-stat-icon -mt-1 grid size-11 shrink-0 place-items-center rounded-xl ${bg} ${color}`} style={{ "--icon-color": graphColor(visual), color: graphColor(visual) }}><Icon size={21} /></span>
             </div>
-            <KpiVisual type={visual} color={color} overallProgress={overallProgress} />
+            <div className="flex flex-1 flex-col items-center justify-center">
+              <RadialProgress
+                value={visual === "lessons" ? overallProgress : visual === "quiz" ? 86 : visual === "points" ? Math.round(1280 / 1500 * 100) : Math.round(5 / 8 * 100)}
+                displayValue={visual === "lessons" ? `${completedLessons}/${totalLessons}` : visual === "quiz" ? value : visual === "points" ? "1,280" : value}
+                color={visual === "lessons" ? "#EA4335" : visual === "quiz" ? "#A64FA3" : visual === "points" ? "#4285F4" : "#f38022"}
+                label={`${label} progress`}
+              />
+            </div>
+            <p className="text-center text-xs text-muted">{visual === "lessons" ? `of ${totalLessons} lessons` : note}</p>
           </article>
         ))}
       </section>
@@ -141,4 +148,11 @@ function KpiVisual({ type, color, overallProgress }) {
   if (type === "quiz") return <svg viewBox="0 0 160 32" className={`mt-4 h-8 w-full ${color}`} role="img" aria-label="Quiz score trend" title="Recent quiz score trend"><path d="M2 25 C22 28, 25 12, 45 17 S69 23, 86 10 S113 20, 132 8 S148 11, 158 4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>;
   if (type === "points") return <div className="mt-4"><div className="h-2 overflow-hidden rounded-full bg-foreground/10"><div className={`h-full w-[85%] rounded-full bg-current ${color}`} /></div><div className="mt-1 flex justify-between text-[10px] text-muted"><span>1,280 XP</span><span>1,500 XP</span></div></div>;
   return <div className="mt-4 flex items-center gap-1.5" aria-label="Five day streak" title="Five active days this week"><span className="sr-only">Five active days this week</span>{[1, 2, 3, 4, 5, 6, 7].map((day) => <span key={day} className={`size-3 rounded-full ${day <= 5 ? `bg-current ${color}` : "bg-foreground/10"}`} />)}</div>;
+}
+
+function graphColor(visual) {
+  if (visual === "lessons") return "#EA4335";
+  if (visual === "quiz") return "#A64FA3";
+  if (visual === "points") return "#4285F4";
+  return "#f38022";
 }
