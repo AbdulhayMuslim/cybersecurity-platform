@@ -1,0 +1,4 @@
+.dashboard-stat-icon { position: relative; isolation: isolate; overflow: hidden; background-color: color-mix(in srgb, var(--icon-color) 15%, transparent); }
+.dashboard-stat-icon::before { position: absolute; top: -85%; left: -85%; width: 190%; aspect-ratio: 1; border-radius: 9999px; background: radial-gradient(circle, color-mix(in srgb, var(--icon-color) 42%, transparent) 0%, color-mix(in srgb, var(--icon-color) 16%, transparent) 44%, transparent 72%); content: ""; pointer-events: none; z-index: -1; }
+.dashboard-stat-icon > svg { position: relative; z-index: 1; }
+.dark .dashboard-stat-icon { background-color: color-mix(in srgb, var(--icon-color) 30%, transparent); }

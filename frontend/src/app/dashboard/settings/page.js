@@ -1,5 +1,7 @@
 "use client";
 
+import "./PasswordModal.css";
+
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { KeyRound, ShieldCheck, X } from "lucide-react";

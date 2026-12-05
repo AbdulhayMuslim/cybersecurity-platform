@@ -3,11 +3,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { BookOpen, ClipboardCheck, FileText, Layers3, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, Users, X } from "lucide-react";
-import ThemeSwitcher, { headerIconButton } from "@/components/shared/ThemeSwitcher";
+import { forwardRef, useLayoutEffect, useRef, useState } from "react";
+import {
+  BookOpen,
+  ClipboardCheck,
+  FileText,
+  Layers3,
+  LayoutDashboard,
+  LogOut,
+  Settings,
+  Users,
+  UserRound,
+} from "lucide-react";
+import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
 import AdminToaster from "@/components/admin/records/AdminToaster";
-import { lockPageScroll } from "@/components/shared/lockPageScroll";
 
 const navigation = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -17,63 +26,143 @@ const navigation = [
   { href: "/admin/students", label: "Students", icon: Users },
   { href: "/admin/learning-path", label: "Learning path", icon: Layers3 },
   { href: "/admin/settings", label: "Settings", icon: Settings },
+  { href: "/admin/profile", label: "Profile", icon: UserRound },
 ];
 
-const sidebarStorageKey = "am-security-admin-sidebar-collapsed";
-const sidebarChangeEvent = "adminsidebarchange";
-
-function subscribeToSidebar(onChange) {
-  window.addEventListener("storage", onChange);
-  window.addEventListener(sidebarChangeEvent, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(sidebarChangeEvent, onChange);
-  };
-}
-
-function getSidebarCollapsed() {
-  return window.localStorage.getItem(sidebarStorageKey) === "true";
-}
+const NavItem = forwardRef(function NavItem(
+  { href, label, icon: Icon, active, signOut = false, compact = false, avatar = null },
+  ref,
+) {
+  return (
+    <Link
+      ref={ref}
+      href={href}
+      aria-label={label}
+      title={label}
+      aria-current={active ? "page" : undefined}
+      className={`group relative z-10 grid size-[clamp(1.75rem,9vw,2.5rem)] shrink-0 place-items-center rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 ${compact ? "" : "sm:size-11"} sm:size-10 lg:size-12 ${signOut ? "text-muted hover:bg-red-500/10 hover:text-red-600 focus-visible:outline-red-500 dark:hover:bg-red-400/15 dark:hover:text-red-300" : active ? "text-white focus-visible:outline-brand-primary dark:text-white" : "text-muted hover:bg-brand-primary/10 hover:text-brand-primary focus-visible:outline-brand-primary dark:hover:bg-white/10 dark:hover:text-foreground"}`}
+    >
+      {avatar ? <Image src={avatar} alt="" width={48} height={48} unoptimized className="size-full scale-90 rounded-full border border-border object-cover dark:border-white/40" /> : <Icon
+        className={`${signOut ? "-scale-x-100 " : ""}lg:size-6`}
+        size={20}
+        strokeWidth={active ? 2.3 : 1.9}
+        aria-hidden="true"
+      />}
+      <span className="pointer-events-none absolute bottom-[calc(100%+0.75rem)] left-1/2 z-10 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold tracking-wide text-foreground opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:bottom-auto sm:left-[calc(100%+0.75rem)] sm:top-1/2 sm:-translate-x-1 sm:-translate-y-1/2 sm:group-hover:translate-x-0 sm:group-focus-visible:translate-x-0">
+        {label}
+      </span>
+    </Link>
+  );
+});
 
 export default function AdminShell({ children }) {
-  const pathname = usePathname();
-  const normalized = pathname.replace(/\/+$/, "") || "/";
-  const [menuOpen, setMenuOpen] = useState(false);
-  const sidebarCollapsed = useSyncExternalStore(subscribeToSidebar, getSidebarCollapsed, () => false);
-  const toggleSidebar = () => {
-    window.localStorage.setItem(sidebarStorageKey, String(!sidebarCollapsed));
-    window.dispatchEvent(new Event(sidebarChangeEvent));
-  };
-  useEffect(() => { window.scrollTo({ top: 0, behavior: "auto" }); }, [normalized]);
-  useEffect(() => { if (menuOpen) return lockPageScroll(); }, [menuOpen]);
+  const pathname = usePathname().replace(/\/+$/, "") || "/";
+  const navRef = useRef(null);
+  const itemRefs = useRef(new Map());
+  const [indicator, setIndicator] = useState({ visible: false });
+  const activeHref = navigation.find(({ href }) =>
+    href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`),
+  )?.href;
 
-  const sidebar = <div className="flex h-full flex-col">
-    <div className={`flex h-16 items-center justify-between gap-2 border-b border-border px-5 ${sidebarCollapsed ? "lg:justify-center lg:px-2" : ""}`}>
-      <Link href="/" aria-label="AM Security home" className={sidebarCollapsed ? "lg:hidden" : ""}><Image src="/site logo.webp" alt="AM Security" width={150} height={29} className="h-auto w-36 object-contain" priority /></Link>
-      <button type="button" onClick={toggleSidebar} className={`hidden size-9 shrink-0 place-items-center rounded-xl border border-border bg-surface text-muted transition hover:border-brand-primary hover:bg-brand-primary/10 hover:text-brand-primary lg:grid ${sidebarCollapsed ? "lg:size-10 lg:border-0" : ""}`} aria-label={sidebarCollapsed ? "Expand admin sidebar" : "Collapse admin sidebar"} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}>{sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}</button>
-      <button type="button" onClick={() => setMenuOpen(false)} className="grid size-10 place-items-center rounded-xl border border-border text-muted lg:hidden" aria-label="Close admin menu"><X size={19} /></button>
-    </div>
-    <nav className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-5" aria-label="Admin navigation">
-      <p className={`mb-3 px-3 text-xs font-semibold uppercase tracking-[.18em] text-muted ${sidebarCollapsed ? "lg:invisible" : ""}`}>Management</p>
-      <div className="space-y-1.5">{navigation.map(({ href, label, icon: Icon }) => {
-        const active = href === "/admin" ? normalized === href : normalized.startsWith(href);
-        return <Link key={href} href={href} onClick={() => setMenuOpen(false)} aria-current={active ? "page" : undefined} title={sidebarCollapsed ? label : undefined} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${sidebarCollapsed ? "lg:justify-center lg:px-0" : ""} ${active ? "bg-brand-primary text-white shadow-[0_8px_24px_rgb(243_128_34_/.2)]" : "text-muted hover:bg-brand-primary/10 hover:text-foreground"}`}><Icon size={19} className="shrink-0" /><span className={sidebarCollapsed ? "lg:sr-only" : ""}>{label}</span></Link>;
-      })}</div>
-    </nav>
-    <div className="border-t border-border p-3"><Link href="/login" title={sidebarCollapsed ? "Sign out" : undefined} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted hover:bg-red-500/10 hover:text-red-500 ${sidebarCollapsed ? "lg:justify-center lg:px-0" : ""}`}><LogOut size={19} className="shrink-0" /><span className={sidebarCollapsed ? "lg:sr-only" : ""}>Sign out</span></Link></div>
-  </div>;
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
-  return <div className="min-h-svh bg-background text-foreground">
-    <AdminToaster />
-    <aside className={`fixed inset-y-0 left-0 z-40 hidden w-64 overflow-hidden border-r border-border bg-gray-100 transition-[width] duration-300 dark:bg-gray-800 lg:block ${sidebarCollapsed ? "lg:w-16" : ""}`}>{sidebar}</aside>
-    <button type="button" aria-label="Close admin menu" onClick={() => setMenuOpen(false)} className={`fixed inset-0 z-40 bg-black/45 backdrop-blur-sm transition lg:hidden ${menuOpen ? "opacity-100" : "pointer-events-none opacity-0"}`} />
-    <aside className={`fixed inset-y-0 left-0 z-50 w-[min(19rem,85vw)] border-r border-border bg-gray-100 shadow-2xl transition-transform dark:bg-gray-800 lg:hidden ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}>{sidebar}</aside>
-    <div className={`pt-16 transition-[padding] duration-300 ${sidebarCollapsed ? "lg:pl-16" : "lg:pl-64"}`}>
-      <header className={`fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-border bg-gray-100 px-3 py-2 backdrop-blur-xl transition-[left] duration-300 dark:border-white/10 dark:bg-gray-800 sm:px-6 lg:px-8 ${sidebarCollapsed ? "lg:left-16" : "lg:left-64"}`}>
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3"><button type="button" onClick={() => setMenuOpen(true)} className="grid size-10 place-items-center rounded-xl border border-border bg-surface text-foreground lg:hidden" aria-label="Open admin menu"><Menu size={20} /></button><p className="truncate font-display text-sm font-bold uppercase tracking-[.06em] sm:text-lg sm:tracking-[.08em]">Admin dashboard</p></div>
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3"><ThemeSwitcher /><Link href="/admin/profile" aria-label="Open administrator profile" className={`${headerIconButton} group relative`}><Image src="/assets/images/avatar.png" alt="" width={24} height={24} className="size-6 scale-[1.5] rounded-full object-contain" /><span className="pointer-events-none absolute right-0 top-[calc(100%+0.6rem)] z-50 translate-y-1 whitespace-nowrap rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-foreground opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">Administrator</span></Link></div>
-      </header>
-      <main className="mx-auto w-full min-w-0 max-w-[90rem] px-3 pb-5 pt-5 sm:px-6 sm:pb-6 sm:pt-6 lg:px-8 lg:pb-8 lg:pt-4">{children}</main>
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const item = activeHref ? itemRefs.current.get(activeHref) : null;
+    if (!nav || !item) {
+      setIndicator({ visible: false });
+      return;
+    }
+
+    const updateIndicator = () => {
+      const navBox = nav.getBoundingClientRect();
+      const itemBox = item.getBoundingClientRect();
+      setIndicator({
+        visible: true,
+        left: itemBox.left - navBox.left + nav.scrollLeft,
+        top: itemBox.top - navBox.top,
+        width: itemBox.width,
+        height: itemBox.height,
+      });
+    };
+
+    updateIndicator();
+    if (window.matchMedia("(max-width: 639px)").matches) {
+      nav.scrollTo({ left: item.offsetLeft - nav.clientWidth / 2 + item.clientWidth / 2, behavior: "smooth" });
+    }
+    window.addEventListener("resize", updateIndicator);
+    const observer = new ResizeObserver(updateIndicator);
+    observer.observe(nav);
+    observer.observe(item);
+    return () => {
+      window.removeEventListener("resize", updateIndicator);
+      observer.disconnect();
+    };
+  }, [activeHref]);
+
+  return (
+    <div className="admin-dashboard-shell min-h-svh bg-background text-foreground">
+      <AdminToaster />
+      <div className="fixed bottom-2 left-1/2 z-50 w-[95vw] -translate-x-1/2 sm:w-auto sm:bottom-auto sm:left-4 sm:top-1/2 sm:translate-x-0 sm:-translate-y-1/2">
+        <aside className="rounded-full border border-border bg-surface/95 p-1.5 shadow-[0_12px_40px_rgba(15,23,42,.14)] backdrop-blur-xl dark:shadow-[0_12px_40px_rgba(0,0,0,.4)] lg:p-2">
+          <nav
+            ref={navRef}
+            aria-label="Admin navigation"
+            className="relative flex w-full items-center gap-1 overflow-x-auto rounded-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-auto sm:flex-col sm:gap-1 sm:overflow-visible lg:gap-1.5"
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute z-0 rounded-full bg-brand-primary shadow-[0_6px_18px_rgb(243_128_34_/.28)] transition-[left,top,width,height] duration-300 ease-out"
+              style={{
+                left: indicator.left,
+                top: indicator.top,
+                width: indicator.width,
+                height: indicator.height,
+                opacity: indicator.visible ? 1 : 0,
+              }}
+            />
+            <div className="group relative z-10 shrink-0">
+              <ThemeSwitcher bare />
+              <span className="pointer-events-none absolute bottom-[calc(100%+0.75rem)] left-1/2 z-10 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold tracking-wide text-foreground opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:bottom-auto sm:left-[calc(100%+0.75rem)] sm:top-1/2 sm:-translate-x-1 sm:-translate-y-1/2 sm:group-hover:translate-x-0 sm:group-focus-visible:translate-x-0">
+                Theme Toggle
+              </span>
+            </div>
+
+            <span aria-hidden="true" className="mx-0.5 h-6 w-px shrink-0 bg-border sm:my-1 sm:h-px sm:w-6 lg:w-7" />
+
+            {navigation.map(({ href, label, icon }) => (
+              <NavItem
+                ref={(node) => {
+                  if (node) itemRefs.current.set(href, node);
+                  else itemRefs.current.delete(href);
+                }}
+                key={href}
+                href={href}
+                label={label}
+                icon={icon}
+                avatar={href === "/admin/profile" ? "/assets/images/avatar.png" : null}
+                active={activeHref === href}
+              />
+            ))}
+            <span
+              aria-hidden="true"
+              className="mx-0.5 h-6 w-px shrink-0 bg-border sm:my-1 sm:h-px sm:w-6 lg:w-7"
+            />
+            <NavItem
+              href="/login"
+              label="Sign out"
+              icon={LogOut}
+              signOut
+              compact
+            />
+          </nav>
+        </aside>
+      </div>
+      <main className="mx-auto min-h-svh w-full max-w-360 min-w-0 px-4 pb-24 pt-12 sm:pb-8 sm:pl-24 sm:pr-4 lg:pl-28">
+        {children}
+      </main>
     </div>
-  </div>;
+  );
 }

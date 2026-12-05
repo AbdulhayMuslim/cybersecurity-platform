@@ -1,5 +1,7 @@
 "use client";
 
+import "./ThemeSwitcher.css";
+
 import { Moon, Sun } from "lucide-react";
 
 export const headerIconButton = "grid size-10 shrink-0 place-items-center rounded-full border border-border bg-surface p-0 text-muted outline-none transition hover:-translate-y-px hover:border-brand-primary hover:bg-brand-primary/10 hover:text-brand-primary focus-visible:border-brand-primary active:scale-[.97]";

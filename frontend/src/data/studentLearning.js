@@ -1,3 +1,5 @@
+import { lessonSteps } from "./lessonSteps";
+
 export const student = {
   name: "Alex Student",
   firstName: "Alex",
@@ -118,17 +120,6 @@ export const levels = [
   { id: "cyber-ready", title: "Level 3: Cyber Ready", description: "Learn what to do when something goes wrong.", icon: "trophy", courseIds: ["incident-response"] },
 ];
 
-export const achievements = levels;
-
-export const quizHistory = [
-  { title: "Account recovery", course: "Account Safety", score: 90, date: "Nov 28", status: "Passed" },
-  { title: "Urgent messages", course: "Spotting Phishing", score: 80, date: "Nov 25", status: "Passed" },
-  { title: "Password managers", course: "Account Safety", score: 100, date: "Nov 22", status: "Passed" },
-  { title: "Trustworthy websites", course: "Safe Browsing", score: 76, date: "Nov 18", status: "Review" },
-];
-
-export const currentCourse = courses[1];
-export const currentLesson = currentCourse.lessons[2];
 
 export function getCourse(courseId) {
   return courses.find((course) => course.id === courseId);
@@ -145,44 +136,56 @@ export function getQuiz(courseId, lessonId, quizId = "knowledge-check") {
   const quiz = selectedLesson?.quizzes.find((item) => item.id === quizId);
   if (!course || !quiz) return null;
 
+  const content = lessonSteps[lessonId];
+  if (!content) return null;
+  const lessonIndex = course.lessons.findIndex((item) => item.id === lessonId);
+  const otherLessons = course.lessons.filter((item) => item.id !== lessonId);
+  const ideas = otherLessons.map((item) => lessonSteps[item.id].idea);
+  const cues = otherLessons.map((item) => lessonSteps[item.id].cue);
+  const examples = otherLessons.map((item) => lessonSteps[item.id].example);
+  const outcomes = otherLessons.map((item) => lessonSteps[item.id].feedback);
+  const placeAnswer = (answer, alternatives, offset) => {
+    const options = [answer, ...alternatives.slice(0, 3)];
+    const position = (lessonIndex + offset) % options.length;
+    options.splice(0, 1);
+    options.splice(position, 0, answer);
+    return { options, answer: position };
+  };
+
   return {
     ...quiz,
     courseTitle: course.title,
     questions: [
       {
-        id: "clue",
-        prompt: "Which clue should make you pause before trusting a login page?",
-        options: ["The page has a logo", "The web address is slightly misspelled", "The page uses familiar colors", "The page loads quickly"],
-        answer: 1,
-        explanation: "A slightly misspelled web address can lead to a copy of a real login page. Check the full address before entering account details.",
+        id: "decision",
+        prompt: content.question,
+        options: content.options,
+        answer: content.answer,
+        explanation: content.feedback,
       },
       {
-        id: "message",
-        prompt: "A message says your account will close soon unless you sign in through its link. What is the safest first step?",
-        options: ["Open the link quickly", "Reply with your password", "Open the official website yourself", "Forward it to friends"],
-        answer: 2,
-        explanation: "Open the service through a saved bookmark or by typing its known address. Urgency is often used to stop people from checking carefully.",
+        id: "key-idea",
+        prompt: `Which key idea belongs to “${selectedLesson.title}”?`,
+        ...placeAnswer(content.idea, ideas, 1),
+        explanation: content.example,
       },
       {
-        id: "password",
-        prompt: "True or false: A password manager should fill your password on any page that looks correct.",
-        options: ["True", "False"],
-        answer: 1,
-        explanation: "Password managers match the website address. If it does not fill automatically, stop and check the address.",
+        id: "reminder",
+        prompt: `Which reminder helps with “${selectedLesson.title}”?`,
+        ...placeAnswer(content.cue, cues, 2),
+        explanation: content.cue,
       },
       {
-        id: "clicked",
-        prompt: "You entered a password on a suspicious page. What should you do next?",
-        options: ["Hide the mistake", "Wait to see what happens", "Change the password through the real site and ask for help", "Delete your browser"],
-        answer: 2,
-        explanation: "Use the real site to change the password, enable multi-factor authentication if possible, and tell a trusted adult or teacher.",
+        id: "example",
+        prompt: `Which example was used in “${selectedLesson.title}”?`,
+        ...placeAnswer(content.example, examples, 3),
+        explanation: content.example,
       },
       {
-        id: "secure",
-        prompt: "Which detail is useful but not enough by itself to prove a page is safe?",
-        options: ["A padlock icon", "The exact official domain", "A password manager match", "Opening the site from a trusted bookmark"],
-        answer: 0,
-        explanation: "A padlock means the connection is encrypted, but scammers can also use encrypted websites. The exact domain matters.",
+        id: "outcome",
+        prompt: `What does the “${selectedLesson.title}” lesson help you understand?`,
+        ...placeAnswer(content.feedback, outcomes, 0),
+        explanation: content.feedback,
       },
     ],
   };

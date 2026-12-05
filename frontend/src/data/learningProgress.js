@@ -44,20 +44,6 @@ export function recordLessonStepsComplete(courseId, lessonId) {
   listeners.forEach((listener) => listener());
 }
 
-export function recordQuizPass(courseId, lessonId, quizId, score) {
-  const course = courses.find((item) => item.id === courseId);
-  const lesson = course?.lessons.find((item) => item.id === lessonId);
-  const quiz = lesson?.quizzes.find((item) => item.id === quizId);
-  if (!quiz || score < quiz.passingScore) return;
-  const key = `${courseId}/${lessonId}/${quizId}`;
-  const current = readProgress();
-  if (!lessonUnlocked(course, lessonId, current) || !lessonStepsComplete(courseId, lessonId, current)) return;
-  if ((current[key] || 0) >= score) return;
-  snapshot = { ...current, [key]: score };
-  window.localStorage.setItem(storageKey, JSON.stringify(snapshot));
-  listeners.forEach((listener) => listener());
-}
-
 export function recordQuizAttempt(courseId, lessonId, quizId, score) {
   const course = courses.find((item) => item.id === courseId);
   const lesson = course?.lessons.find((item) => item.id === lessonId);
@@ -109,6 +95,26 @@ export function lessonComplete(courseId, lesson, progress) {
 
 export function courseProgress(course, progress) {
   return course.lessons.length ? Math.round(course.lessons.filter((lesson) => lessonComplete(course.id, lesson, progress)).length / course.lessons.length * 100) : 0;
+}
+
+export function learningSummary(progress) {
+  const quiz = quizSummary(progress);
+  const completedLessons = courses.reduce((sum, course) => sum + course.lessons.filter((lesson) => lessonComplete(course.id, lesson, progress)).length, 0);
+  const totalLessons = courses.reduce((sum, course) => sum + course.lessons.length, 0);
+  const completedCourses = courses.filter((course) => courseProgress(course, progress) === 100).length;
+  const startedCourses = courses.filter((course) => course.lessons.some((lesson) =>
+    lessonComplete(course.id, lesson, progress) ||
+    progress[`${course.id}/${lesson.id}/steps`] === true ||
+    quiz.results.some((result) => result.courseId === course.id)
+  )).length;
+  return {
+    completedLessons,
+    totalLessons,
+    overall: totalLessons ? Math.round(completedLessons / totalLessons * 100) : 0,
+    completedCourses,
+    startedCourses,
+    quiz,
+  };
 }
 
 export function levelProgress(level, progress) {

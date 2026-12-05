@@ -2,7 +2,7 @@
 
 import { BookOpenCheck, Brain, Radar, TrendingUp, Trophy } from "lucide-react";
 import { courses } from "@/data/studentLearning";
-import { courseProgress, lessonComplete, quizSummary, useLearningProgress } from "@/data/learningProgress";
+import { courseProgress, learningSummary, useLearningProgress } from "@/data/learningProgress";
 import { PageHeading } from "./LearningUI";
 import { LearningHealthChart, MasteryRadarChart } from "./AnalyticsCharts";
 
@@ -10,12 +10,7 @@ const colors = ["bg-brand-primary", "bg-violet-500", "bg-brand-secondary", "bg-a
 
 export default function ProgressDashboard() {
   const progress = useLearningProgress();
-  const completedLessons = courses.reduce((sum, course) => sum + course.lessons.filter((lesson) => lessonComplete(course.id, lesson, progress)).length, 0);
-  const totalLessons = courses.reduce((sum, course) => sum + course.lessons.length, 0);
-  const overall = totalLessons ? Math.round(completedLessons / totalLessons * 100) : 0;
-  const { results, average, best } = quizSummary(progress);
-  const completedCourses = courses.filter((course) => courseProgress(course, progress) === 100).length;
-  const startedCourses = courses.filter((course) => course.lessons.some((lesson) => lessonComplete(course.id, lesson, progress) || progress[`${course.id}/${lesson.id}/steps`] === true || results.some((result) => result.courseId === course.id))).length;
+  const { completedLessons, totalLessons, overall, completedCourses, startedCourses, quiz: { results, average, best } } = learningSummary(progress);
   const coverage = courses.map((course, index) => ({ title: course.shortTitle || course.title, value: courseProgress(course, progress), color: colors[index] }));
   const stats = [
     { label: "Overall completion", value: `${overall}%`, note: `${completedLessons} of ${totalLessons} lessons`, icon: BookOpenCheck, tone: "text-brand-primary", soft: "bg-brand-primary/10", visual: "ring" },
