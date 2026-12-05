@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { forwardRef, useLayoutEffect, useRef, useState } from "react";
 import {
-  Award,
   BookOpen,
+  LibraryBig,
   LayoutDashboard,
   LogOut,
   Settings,
@@ -16,9 +16,9 @@ import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
 
 const navigation = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/dashboard/courses", label: "Courses", icon: LibraryBig },
   { href: "/dashboard/lessons", label: "Lessons", icon: BookOpen },
   { href: "/dashboard/progress", label: "Progress", icon: TrendingUp },
-  { href: "/dashboard/achievements", label: "Achievements", icon: Award },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
   { href: "/dashboard/profile", label: "Profile", icon: UserRound },
 ];

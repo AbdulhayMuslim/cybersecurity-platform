@@ -40,6 +40,9 @@ export default function DashboardPage() {
   const completedLessons = learningCourses.reduce((sum, course) => sum + course.lessons.filter((lesson) => lessonComplete(course.id, lesson, progress)).length, 0);
   const totalLessons = learningCourses.reduce((sum, course) => sum + course.lessons.length, 0);
   const overallProgress = Math.round(completedLessons / totalLessons * 100);
+  const nextLesson = learningCourses.flatMap((course) => course.lessons
+    .filter((lesson, index) => !lessonComplete(course.id, lesson, progress) && course.lessons.slice(0, index).every((previous) => lessonComplete(course.id, previous, progress)))
+    .map((lesson) => ({ course, lesson })))[0];
   const activeLevel = levels.findIndex((level, index) => levelUnlocked(index, progress) && levelProgress(level, progress) < 100);
   const currentLevel = levels[activeLevel >= 0 ? activeLevel : levels.length - 1];
   return (
@@ -49,11 +52,11 @@ export default function DashboardPage() {
         <div className="relative z-10 max-w-2xl text-center sm:text-left">
           <p className="font-mono text-xs font-semibold uppercase tracking-[.2em] text-white/75">Continue where you left off</p>
           <h1 className="mt-3 font-display text-2xl font-bold leading-tight sm:text-3xl lg:text-4xl">
-            Spot the Fake Login Page
+            {nextLesson ? nextLesson.lesson.title : "You’ve completed every lesson"}
           </h1>
           <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:flex-wrap">
-            <Link href="/dashboard/lessons/phishing-social-engineering/fake-login-pages" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-[#006ca8] shadow-lg transition-transform duration-200 hover:-translate-y-0.5">
-              <Play size={17} fill="currentColor" /> Continue learning
+            <Link href={nextLesson ? `/dashboard/lessons/${nextLesson.course.id}/${nextLesson.lesson.id}` : "/dashboard/courses"} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-[#006ca8] shadow-lg transition-transform duration-200 hover:-translate-y-0.5">
+              <Play size={17} fill="currentColor" /> {nextLesson ? "Continue learning" : "Browse courses"}
             </Link>
             <span className="text-sm font-semibold text-white/90">Overall path: {overallProgress}% complete</span>
           </div>
@@ -82,7 +85,7 @@ export default function DashboardPage() {
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6"><div className="flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-[.15em] text-violet-500">Current level</p><h2 className="mt-1 font-display text-xl font-bold">{currentLevel.title}</h2></div><span className="grid size-12 place-items-center rounded-2xl bg-violet-500/10 text-violet-500"><Trophy size={24} /></span></div><p className="mt-5 text-sm leading-6 text-muted">Complete every course in this level to unlock the next one.</p><div className="mt-5 h-3 overflow-hidden rounded-full bg-foreground/10"><div className="h-full rounded-full bg-violet-500" style={{ width: `${levelProgress(currentLevel, progress)}%` }} /></div><div className="mt-2 text-xs text-muted">{levelProgress(currentLevel, progress)}% complete</div><Link href="/dashboard/achievements" className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-violet-500 px-4 text-sm font-bold text-white transition hover:brightness-110">View levels <ArrowUpRight size={16} /></Link></section>
+        <section className="rounded-2xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6"><div className="flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-[.15em] text-violet-500">Current level</p><h2 className="mt-1 font-display text-xl font-bold">{currentLevel.title}</h2></div><span className="grid size-12 place-items-center rounded-2xl bg-violet-500/10 text-violet-500"><Trophy size={24} /></span></div><p className="mt-5 text-sm leading-6 text-muted">Each course is open. Complete lessons in order within any course you choose.</p><div className="mt-5 h-3 overflow-hidden rounded-full bg-foreground/10"><div className="h-full rounded-full bg-violet-500" style={{ width: `${levelProgress(currentLevel, progress)}%` }} /></div><div className="mt-2 text-xs text-muted">{levelProgress(currentLevel, progress)}% complete</div><Link href="/dashboard/courses" className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-violet-500 px-4 text-sm font-bold text-white transition hover:brightness-110">View courses <ArrowUpRight size={16} /></Link></section>
         <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-xl font-bold">Recent activity</h2>

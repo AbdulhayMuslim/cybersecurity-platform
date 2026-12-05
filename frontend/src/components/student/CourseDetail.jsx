@@ -3,17 +3,16 @@
 import Link from "next/link";
 import { BookOpen, CheckCircle2, LockKeyhole, Play, RotateCcw } from "lucide-react";
 import { Breadcrumbs, CompletionMark, courseColor, iconMap, ProgressBar } from "./LearningUI";
-import { courseProgress, courseUnlocked, lessonComplete, useLearningProgress } from "@/data/learningProgress";
+import { courseProgress, lessonComplete, lessonUnlocked, useLearningProgress } from "@/data/learningProgress";
 
 export default function CourseDetail({ course }) {
   const learningProgress = useLearningProgress();
   const progress = courseProgress(course, learningProgress);
-  const unlocked = courseUnlocked(course.id, learningProgress);
   const Icon = iconMap[course.icon];
   const colors = courseColor[course.color];
   return (
     <div className="space-y-4 lg:space-y-6">
-      <Breadcrumbs items={[{ label: "Dashboard", href: "/dashboard" }, { label: "My courses", href: "/dashboard/lessons" }, { label: course.title }]} />
+      <Breadcrumbs items={[{ label: "Dashboard", href: "/dashboard" }, { label: "My courses", href: "/dashboard/courses" }, { label: course.title }]} />
       <section className="overflow-hidden rounded-2xl border border-border bg-surface">
         <div className={`p-6 text-white sm:p-8 ${colors.solid}`}>
           <span className="grid size-12 place-items-center rounded-2xl bg-white/15"><Icon size={25} /></span>
@@ -28,10 +27,10 @@ export default function CourseDetail({ course }) {
       <section>
         <div className="mb-4"><p className="text-sm font-bold uppercase tracking-[.16em] text-brand-primary">Course plan</p><h2 className="mt-1 font-display text-2xl font-bold">Lessons and practice</h2></div>
         <div className="space-y-3">
-          {course.lessons.map((lessonItem, index) => {
+          {course.lessons.map((lessonItem) => {
             const complete = lessonComplete(course.id, lessonItem, learningProgress);
-            const unavailable = !unlocked;
-            return <article key={lessonItem.id} className={`flex flex-col gap-4 rounded-2xl border bg-surface p-4 sm:flex-row sm:items-center ${unlocked && !complete && course.lessons.slice(0, index).every((previous) => lessonComplete(course.id, previous, learningProgress)) ? "border-brand-primary shadow-[0_10px_30px_rgb(0_145_222_/.10)]" : "border-border"}`}>
+            const unavailable = !lessonUnlocked(course, lessonItem.id, learningProgress);
+            return <article key={lessonItem.id} className={`flex flex-col gap-4 rounded-2xl border bg-surface p-4 sm:flex-row sm:items-center ${!unavailable && !complete ? "border-brand-primary shadow-[0_10px_30px_rgb(0_145_222_/.10)]" : "border-border"}`}>
               <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-4">
                 {complete ? <CompletionMark /> : <span className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold ${unavailable ? "bg-foreground/5 text-muted" : "bg-brand-primary/10 text-brand-primary"}`}>{unavailable ? <LockKeyhole size={14} /> : index + 1}</span>}
                 <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h3 className="font-display text-base font-bold">{lessonItem.title}</h3></div><p className="mt-1 text-sm leading-6 text-muted">{lessonItem.description}</p><p className="mt-2 text-xs font-semibold text-muted">{lessonItem.quizzes.length} required quiz{lessonItem.quizzes.length === 1 ? "" : "zes"}</p></div>

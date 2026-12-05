@@ -1,5 +1,5 @@
-import AchievementsGrid from "@/components/student/AchievementsGrid";
+import { redirect } from "next/navigation";
 
 export default function AchievementsPage() {
-  return <AchievementsGrid />;
+  redirect("/dashboard/courses");
 }

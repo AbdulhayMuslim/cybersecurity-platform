@@ -31,10 +31,12 @@ export function useLearningProgress() {
 
 export function recordQuizPass(courseId, lessonId, quizId, score) {
   const course = courses.find((item) => item.id === courseId);
-  const quiz = course?.lessons.find((item) => item.id === lessonId)?.quizzes.find((item) => item.id === quizId);
+  const lesson = course?.lessons.find((item) => item.id === lessonId);
+  const quiz = lesson?.quizzes.find((item) => item.id === quizId);
   if (!quiz || score < quiz.passingScore) return;
   const key = `${courseId}/${lessonId}/${quizId}`;
   const current = readProgress();
+  if (!lessonUnlocked(course, lessonId, current)) return;
   if ((current[key] || 0) >= score) return;
   snapshot = { ...current, [key]: score };
   window.localStorage.setItem(storageKey, JSON.stringify(snapshot));
@@ -54,11 +56,12 @@ export function levelProgress(level, progress) {
   return levelCourses.length ? Math.round(levelCourses.reduce((sum, course) => sum + courseProgress(course, progress), 0) / levelCourses.length) : 0;
 }
 
-export function levelUnlocked(index, progress) {
-  return index === 0 || levelProgress(levels[index - 1], progress) === 100;
+export function levelUnlocked(index) {
+  return index >= 0 && index < levels.length;
 }
 
-export function courseUnlocked(courseId, progress) {
-  const index = levels.findIndex((level) => level.courseIds.includes(courseId));
-  return index >= 0 && levelUnlocked(index, progress);
+export function lessonUnlocked(course, lessonId, progress) {
+  if (!course) return false;
+  const index = course.lessons.findIndex((lesson) => lesson.id === lessonId);
+  return index >= 0 && course.lessons.slice(0, index).every((lesson) => lessonComplete(course.id, lesson, progress));
 }

@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, RotateCcw, XCircle } from "lucide-react";
 import { Breadcrumbs } from "./LearningUI";
-import { courseUnlocked, recordQuizPass, useLearningProgress } from "@/data/learningProgress";
+import { lessonUnlocked, recordQuizPass, useLearningProgress } from "@/data/learningProgress";
+import { getCourse } from "@/data/studentLearning";
 
 export default function QuizExperience({ quiz, courseId, lessonId }) {
   const [index, setIndex] = useState(0);
@@ -16,7 +17,7 @@ export default function QuizExperience({ quiz, courseId, lessonId }) {
   const finished = index === quiz.questions.length;
   const correctCount = answers.filter(Boolean).length;
   const score = Math.round((correctCount / quiz.questions.length) * 100);
-  const breadcrumbs = [{ label: "Dashboard", href: "/dashboard" }, { label: "My courses", href: "/dashboard/lessons" }, { label: quiz.courseTitle }, { label: "Quiz" }];
+  const breadcrumbs = [{ label: "Dashboard", href: "/dashboard" }, { label: "My courses", href: "/dashboard/courses" }, { label: quiz.courseTitle }, { label: "Quiz" }];
 
   function checkAnswer() {
     if (selected === null) return;
@@ -38,7 +39,7 @@ export default function QuizExperience({ quiz, courseId, lessonId }) {
     setIndex(0); setAnswers([]); setSelected(null); setSubmitted(false);
   }
 
-  if (!courseUnlocked(courseId, progress)) return <div className="rounded-2xl border border-border bg-surface p-8"><h1 className="font-display text-2xl font-bold">This level is locked</h1><p className="mt-2 text-muted">Complete the previous level to unlock this quiz.</p><Link className="mt-4 inline-block text-brand-primary underline" href="/dashboard/achievements">View levels</Link></div>;
+  if (!lessonUnlocked(getCourse(courseId), lessonId, progress)) return <div className="rounded-2xl border border-border bg-surface p-8"><h1 className="font-display text-2xl font-bold">This lesson is locked</h1><p className="mt-2 text-muted">Complete the earlier lessons in this course before taking its quiz.</p><Link className="mt-4 inline-block text-brand-primary underline" href={`/dashboard/lessons/${courseId}`}>View course lessons</Link></div>;
 
   if (finished) {
     const passed = score >= quiz.passingScore;

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, ExternalLink, MousePointerClick, ShieldCheck } from "lucide-react";
 import { Breadcrumbs } from "./LearningUI";
-import { courseUnlocked, useLearningProgress } from "@/data/learningProgress";
+import { lessonUnlocked, useLearningProgress } from "@/data/learningProgress";
 
 const clues = [
   { title: "Check the full web address", text: "Look for misspellings, extra words, or a different ending. A familiar logo does not prove the address is real." },
@@ -17,11 +17,11 @@ export default function LessonExperience({ course, lesson }) {
   const [choice, setChoice] = useState(null);
   const safeChoice = choice === "check";
 
-  if (!courseUnlocked(course.id, progress)) return <div className="rounded-2xl border border-border bg-surface p-8"><h1 className="font-display text-2xl font-bold">This level is locked</h1><p className="mt-2 text-muted">Complete the previous level to unlock this course.</p><Link className="mt-4 inline-block text-brand-primary underline" href="/dashboard/achievements">View levels</Link></div>;
+  if (!lessonUnlocked(course, lesson.id, progress)) return <div className="rounded-2xl border border-border bg-surface p-8"><h1 className="font-display text-2xl font-bold">This lesson is locked</h1><p className="mt-2 text-muted">Complete the earlier lessons in this course to unlock it.</p><Link className="mt-4 inline-block text-brand-primary underline" href={`/dashboard/lessons/${course.id}`}>View course lessons</Link></div>;
 
   return (
     <div className="space-y-4 lg:space-y-6">
-      <Breadcrumbs items={[{ label: "Dashboard", href: "/dashboard" }, { label: "My courses", href: "/dashboard/lessons" }, { label: course.shortTitle, href: `/dashboard/lessons/${course.id}` }, { label: lesson.title }]} />
+      <Breadcrumbs items={[{ label: "Dashboard", href: "/dashboard" }, { label: "My courses", href: "/dashboard/courses" }, { label: course.shortTitle, href: `/dashboard/lessons/${course.id}` }, { label: lesson.title }]} />
       <section className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
         <p className="text-sm font-bold uppercase tracking-[.16em] text-brand-primary">Lesson</p>
         <h1 className="mt-2 font-display text-3xl font-bold sm:text-4xl">{lesson.title}</h1>

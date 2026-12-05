@@ -1,36 +1,24 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, LockKeyhole, Play, Search } from "lucide-react";
+import { ArrowRight, Check, LockKeyhole, Play } from "lucide-react";
 import { levels } from "@/data/studentLearning";
-import { courseUnlocked, lessonComplete, levelProgress, levelUnlocked, useLearningProgress } from "@/data/learningProgress";
+import { lessonComplete, lessonUnlocked, levelProgress, levelUnlocked, useLearningProgress } from "@/data/learningProgress";
 import { iconMap, PageHeading } from "./LearningUI";
 
-const filters = ["All", "In progress", "Completed", "Not started"];
 const levelColors = ["#d96d12", "#315da8", "#8651b5"];
 
 export default function LessonsLibrary({ courses }) {
   const progress = useLearningProgress();
-  const [filter, setFilter] = useState("All");
-  const [query, setQuery] = useState("");
-  const search = query.trim().toLowerCase();
-
   const visibleLevels = levels.map((level, levelIndex) => {
-    const matchesLevel = `${level.title} ${level.description}`.toLowerCase().includes(search);
     const groups = level.courseIds.map((id) => {
       const course = courses.find((item) => item.id === id);
       if (!course) return null;
-      const unlocked = courseUnlocked(course.id, progress);
-      const matchesCourse = `${course.title} ${course.description}`.toLowerCase().includes(search);
       const lessons = course.lessons.map((lesson, index) => {
         const complete = lessonComplete(course.id, lesson, progress);
-        const available = unlocked && course.lessons.slice(0, index).every((previous) => lessonComplete(course.id, previous, progress));
-        return { ...lesson, complete, available, number: index + 1, status: complete ? "Completed" : available ? "In progress" : "Not started" };
-      }).filter((lesson) =>
-        (!search || matchesLevel || matchesCourse || `${lesson.title} ${lesson.description}`.toLowerCase().includes(search)) &&
-        (filter === "All" || filter === lesson.status)
-      );
+        const available = lessonUnlocked(course, lesson.id, progress);
+        return { ...lesson, complete, available, number: index + 1 };
+      });
       return lessons.length ? { course, lessons } : null;
     }).filter(Boolean);
     return groups.length ? { level, levelIndex, groups } : null;
@@ -39,27 +27,6 @@ export default function LessonsLibrary({ courses }) {
   return (
     <div className="space-y-5 lg:space-y-7">
       <PageHeading title="My courses" />
-
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-bold sm:text-3xl">Lessons</h1>
-          <p className="mt-1 text-sm text-muted">Follow the path, one lesson at a time.</p>
-        </div>
-        <label className="relative block w-full sm:max-w-xs">
-          <span className="sr-only">Search lessons</span>
-          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={19} />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search lessons" className="min-h-11 w-full rounded-xl border border-border bg-surface pl-10 pr-4 text-sm outline-none focus:border-brand-primary" />
-        </label>
-      </div>
-
-      <div className="flex flex-wrap gap-2" aria-label="Filter lessons">
-        {filters.map((item) => (
-          <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}
-            className={`min-h-10 rounded-full px-4 text-sm font-semibold transition-colors ${filter === item ? "bg-brand-primary text-white" : "border border-border bg-surface text-muted hover:border-brand-primary hover:text-brand-primary"}`}>
-            {item}
-          </button>
-        ))}
-      </div>
 
       {visibleLevels.length ? visibleLevels.map(({ level, levelIndex, groups }) => {
         const unlocked = levelUnlocked(levelIndex, progress);
@@ -117,7 +84,7 @@ export default function LessonsLibrary({ courses }) {
             </div>
           </section>
         );
-      }) : <section className="rounded-2xl border border-dashed border-border bg-surface p-10 text-center"><h2 className="font-display text-xl font-bold">No lessons found</h2><p className="mt-2 text-sm text-muted">Try another search or filter.</p></section>}
+      }) : null}
     </div>
   );
 }
