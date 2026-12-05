@@ -4,7 +4,7 @@ import { Moon, Sun } from "lucide-react";
 
 export const headerIconButton = "grid size-10 shrink-0 place-items-center rounded-full border border-border bg-surface p-0 text-muted outline-none transition hover:-translate-y-px hover:border-brand-primary hover:bg-brand-primary/10 hover:text-brand-primary focus-visible:border-brand-primary active:scale-[.97]";
 
-export default function ThemeSwitcher({ bare = false }) {
+export default function ThemeSwitcher({ bare = false, lesson = false }) {
   const toggleTheme = () => {
     const root = document.documentElement;
     const next = root.classList.contains("dark") ? "light" : "dark";
@@ -22,12 +22,13 @@ export default function ThemeSwitcher({ bare = false }) {
       type="button"
       suppressHydrationWarning
       onClick={toggleTheme}
-      className={`${bare ? "grid size-[clamp(1.75rem,9vw,2.5rem)] shrink-0 place-items-center rounded-full p-0 text-muted outline-none transition hover:-translate-y-px hover:bg-brand-primary/10 hover:text-brand-primary focus-visible:text-brand-primary active:scale-[.97] sm:size-10" : `${headerIconButton} dark:border-white/20 dark:bg-white/10`} cursor-pointer font-normal`}
+      className={`${lesson ? "relative grid size-10 shrink-0 place-items-center rounded-full border border-border bg-surface p-0 text-muted transition-colors hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-brand-primary" : bare ? "grid size-[clamp(1.75rem,9vw,2.5rem)] shrink-0 place-items-center rounded-full p-0 text-muted outline-none transition hover:-translate-y-px hover:bg-brand-primary/10 hover:text-brand-primary focus-visible:text-brand-primary active:scale-[.97] sm:size-10 lg:size-12" : `${headerIconButton} dark:border-white/20 dark:bg-white/10`} cursor-pointer font-normal`}
       aria-label="Toggle color theme"
-      title={bare ? undefined : "Toggle theme"}
+      title={bare || lesson ? undefined : "Toggle theme"}
     >
-      <span className="theme-icon-light" aria-hidden="true"><Moon size={18} /></span>
-      <span className="theme-icon-dark" aria-hidden="true"><Sun size={18} /></span>
+      <span className="theme-icon-light" aria-hidden="true"><Moon size={18} className={bare ? "lg:size-6" : undefined} /></span>
+      <span className="theme-icon-dark" aria-hidden="true"><Sun size={18} className={bare ? "lg:size-6" : undefined} /></span>
+      {lesson && <span className="learning-rail-tooltip" aria-hidden="true">Toggle theme</span>}
     </button>
   );
 }

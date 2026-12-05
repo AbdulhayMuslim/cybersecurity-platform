@@ -82,7 +82,7 @@ export default function ContactSection() {
             </ul>
             <a
               href="/login"
-              className="mt-9 inline-flex items-center gap-2 rounded-full bg-brand-primary px-6 py-3.5 text-sm font-medium text-brand-contrast shadow-lg shadow-brand-primary/20 hover:bg-brand-primary-hover"
+              className="mt-9 inline-flex items-center gap-2 rounded-full bg-brand-primary px-6 py-3.5 text-sm font-medium text-brand-contrast dark:text-[#f5f5f5] shadow-lg shadow-brand-primary/20 hover:bg-brand-primary-hover"
             >
               <BookOpen size={18} />
               Begin training

@@ -55,24 +55,39 @@ export function MasteryRadarChart() {
   return <Chart key={theme} options={options} series={[{ name: "Completion", data: courses.map((course) => courseProgress(course, progress)) }]} type="radar" height={260} />;
 }
 
-export function LearningHealthChart() {
+export function LearningHealthChart({ values }) {
   const theme = useChartTheme();
+  const metrics = [
+    { label: "Lessons complete", color: "#F38022" },
+    { label: "Quiz average", color: "#8B5CF6" },
+    { label: "Courses started", color: "#78ADFF" },
+    { label: "Courses complete", color: "#F59E0B" },
+  ];
   const options = {
     ...sharedOptions(theme),
     chart: { ...sharedOptions(theme).chart, type: "radialBar" },
-    labels: ["Completion", "Quiz score", "Mastery", "Consistency"],
-    colors: ["#F38022", "#8B5CF6", "#78ADFF", "#F59E0B"],
+    labels: metrics.map((metric) => metric.label),
+    colors: metrics.map((metric) => metric.color),
     plotOptions: {
       radialBar: {
         startAngle: -125,
         endAngle: 125,
         hollow: { size: "44%", background: "transparent" },
         track: { background: theme === "dark" ? "#494e57" : "#ebe8e2", strokeWidth: "100%", margin: 9 },
-        dataLabels: { name: { fontSize: "12px", fontWeight: 600, offsetY: -5 }, value: { fontSize: "20px", fontWeight: 700, offsetY: 5, formatter: (value) => `${Math.round(value)}%` }, total: { show: true, label: "Learning health", fontSize: "12px", fontWeight: 600, formatter: () => "68%" } },
+        dataLabels: { name: { fontSize: "12px", fontWeight: 600, offsetY: -5 }, value: { fontSize: "20px", fontWeight: 700, offsetY: 5, formatter: (value) => `${Math.round(value)}%` }, total: { show: false } },
       },
     },
-    legend: { show: true, position: "bottom", fontSize: "13px", markers: { size: 6 } },
+    legend: { show: false },
     stroke: { lineCap: "round" },
   };
-  return <Chart key={theme} options={options} series={[35, 86, 61, 90]} type="radialBar" height={330} />;
+  return <div>
+    <Chart key={theme} options={options} series={values} type="radialBar" height={270} />
+    <ul className="space-y-3 border-t border-border pt-4">
+      {metrics.map((metric, index) => <li key={metric.label} className="grid grid-cols-[minmax(0,1fr)_3.5rem] items-center gap-x-4 gap-y-1.5">
+        <span className="text-sm font-medium text-muted">{metric.label}</span>
+        <strong className="text-right font-display text-sm tabular-nums">{values[index]}%</strong>
+        <span className="col-span-2 h-1.5 overflow-hidden rounded-full bg-foreground/10" aria-hidden="true"><span className="block h-full rounded-full" style={{ width: `${values[index]}%`, backgroundColor: metric.color }} /></span>
+      </li>)}
+    </ul>
+  </div>;
 }

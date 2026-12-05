@@ -7,6 +7,7 @@ export function AdminPageHeader({ eyebrow, title, description, action, icon: Ico
       <nav aria-label="Breadcrumb" className="dashboard-breadcrumb flex flex-wrap items-center gap-1.5 text-xs font-semibold text-muted">
         <Link href="/admin" className="transition-colors hover:text-brand-primary">Overview</Link><span aria-hidden="true">/</span><span className="text-foreground">{title}</span>
       </nav>
+      <div className="mt-4"><h1 className="font-display text-2xl font-bold sm:text-3xl">{title}</h1>{description && <p className="mt-1.5 text-sm text-muted">{description}</p>}</div>
       {action ? <div className="admin-page-action mt-4 flex justify-end sm:mt-0">{action}</div> : null}
     </header>
   );

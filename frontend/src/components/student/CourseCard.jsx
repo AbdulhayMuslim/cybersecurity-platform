@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { courseProgress, useLearningProgress } from "@/data/learningProgress";
+import { courseImages } from "@/data/courseImages";
 
 const progressColors = {
   blue: ["#38bdf8", "#2563eb"],
@@ -12,18 +13,10 @@ const progressColors = {
   red: ["#fb7185", "#e11d48"],
 };
 
-const courseImages = {
-  "password-account-safety": "/course-art/password security.webp",
-  "phishing-social-engineering": "/course-art/phishing.jpg",
-  "safe-browsing-downloads": "/course-art/browsing.jpg",
-  "privacy-digital-footprint": "/course-art/privacy.webp",
-  "incident-response": "/course-art/incident response.jpg",
-};
-
 export default function CourseCard({ course }) {
   const learningProgress = useLearningProgress();
   const progress = courseProgress(course, learningProgress);
-  const displayProgress = course.id === "password-account-safety" ? 43 : progress;
+  const displayProgress = progress;
   const status = displayProgress === 100 ? "Completed" : displayProgress === 0 ? "Not started" : "In progress";
   const [startColor, endColor] = progressColors[course.color] || progressColors.blue;
   const cardClass = "group relative block h-full overflow-hidden rounded-2xl border border-border bg-surface p-2.5 text-center shadow-[0_8px_24px_rgba(54,69,77,0.08)] transition-shadow duration-500 hover:shadow-[0_16px_32px_rgba(54,69,77,0.14)] focus-visible:border-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary";
@@ -48,5 +41,5 @@ export default function CourseCard({ course }) {
       </div>
     </div>
   </>;
-  return <Link href={`/dashboard/lessons/${course.id}`} aria-label={`${course.title}, ${status}`} className={cardClass}>{content}</Link>;
+  return <Link href={`/dashboard/lessons#course-${course.id}`} aria-label={`${course.title}, ${status}`} className={cardClass}>{content}</Link>;
 }

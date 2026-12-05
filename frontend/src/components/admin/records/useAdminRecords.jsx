@@ -9,20 +9,21 @@ import { nextRecordStatus } from "./recordStatus";
 const recordId = (record) => record._recordId || String(record.id ?? record.email ?? record.title);
 
 export function useAdminRecords(kind, initial, fields) {
+  const storageKey = `admin-records-${kind}-catalog-v2`;
   const [records, setRecords] = useState(() => initial.map((item) => ({ ...item, _recordId: recordId(item) })));
   const [ready, setReady] = useState(false);
   const [editor, setEditor] = useState(null);
   const [deleting, setDeleting] = useState(null);
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(`admin-records-${kind}`));
+      const saved = JSON.parse(localStorage.getItem(storageKey));
       if (Array.isArray(saved)) window.setTimeout(() => setRecords(saved), 0);
     } catch { /* Retain bundled records if local storage is unavailable. */ }
     window.setTimeout(() => setReady(true), 0);
-  }, [kind]);
+  }, [storageKey]);
   useEffect(() => {
-    if (ready) try { localStorage.setItem(`admin-records-${kind}`, JSON.stringify(records)); } catch { /* Storage may be disabled. */ }
-  }, [kind, ready, records]);
+    if (ready) try { localStorage.setItem(storageKey, JSON.stringify(records)); } catch { /* Storage may be disabled. */ }
+  }, [storageKey, ready, records]);
   const save = (record, values) => {
     if (record) {
       setRecords((items) => items.map((item) => recordId(item) === recordId(record) ? { ...item, ...values } : item));

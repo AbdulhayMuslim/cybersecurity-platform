@@ -7,18 +7,16 @@ import {
   Award,
   Brain,
   BookOpen,
-  CheckCircle2,
   Flame,
   LockKeyhole,
   Play,
-  ShieldCheck,
   Star,
   Target,
   Trophy,
 } from "lucide-react";
 import { PageHeading } from "@/components/student/LearningUI";
 import { courses as learningCourses, levels, student } from "@/data/studentLearning";
-import { courseProgress, lessonComplete, levelProgress, levelUnlocked, useLearningProgress } from "@/data/learningProgress";
+import { courseProgress, lessonComplete, levelProgress, levelUnlocked, quizSummary, useLearningProgress } from "@/data/learningProgress";
 
 const RadialProgress = dynamic(() => import("@/components/student/RadialProgress"), { ssr: false });
 
@@ -29,17 +27,12 @@ const stats = [
   { label: "Current streak", value: "5 days", note: "Personal best: 8", icon: Flame, color: "text-orange-500", bg: "bg-orange-500/10", visual: "streak" },
 ];
 
-const activity = [
-  { title: "Passed Password Basics quiz", meta: "Score: 90% · Today", icon: CheckCircle2, color: "text-brand-secondary", bg: "bg-brand-secondary/10" },
-  { title: "Completed Strong Passwords", meta: "+100 points · Yesterday", icon: Star, color: "text-amber-500", bg: "bg-amber-500/10" },
-  { title: "Unlocked Quick Learner", meta: "Achievement · 3 days ago", icon: Trophy, color: "text-violet-500", bg: "bg-violet-500/10" },
-];
-
 export default function DashboardPage() {
   const progress = useLearningProgress();
   const completedLessons = learningCourses.reduce((sum, course) => sum + course.lessons.filter((lesson) => lessonComplete(course.id, lesson, progress)).length, 0);
   const totalLessons = learningCourses.reduce((sum, course) => sum + course.lessons.length, 0);
   const overallProgress = Math.round(completedLessons / totalLessons * 100);
+  const quizStats = quizSummary(progress);
   const nextLesson = learningCourses.flatMap((course) => course.lessons
     .filter((lesson, index) => !lessonComplete(course.id, lesson, progress) && course.lessons.slice(0, index).every((previous) => lessonComplete(course.id, previous, progress)))
     .map((lesson) => ({ course, lesson })))[0];
@@ -73,13 +66,13 @@ export default function DashboardPage() {
             </div>
             <div className="flex flex-col items-center justify-center py-2 sm:flex-1 sm:py-0">
               <RadialProgress
-                value={visual === "lessons" ? overallProgress : visual === "quiz" ? 86 : visual === "points" ? Math.round(1280 / 1500 * 100) : Math.round(5 / 8 * 100)}
-                displayValue={visual === "lessons" ? `${completedLessons}/${totalLessons}` : visual === "quiz" ? value : visual === "points" ? "1,280" : value}
+                value={visual === "lessons" ? overallProgress : visual === "quiz" ? quizStats.average || 0 : visual === "points" ? Math.round(1280 / 1500 * 100) : Math.round(5 / 8 * 100)}
+                displayValue={visual === "lessons" ? `${completedLessons}/${totalLessons}` : visual === "quiz" ? quizStats.average === null ? "—" : `${quizStats.average}%` : visual === "points" ? "1,280" : value}
                 color={visual === "lessons" ? "#EA4335" : visual === "quiz" ? "#A64FA3" : visual === "points" ? "#4285F4" : "#f38022"}
                 label={`${label} progress`}
               />
             </div>
-            <p className="text-center text-xs text-muted">{visual === "lessons" ? `of ${totalLessons} lessons` : note}</p>
+            <p className="text-center text-xs text-muted">{visual === "lessons" ? `of ${totalLessons} lessons` : visual === "quiz" ? quizStats.best === null ? "No quizzes yet" : `Best score: ${quizStats.best}%` : note}</p>
           </article>
         ))}
       </section>
@@ -92,12 +85,13 @@ export default function DashboardPage() {
             <Link href="/dashboard/progress" aria-label="View progress" className="grid size-9 place-items-center rounded-full border border-border text-muted transition-colors duration-200 hover:text-brand-primary"><ArrowUpRight size={17} /></Link>
           </div>
           <div className="mt-4 divide-y divide-border">
-            {activity.map(({ title, meta, icon: Icon, color, bg }) => (
-              <div key={title} className="flex items-center gap-3 py-4">
-                <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${bg} ${color}`}><Icon size={19} /></span>
-                <div><p className="text-sm font-semibold">{title}</p><p className="mt-1 text-xs text-muted">{meta}</p></div>
+            {quizStats.results.slice(0, 3).map((result, index) => (
+              <div key={`${result.key}-${index}`} className="flex items-center gap-3 py-4">
+                <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${result.score >= result.passingScore ? "bg-brand-secondary/10 text-brand-secondary" : "bg-amber-500/10 text-amber-500"}`}><Brain size={19} /></span>
+                <div><p className="text-sm font-semibold">{result.title} quiz</p><p className="mt-1 text-xs text-muted">{result.score}% · {result.score >= result.passingScore ? "Passed" : "Try again"}</p></div>
               </div>
             ))}
+            {!quizStats.results.length && <p className="py-4 text-sm text-muted">Finish a quiz to see your activity here.</p>}
           </div>
         </section>
 

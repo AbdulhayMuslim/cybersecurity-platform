@@ -93,7 +93,7 @@ export default function LoginPage() {
               </Link>
             </div>
             <button
-              className="mt-4 min-h-11 w-full rounded-xl bg-brand-primary px-4 text-sm font-semibold text-brand-contrast hover:-translate-y-0.5 hover:bg-brand-primary-hover"
+              className="mt-4 min-h-11 w-full rounded-xl bg-brand-primary px-4 text-sm font-semibold text-brand-contrast dark:text-[#f5f5f5] hover:-translate-y-0.5 hover:bg-brand-primary-hover"
               type="submit"
             >
               Sign in
