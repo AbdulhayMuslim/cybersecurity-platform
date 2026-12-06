@@ -4,7 +4,7 @@ import AnswerOption from "./AnswerOption";
 export default function QuizQuestion({ question, selected, submitted, onSelect }) {
   const isCorrect = selected === question.answer;
   return (
-    <section className={`${learningPanelEnter} flex h-full min-h-0 max-h-full w-full flex-col overflow-hidden rounded-[1.5rem] border border-border bg-surface shadow-lg lg:h-auto`}>
+    <section className={`${learningPanelEnter} flex h-full min-h-0 max-h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-lg lg:h-auto`}>
       <div className="m-2 min-h-0 flex-1 overflow-y-auto p-4 [scrollbar-gutter:stable] [scrollbar-width:thin] sm:p-6 lg:max-h-[calc(100svh-4rem)]">
         <p className="text-xs font-bold uppercase tracking-widest text-brand-primary">Knowledge check</p>
         <h1 className="mt-2 font-display text-[clamp(1.125rem,2.3vw,1.65rem)] font-bold leading-tight">{question.prompt}</h1>

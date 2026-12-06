@@ -17,8 +17,9 @@ import {
 } from "lucide-react";
 import { iconMap, PageHeading } from "@/components/student/LearningUI";
 import { dashboardStatIcon } from "@/components/shared/dashboardStatIcon";
-import { courses as learningCourses, student } from "@/data/studentLearning";
+import { courses as learningCourses } from "@/data/studentLearning";
 import { courseProgress, learningSummary, lessonComplete, useLearningProgress } from "@/data/learningProgress";
+import { profileFirstName, useProfileDetails } from "@/data/profileDetails";
 
 const RadialProgress = dynamic(() => import("@/components/student/RadialProgress"), { ssr: false });
 
@@ -30,6 +31,8 @@ const stats = [
 ];
 
 export default function DashboardPage() {
+  const profile = useProfileDetails();
+  const firstName = profileFirstName(profile.name, "Student");
   const progress = useLearningProgress();
   const { completedLessons, totalLessons, overall: overallProgress, completedCourses, startedCourses, quiz: quizStats } = learningSummary(progress);
   const incompleteCourses = learningCourses.filter((course) => courseProgress(course, progress) < 100);
@@ -41,7 +44,7 @@ export default function DashboardPage() {
   const nextLesson = currentCourse?.lessons.find((lesson) => !lessonComplete(currentCourse.id, lesson, progress));
   return (
     <div className="space-y-4 lg:space-y-6">
-      <PageHeading items={[{ label: "Dashboard", href: "/dashboard" }, { label: `Welcome back, ${student.firstName}` }]} />
+      <PageHeading items={[{ label: "Dashboard", href: "/dashboard" }, { label: `Welcome back, ${firstName}` }]} />
       <section className="relative overflow-hidden rounded-2xl bg-[linear-gradient(125deg,#008ed8,#006ca8_55%,#18496a)] p-6 text-white shadow-[0_22px_60px_rgb(0_109_168_/.22)] sm:p-8">
         <div className="relative z-10 max-w-2xl text-center sm:text-left">
           <p className="font-mono text-xs font-semibold uppercase tracking-[.2em] text-white/75">Continue where you left off</p>
@@ -79,7 +82,7 @@ export default function DashboardPage() {
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6"><div className="flex items-center justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[.15em] text-violet-500">{currentCourse ? "Current course" : "Courses complete"}</p><h2 className="mt-1 font-display text-xl font-bold">{currentCourse?.title ?? "All courses completed"}</h2></div><span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-violet-500/10 text-violet-500"><CurrentCourseIcon size={24} /></span></div><p className="mt-5 text-sm leading-6 text-muted">{currentCourse?.description ?? "You have completed every lesson. You can revisit any course."}</p><div className="mt-5 h-3 overflow-hidden rounded-full bg-foreground/10" role="progressbar" aria-label={currentCourse ? `${currentCourse.title} progress` : "All courses progress"} aria-valuenow={currentCourseProgress} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-violet-500" style={{ width: `${currentCourseProgress}%` }} /></div><div className="mt-2 text-xs text-muted">{currentCourseProgress}% complete</div><Link href={currentCourse ? `/dashboard/lessons#course-${currentCourse.id}` : "/dashboard/courses"} className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-violet-500 px-4 text-sm font-bold text-white transition hover:brightness-110">{currentCourse ? "View lessons" : "View courses"} <ArrowUpRight size={16} /></Link></section>
+        <section className="rounded-2xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6"><div className="flex items-center justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[.15em] text-violet-500">{currentCourse ? "Current course" : "Courses complete"}</p><h2 className="mt-1 font-display text-xl font-bold">{currentCourse?.title ?? "All courses completed"}</h2></div><span className="grid size-12 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-500"><CurrentCourseIcon size={24} /></span></div><p className="mt-5 text-sm leading-6 text-muted">{currentCourse?.description ?? "You have completed every lesson. You can revisit any course."}</p><div className="mt-5 h-3 overflow-hidden rounded-full bg-foreground/10" role="progressbar" aria-label={currentCourse ? `${currentCourse.title} progress` : "All courses progress"} aria-valuenow={currentCourseProgress} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-violet-500" style={{ width: `${currentCourseProgress}%` }} /></div><div className="mt-2 text-xs text-muted">{currentCourseProgress}% complete</div><Link href={currentCourse ? `/dashboard/lessons#course-${currentCourse.id}` : "/dashboard/courses"} className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-violet-500 px-4 text-sm font-bold text-white transition hover:brightness-110">{currentCourse ? "View lessons" : "View courses"} <ArrowUpRight size={16} /></Link></section>
         <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-xl font-bold">Recent activity</h2>

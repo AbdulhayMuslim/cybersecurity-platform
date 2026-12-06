@@ -29,6 +29,13 @@ export function useLearningProgress() {
   return useSyncExternalStore(subscribe, readProgress, () => serverSnapshot);
 }
 
+export function clearLearningProgress() {
+  snapshot = {};
+  initialized = true;
+  window.localStorage.removeItem(storageKey);
+  listeners.forEach((listener) => listener());
+}
+
 export function lessonStepsComplete(courseId, lessonId, progress) {
   const lesson = courses.find((item) => item.id === courseId)?.lessons.find((item) => item.id === lessonId);
   return progress[`${courseId}/${lessonId}/steps`] === true || (lesson && lessonComplete(courseId, lesson, progress));

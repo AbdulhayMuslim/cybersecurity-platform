@@ -4,15 +4,22 @@ import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-export default function CustomSelect({ options, value, defaultValue, onChange, ariaLabel, className = "", portal = false }) {
+export default function CustomSelect({ options, value, defaultValue, onChange, ariaLabel, className = "", portal = false, subtleFocus = false }) {
   const normalized = options.map((option) => typeof option === "string" ? { value: option, label: option } : option);
   const [internalValue, setInternalValue] = useState(defaultValue ?? normalized[0]?.value);
   const [open, setOpen] = useState(false);
+  const [portalMounted, setPortalMounted] = useState(false);
   const [menuPosition, setMenuPosition] = useState(null);
   const rootRef = useRef(null);
   const menuRef = useRef(null);
   const selectedValue = value ?? internalValue;
   const selected = normalized.find((option) => option.value === selectedValue) ?? normalized[0];
+
+  useEffect(() => {
+    if (!portal || !subtleFocus || open || !portalMounted) return;
+    const timer = window.setTimeout(() => setPortalMounted(false), 200);
+    return () => window.clearTimeout(timer);
+  }, [open, portal, subtleFocus, portalMounted]);
 
   useEffect(() => {
     const close = (event) => { if (!rootRef.current?.contains(event.target) && !menuRef.current?.contains(event.target)) setOpen(false); };
@@ -57,9 +64,9 @@ export default function CustomSelect({ options, value, defaultValue, onChange, a
   </div>;
 
   return <div ref={rootRef} onKeyDown={handleMenuEscape} className={`relative ${className}`}>
-    <button type="button" aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((current) => !current)} className={`flex min-h-11 w-full items-center justify-between gap-4 rounded-xl border bg-surface px-4 text-left text-sm font-medium outline-none transition duration-200 ${open ? "border-brand-primary ring-2 ring-brand-primary/20" : "border-border hover:border-brand-primary/60"}`}>
+    <button type="button" aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} onClick={() => { if (!open && portal && subtleFocus) setPortalMounted(true); setOpen((current) => !current); }} className={`flex min-h-11 w-full items-center justify-between gap-4 rounded-xl border bg-surface px-4 text-left text-sm font-medium outline-none transition duration-200 ${subtleFocus ? "focus-visible:border-brand-primary/70 focus-visible:shadow-[0_0_0_1px_rgb(243_128_34_/.12)]" : ""} ${open ? (subtleFocus ? "border-brand-primary/70 shadow-[0_0_0_1px_rgb(243_128_34_/.12)]" : "border-brand-primary ring-2 ring-brand-primary/20") : "border-border hover:border-brand-primary/60"}`}>
       <span className="truncate">{selected?.label}</span><ChevronDown size={16} className={`shrink-0 transition-transform duration-200 ${open ? "rotate-180 text-brand-primary" : "text-muted"}`} />
     </button>
-    {portal ? (open && menuPosition ? createPortal(menu, document.body) : null) : menu}
+    {portal ? ((open || portalMounted) && menuPosition ? createPortal(menu, document.body) : null) : menu}
   </div>;
 }

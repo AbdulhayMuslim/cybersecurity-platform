@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { BookOpen, ClipboardCheck, FileText, Images, Layers3, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, Users, X } from "lucide-react";
+import { BookOpen, FileText, Images, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, Users, X } from "lucide-react";
 import ThemeSwitcher, { headerIconButton } from "@/components/shared/ThemeSwitcher";
 import AdminToaster from "@/components/admin/records/AdminToaster";
 import { lockPageScroll } from "@/components/shared/lockPageScroll";
@@ -14,9 +14,7 @@ const navigation = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/courses", label: "Courses", icon: BookOpen },
   { href: "/admin/content", label: "Lessons", icon: FileText },
-  { href: "/admin/quizzes", label: "Quizzes", icon: ClipboardCheck },
   { href: "/admin/students", label: "Students", icon: Users },
-  { href: "/admin/learning-path", label: "Learning path", icon: Layers3 },
   { href: "/admin/media", label: "Media library", icon: Images },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];

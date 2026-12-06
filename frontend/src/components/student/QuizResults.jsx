@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw } from "lucide-react";
 
 export default function QuizResults({ passed, correctCount, questionCount, score, passingScore, courseHref, lessonHref, onRetry, nextLessonHref, nextLessonLocked }) {
   return (
-    <section className={`${learningPanelEnter} w-full max-w-2xl rounded-[1.5rem] border border-border bg-surface p-5 text-center shadow-lg sm:p-10`}>
+    <section className={`${learningPanelEnter} w-full max-w-2xl rounded-2xl border border-border bg-surface p-5 text-center shadow-lg sm:p-10`}>
       <span className={`mx-auto grid size-16 place-items-center rounded-full ${passed ? "bg-emerald-500/10 text-emerald-500" : "bg-amber-500/10 text-amber-500"}`}>
         {passed ? <CheckCircle2 size={32} /> : <RotateCcw size={30} />}
       </span>

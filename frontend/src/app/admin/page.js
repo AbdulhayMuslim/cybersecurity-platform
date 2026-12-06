@@ -8,13 +8,13 @@ import { AdminPageHeader } from "@/components/admin/AdminUI";
 import { dashboardStatIcon } from "@/components/shared/dashboardStatIcon";
 import { adminCourses, adminLessons, adminStudents } from "@/data/adminDashboard";
 import { useAdminRecords } from "@/components/admin/records/useAdminRecords";
-import { useProfileDetails } from "@/data/profileDetails";
+import { profileFirstName, useProfileDetails } from "@/data/profileDetails";
 
 const RadialProgress = dynamic(() => import("@/components/student/RadialProgress"), { ssr: false });
 
 export default function AdminOverview() {
   const profile = useProfileDetails(true);
-  const firstName = profile.name === "AM Security Admin" ? "Admin" : profile.name.trim().split(/\s+/)[0] || "Admin";
+  const firstName = profile.name === "AM Security Admin" ? "Admin" : profileFirstName(profile.name, "Admin");
   const courses = useAdminRecords("courses", adminCourses, []).records;
   const lessons = useAdminRecords("content", adminLessons, []).records;
   const students = useAdminRecords("students", adminStudents, []).records;
@@ -22,7 +22,7 @@ export default function AdminOverview() {
     { label: "Courses", count: courses.length, icon: BookOpen, color: "#EA4335", href: "/admin/courses" },
     { label: "Lessons", count: lessons.length, icon: FileText, color: "#A64FA3", href: "/admin/content" },
     { label: "Students", count: students.length, icon: Users, color: "#4285F4", href: "/admin/students" },
-    { label: "Quiz score", count: null, icon: ClipboardCheck, color: "#f38022", href: "/admin/quizzes" },
+    { label: "Quiz score", count: null, icon: ClipboardCheck, color: "#f38022", href: "/admin/content" },
   ];
 
   return <div className="space-y-4 lg:space-y-6">

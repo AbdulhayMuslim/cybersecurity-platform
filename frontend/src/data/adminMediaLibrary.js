@@ -50,11 +50,11 @@ async function optimizeImage(file) {
   }
 }
 
-export async function addMedia(file) {
+export async function addMedia(file, { preserveOriginal = false } = {}) {
   const type = mediaType(file);
   if (!type) throw new Error("Choose an image, video, audio, or PDF file.");
   if (file.size > 8 * 1024 * 1024) throw new Error("Choose a file smaller than 8 MB.");
-  const url = type === "image" ? await optimizeImage(file) : await asDataUrl(file);
+  const url = type === "image" && !preserveOriginal ? await optimizeImage(file) : await asDataUrl(file);
   const item = { id: crypto.randomUUID(), name: file.name, url, type, size: file.size };
   try {
     writeMedia([item, ...readMedia()]);

@@ -40,7 +40,20 @@ export function useProfileDetails(admin = false) {
   return useSyncExternalStore(subscribe, () => readProfile(admin), () => admin ? adminDefault : studentDefault);
 }
 
+export function profileFirstName(name, fallback) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  return words.length >= 3 ? words.slice(0, 2).join(" ") : words[0] || fallback;
+}
+
 export function saveProfileDetails(admin, profile) {
   window.localStorage.setItem(storageKey(admin), JSON.stringify(profile));
   window.dispatchEvent(new Event(eventName));
+}
+
+export function clearStudentProfileIfMatches(email) {
+  const profile = readProfile(false);
+  if (profile.email.toLowerCase() !== email?.toLowerCase()) return false;
+  window.localStorage.removeItem(storageKey(false));
+  window.dispatchEvent(new Event(eventName));
+  return true;
 }

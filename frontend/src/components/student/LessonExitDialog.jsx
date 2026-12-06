@@ -20,7 +20,7 @@ export default function LessonExitDialog({ quiz = false, quizFinished = false, o
         <>
           <div className="relative flex flex-col items-center text-center">
             <ModalCloseButton label="Keep learning" onClick={close} />
-            <span className="mb-4 grid size-14 place-items-center rounded-2xl border border-brand-primary/20 bg-brand-primary/10 text-brand-primary shadow-[0_8px_20px_rgb(243_128_34_/.1)] sm:size-16">
+            <span className="mb-4 grid size-14 place-items-center rounded-xl border border-brand-primary/20 bg-brand-primary/10 text-brand-primary shadow-[0_8px_20px_rgb(243_128_34_/.1)] sm:size-16">
               <LogOut size={26} strokeWidth={1.65} />
             </span>
             <h2 id="lesson-exit-title" className="text-lg font-semibold tracking-tight sm:text-xl">{title}</h2>
