@@ -1,5 +1,7 @@
 "use client";
 
+
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, UploadCloud, X } from "lucide-react";
@@ -71,7 +73,7 @@ export default function MediaPickerModal({ content, acceptedKinds = ["image"], o
     }
   };
 
-  return createPortal(<div className={`gv-rich-text-editor fixed inset-0 z-[180] grid place-items-center bg-black/55 p-3 backdrop-blur-sm sm:p-4 motion-reduce:![animation-duration:1ms] ${closing ? "animate-[admin-backdrop-out_.2s_ease-in_both]" : "animate-[admin-backdrop-in_.22s_cubic-bezier(.22,1,.36,1)_both]"}`} onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
+  return createPortal(<div className={`[--admin-brand:var(--brand-primary)] [--admin-brand-soft:color-mix(in_srgb,var(--admin-brand)_12%,var(--admin-card))] [--admin-card:#fff] [--admin-heading:#172033] [--admin-muted:#68738a] [--admin-border:#e4e8f0] [--admin-control-soft:#f3f5f9] [--editor-field:#f7f9fc] [--editor-input:#f3f6fa] [--editor-field-border:#cfd8e5] dark:[--admin-brand-soft:color-mix(in_srgb,var(--admin-brand)_18%,transparent)] dark:[--admin-card:#1d2a3a] dark:[--admin-heading:#f7f9fd] dark:[--admin-muted:#b4bfd1] dark:[--admin-border:#39465b] dark:[--admin-control-soft:#223044] dark:[--editor-field:#212d3e] dark:[--editor-input:#111a27] dark:[--editor-field-border:#45546c] fixed inset-0 z-[180] grid place-items-center bg-black/55 p-3 backdrop-blur-sm sm:p-4 motion-reduce:![animation-duration:1ms] ${closing ? "animate-[admin-backdrop-out_.2s_ease-in_both]" : "animate-[admin-backdrop-in_.22s_cubic-bezier(.22,1,.36,1)_both]"}`} onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
     <section ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="lesson-media-picker-title" className={`flex h-[min(100dvh-1.5rem,42rem)] w-full max-w-[52rem] flex-col overflow-hidden rounded-2xl border border-admin-border bg-admin-card shadow-2xl sm:h-[min(100dvh-2rem,42rem)] motion-reduce:![animation-duration:1ms] ${closing ? "animate-[admin-panel-out_.2s_ease-in_both]" : "animate-[admin-panel-in_.22s_cubic-bezier(.22,1,.36,1)_both]"}`}>
       <header className="flex items-center justify-between gap-4 border-b border-admin-border px-4 py-3 sm:px-5"><h2 id="lesson-media-picker-title" className="text-lg font-semibold text-admin-heading">{content.picker.title || "Media library"}</h2><button type="button" onClick={() => close()} aria-label={content.picker.close || "Close"} className="grid size-9 place-items-center rounded-xl border border-admin-border text-admin-muted hover:border-admin-brand hover:text-admin-brand"><X size={18} /></button></header>
       <div className={`mx-4 mb-4 mt-4 flex flex-col items-center gap-3 rounded-xl border-2 border-dashed bg-(--editor-input) px-4 py-3 text-center transition sm:flex-row sm:text-start ${dragging ? "border-admin-brand bg-admin-brand-soft" : "border-(--editor-field-border)"}`} onDragEnter={(event) => { event.preventDefault(); setDragging(true); }} onDragOver={(event) => event.preventDefault()} onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false); }} onDrop={(event) => { event.preventDefault(); setDragging(false); upload(event.dataTransfer.files?.[0]); }}>

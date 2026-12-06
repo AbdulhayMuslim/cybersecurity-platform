@@ -22,7 +22,20 @@ function readProgress() {
 
 function subscribe(listener) {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  const onStorage = (event) => {
+    if (event.key !== storageKey) return;
+    try {
+      const saved = JSON.parse(event.newValue || "{}");
+      snapshot = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+    } catch { snapshot = {}; }
+    initialized = true;
+    listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
 }
 
 export function useLearningProgress() {

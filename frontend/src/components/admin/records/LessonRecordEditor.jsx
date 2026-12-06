@@ -34,8 +34,7 @@ export default function LessonRecordEditor({ record, fields, onClose, onSave }) 
   const [activeTab, setActiveTab] = useState("lesson");
   const [quizzes, setQuizzes] = useState(() => {
     const matching = quizRecords.filter((quiz) => record?.id && quiz.courseId === record.courseId && (quiz.lessonId === record.id.split("/").at(-1) || quiz.lesson === record.title));
-    if (!matching.length) return [];
-    return [{ ...matching[0], questions: matching.flatMap((quiz) => quiz.questionsData ?? getQuiz(quiz.courseId, quiz.lessonId, quiz.id?.split("/").at(-1) || "knowledge-check")?.questions ?? [newQuestion()]).map(supportedQuestion) }];
+    return matching.map((quiz) => ({ ...quiz, questions: (quiz.questionsData ?? getQuiz(quiz.courseId, quiz.lessonId, quiz.id?.split("/").at(-1) || "knowledge-check")?.questions ?? [newQuestion()]).map(supportedQuestion) }));
   });
   const [values, setValues] = useState(() => ({
     title: record?.title ?? "",
@@ -91,12 +90,12 @@ export default function LessonRecordEditor({ record, fields, onClose, onSave }) 
     setDropTargetStep(null);
   };
   const save = () => {
-    if (!values.title.trim() || !values.contentSteps.every((step) => step.title.trim())) { setActiveTab("lesson"); toast.error("Add a lesson title and a title for every step."); return; }
-    if (quizzes.some((quiz) => !quiz.questions.length || quiz.questions.some((question) => !question.prompt.trim() || (question.type === "True / false" ? false : question.options.length < 2 || question.options.some((option) => !option.trim()) || question.answer < 0 || question.answer >= question.options.length)))) { setActiveTab("quizzes"); toast.error("Complete each question and its answer."); return; }
+    if (!values.title.trim() || !values.contentSteps.every((step) => step.title.trim())) { setActiveTab("lesson"); toast.error("Add a lesson title and a title for every step."); return false; }
+    if (quizzes.some((quiz) => !quiz.questions.length || quiz.questions.some((question) => !question.prompt.trim() || (question.type === "True / false" ? false : question.options.length < 2 || question.options.some((option) => !option.trim()) || question.answer < 0 || question.answer >= question.options.length)))) { setActiveTab("quizzes"); toast.error("Complete each question and its answer."); return false; }
     const course = courses.find((item) => item.title === values.course);
     const lesson = { ...values, id: record?.id || crypto.randomUUID(), title: values.title.trim(), courseId: course?.id, steps: values.contentSteps.length };
     onSave(lesson);
-    courseField?.saveQuizzes?.({ id: lesson.id, title: lesson.title, previousTitle: record?.title, courseId: lesson.courseId, course: lesson.course }, quizzes);
+    courseField?.saveQuizzes?.({ id: lesson.id, title: lesson.title, previousTitle: record?.title, previousCourseId: record?.courseId, courseId: lesson.courseId, course: lesson.course }, quizzes);
   };
 
   const switcher = <div role="tablist" aria-label="Lesson editor sections" className="relative isolate flex w-full min-w-0 overflow-hidden rounded-xl border border-admin-border bg-admin-card p-1 sm:w-auto">

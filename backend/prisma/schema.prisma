@@ -1,0 +1,218 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+}
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+}
+enum MediaType {
+  IMAGE
+  VIDEO
+  AUDIO
+  FILE
+}
+
+model User {
+  id String @id @default(uuid()) @db.Uuid
+  email String @unique @db.VarChar(320)
+  name String @db.VarChar(160)
+  passwordHash String? @map("password_hash") @db.VarChar(255)
+  role Role @default(STUDENT)
+  status AccountStatus @default(ACTIVE)
+  avatarUrl String? @map("avatar_url") @db.Text
+  lastActiveAt DateTime? @map("last_active_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  profile StudentProfile?
+  progress LessonProgress[]
+  attempts QuizAttempt[]
+  awards AchievementAward[]
+  media MediaAsset[]
+  @@map("users")
+}
+
+model StudentProfile {
+  userId String @id @map("user_id") @db.Uuid
+  xp Int @default(0)
+  streak Int @default(0)
+  bestStreak Int @default(0) @map("best_streak")
+  weeklyGoal Int @default(5) @map("weekly_goal")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("student_profiles")
+}
+
+model Course {
+  id String @id @default(uuid()) @db.Uuid
+  slug String @unique @db.VarChar(160)
+  title String @db.VarChar(200)
+  shortTitle String? @map("short_title") @db.VarChar(120)
+  description String @db.Text
+  imageUrl String? @map("image_url") @db.Text
+  icon String? @db.VarChar(80)
+  color String? @db.VarChar(40)
+  status ContentStatus @default(DRAFT)
+  sortOrder Int @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  lessons Lesson[]
+  levels LevelCourse[]
+  @@index([status, sortOrder])
+  @@map("courses")
+}
+
+model Lesson {
+  id String @id @default(uuid()) @db.Uuid
+  courseId String @map("course_id") @db.Uuid
+  slug String @db.VarChar(160)
+  title String @db.VarChar(200)
+  description String? @db.Text
+  imageUrl String? @map("image_url") @db.Text
+  xp Int @default(50)
+  status ContentStatus @default(DRAFT)
+  sortOrder Int @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  steps LessonStep[]
+  quizzes Quiz[]
+  progress LessonProgress[]
+  @@unique([courseId, slug])
+  @@index([courseId, status, sortOrder])
+  @@map("lessons")
+}
+
+model LessonStep {
+  id String @id @default(uuid()) @db.Uuid
+  lessonId String @map("lesson_id") @db.Uuid
+  title String @db.VarChar(200)
+  body String @db.Text
+  sortOrder Int @map("sort_order")
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  @@unique([lessonId, sortOrder])
+  @@map("lesson_steps")
+}
+
+model Quiz {
+  id String @id @default(uuid()) @db.Uuid
+  lessonId String @map("lesson_id") @db.Uuid
+  slug String @db.VarChar(160)
+  title String @db.VarChar(200)
+  passingScore Int @default(80) @map("passing_score")
+  status ContentStatus @default(DRAFT)
+  sortOrder Int @default(0) @map("sort_order")
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  questions QuizQuestion[]
+  attempts QuizAttempt[]
+  @@unique([lessonId, slug])
+  @@map("quizzes")
+}
+
+model QuizQuestion {
+  id String @id @default(uuid()) @db.Uuid
+  quizId String @map("quiz_id") @db.Uuid
+  type String @default("Multiple choice") @db.VarChar(40)
+  prompt String @db.Text
+  explanation String? @db.Text
+  sortOrder Int @map("sort_order")
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  options QuizOption[]
+  @@unique([quizId, sortOrder])
+  @@map("quiz_questions")
+}
+
+model QuizOption {
+  id String @id @default(uuid()) @db.Uuid
+  questionId String @map("question_id") @db.Uuid
+  text String @db.Text
+  isCorrect Boolean @default(false) @map("is_correct")
+  sortOrder Int @map("sort_order")
+  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  @@unique([questionId, sortOrder])
+  @@map("quiz_options")
+}
+
+model LessonProgress {
+  userId String @map("user_id") @db.Uuid
+  lessonId String @map("lesson_id") @db.Uuid
+  stepsCompletedAt DateTime? @map("steps_completed_at")
+  completedAt DateTime? @map("completed_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  @@id([userId, lessonId])
+  @@index([lessonId, completedAt])
+  @@map("lesson_progress")
+}
+
+model QuizAttempt {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  quizId String @map("quiz_id") @db.Uuid
+  score Int
+  passed Boolean
+  answers Json?
+  submittedAt DateTime @default(now()) @map("submitted_at")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  @@index([userId, submittedAt])
+  @@index([quizId, submittedAt])
+  @@map("quiz_attempts")
+}
+
+model AchievementLevel {
+  id String @id @default(uuid()) @db.Uuid
+  slug String @unique @db.VarChar(160)
+  title String @db.VarChar(200)
+  description String? @db.Text
+  icon String? @db.VarChar(80)
+  sortOrder Int @default(0) @map("sort_order")
+  courses LevelCourse[]
+  awards AchievementAward[]
+  @@map("achievement_levels")
+}
+
+model LevelCourse {
+  levelId String @map("level_id") @db.Uuid
+  courseId String @map("course_id") @db.Uuid
+  sortOrder Int @default(0) @map("sort_order")
+  level AchievementLevel @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  @@id([levelId, courseId])
+  @@map("level_courses")
+}
+
+model AchievementAward {
+  userId String @map("user_id") @db.Uuid
+  levelId String @map("level_id") @db.Uuid
+  awardedAt DateTime @default(now()) @map("awarded_at")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level AchievementLevel @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  @@id([userId, levelId])
+  @@map("achievement_awards")
+}
+
+model MediaAsset {
+  id String @id @default(uuid()) @db.Uuid
+  name String @db.VarChar(255)
+  url String @db.Text
+  type MediaType
+  size Int
+  uploadedById String? @map("uploaded_by_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  uploadedBy User? @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  @@map("media_assets")
+}

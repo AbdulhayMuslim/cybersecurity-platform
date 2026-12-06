@@ -21,7 +21,165 @@ import MediaPickerModal from './MediaPickerModal.jsx'
 import englishMedia from './locales/en-media.json'
 import dariMedia from './locales/prs-media.json'
 import pashtoMedia from './locales/ps-media.json'
-import './styles.css'
+
+
+// Tailwind utilities for TipTap-generated markup and editor controls.
+const editorStyles = [
+  `[--admin-brand:var(--brand-primary,_#f38022)]`,
+  `[--admin-brand-soft:color-mix(in_srgb,_var(--admin-brand)_12%,_var(--admin-card))]`,
+  `[--admin-heading:#172033]`,
+  `[--admin-muted:#68738a]`,
+  `[--admin-border:#e4e8f0]`,
+  `[--admin-card:#fff]`,
+  `[--admin-control-soft:#f3f5f9]`,
+  `[--editor-field:#f7f9fc]`,
+  `[--editor-input:#f3f6fa]`,
+  `[--editor-field-border:#cfd8e5]`,
+  `[--font-heading:inherit]`,
+  `[color:var(--admin-muted)]`,
+  `[font-family:inherit]`,
+  `dark:[--admin-brand:var(--brand-primary,_#f38022)]`,
+  `dark:[--admin-brand-soft:color-mix(in_srgb,_var(--admin-brand)_18%,_transparent)]`,
+  `dark:[--admin-heading:#f7f9fd]`,
+  `dark:[--admin-muted:#b4bfd1]`,
+  `dark:[--admin-border:#39465b]`,
+  `dark:[--admin-card:#1d2a3a]`,
+  `dark:[--admin-control-soft:#223044]`,
+  `dark:[--editor-field:#212d3e]`,
+  `dark:[--editor-input:#111a27]`,
+  `dark:[--editor-field-border:#45546c]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)]:[margin-block:1rem_.5rem]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)]:[color:var(--admin-heading)]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)]:[font-family:var(--font-heading)]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)]:[font-weight:800]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)]:[line-height:1.5]`,
+  `[&_.cms-opportunity-prose_>_h2]:[font-size:1.35rem]`,
+  `[&_.cms-opportunity-prose_>_h3]:[font-size:1.1rem]`,
+  `[&_.cms-opportunity-prose_em]:[font-style:oblique_12deg]!`,
+  `[&_.cms-opportunity-prose_em]:[font-synthesis:style]`,
+  `[&_.cms-opportunity-prose_a]:[color:var(--admin-brand)]`,
+  `[&_.cms-opportunity-prose_a]:[font-weight:600]`,
+  `[&_.cms-opportunity-prose_a]:[text-decoration:underline]`,
+  `[&_.cms-opportunity-prose_a]:[text-decoration-thickness:1.5px]`,
+  `[&_.cms-opportunity-prose_a]:[text-underline-offset:3px]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)[data-icon]::before]:[content:attr(data-icon)]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)[data-icon]::before]:[display:inline-grid]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)[data-icon]::before]:[width:2.5rem]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)[data-icon]::before]:[height:2.5rem]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)[data-icon]::before]:[margin-inline-end:.65rem]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)[data-icon]::before]:[place-items:center]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)[data-icon]::before]:[border:1px_solid_color-mix(in_srgb,_var(--admin-brand)_36%,_var(--admin-border))]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)[data-icon]::before]:[border-radius:.75rem]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)[data-icon]::before]:[background:color-mix(in_srgb,_var(--admin-brand)_19%,_var(--admin-card))]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)[data-icon]::before]:[box-shadow:0_5px_14px_color-mix(in_srgb,_var(--admin-brand)_14%,_transparent)]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)[data-icon]::before]:[color:var(--admin-brand)]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)[data-icon]::before]:[font-family:sans-serif]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)[data-icon]::before]:[font-size:1.15rem]`,
+  `[&_.cms-opportunity-prose_>_:where(h2,_h3)[data-icon]::before]:[vertical-align:middle]`,
+  `[&_.cms-heading-content]:[display:inline]`,
+  `[&_.cms-heading-icon]:[position:relative]`,
+  `[&_.cms-heading-icon]:[display:inline-grid]`,
+  `[&_.cms-heading-icon]:[width:2.5rem]`,
+  `[&_.cms-heading-icon]:[height:2.5rem]`,
+  `[&_.cms-heading-icon]:[place-items:center]`,
+  `[&_.cms-heading-icon]:[border:1px_solid_color-mix(in_srgb,_var(--admin-brand)_36%,_var(--admin-border))]`,
+  `[&_.cms-heading-icon]:[border-radius:.75rem]`,
+  `[&_.cms-heading-icon]:[background:color-mix(in_srgb,_var(--admin-brand)_19%,_var(--admin-card))]`,
+  `[&_.cms-heading-icon]:[box-shadow:0_5px_14px_color-mix(in_srgb,_var(--admin-brand)_14%,_transparent)]`,
+  `[&_.cms-heading-icon]:[color:var(--admin-brand)]`,
+  `[&_.cms-heading-icon]:[font-family:sans-serif]`,
+  `[&_.cms-heading-icon]:[font-size:1.15rem]`,
+  `[&_.cms-heading-icon]:[vertical-align:middle]`,
+  `[&_.cms-heading-icon[hidden]]:[display:none]`,
+  `[&_.cms-heading-icon-spacer[hidden]]:[display:none]`,
+  `[&_.cms-heading-icon-spacer]:[display:inline-block]`,
+  `[&_.cms-heading-icon-spacer]:[width:.65rem]`,
+  `[&_.cms-heading-icon-spacer]:[height:1px]`,
+  `[&_.cms-heading-icon-spacer]:[pointer-events:none]`,
+  `[&_.cms-heading-icon-spacer]:[vertical-align:middle]`,
+  `[&_.cms-heading-icon-remove]:[position:absolute]`,
+  `[&_.cms-heading-icon-remove]:[inset-block-start:-.4rem]`,
+  `[&_.cms-heading-icon-remove]:[inset-inline-end:-.4rem]`,
+  `[&_.cms-heading-icon-remove]:[display:grid]`,
+  `[&_.cms-heading-icon-remove]:[width:1.15rem]`,
+  `[&_.cms-heading-icon-remove]:[height:1.15rem]`,
+  `[&_.cms-heading-icon-remove]:[place-items:center]`,
+  `[&_.cms-heading-icon-remove]:[border:1px_solid_white]`,
+  `[&_.cms-heading-icon-remove]:[border-radius:999px]`,
+  `[&_.cms-heading-icon-remove]:[background:#dc2626]`,
+  `[&_.cms-heading-icon-remove]:[box-shadow:0_3px_8px_rgb(15_23_42_/_.25)]`,
+  `[&_.cms-heading-icon-remove]:[color:white]`,
+  `[&_.cms-heading-icon-remove]:[font-size:.85rem]`,
+  `[&_.cms-heading-icon-remove]:[font-weight:700]`,
+  `[&_.cms-heading-icon-remove]:[line-height:1]`,
+  `[&_.cms-heading-icon-remove]:[opacity:0]`,
+  `[&_.cms-heading-icon-remove]:[transition:opacity_.16s_ease,_background-color_.16s_ease]`,
+  `[&_.cms-heading-icon-remove:hover]:[background:#b91c1c]`,
+  `[&_.cms-opportunity-prose_[data-highlight-box]]:[margin-block:1rem]`,
+  `[&_.cms-opportunity-prose_[data-highlight-box]]:[border-inline-start:4px_solid_var(--admin-brand)]`,
+  `[&_.cms-opportunity-prose_[data-highlight-box]]:[border-radius:1rem]`,
+  `[&_.cms-opportunity-prose_[data-highlight-box]]:[background:var(--admin-brand-soft)]`,
+  `[&_.cms-opportunity-prose_[data-highlight-box]]:[padding:1rem_1.25rem]`,
+  `[&_.cms-opportunity-prose_[data-highlight-box]]:[font-weight:600]`,
+  `[&_.cms-opportunity-prose_>_hr]:[height:0]`,
+  `[&_.cms-opportunity-prose_>_hr]:[margin-block:1.5rem]`,
+  `[&_.cms-opportunity-prose_>_hr]:[border:0]`,
+  `[&_.cms-opportunity-prose_>_hr]:[border-block-start:1px_solid_var(--admin-border)]`,
+  `[&_.cms-opportunity-prose_:where(ul,_ol)]:[margin-block:.75rem]`,
+  `[&_.cms-opportunity-prose_:where(ul,_ol)]:[padding-inline-start:1.5rem]`,
+  `[&_.cms-opportunity-prose_ul]:[list-style:disc]`,
+  `[&_.cms-opportunity-prose_ol]:[list-style:decimal]`,
+  `[&_.cms-opportunity-prose_:where(ul,_ol)[data-columns]]:[display:grid]`,
+  `[&_.cms-opportunity-prose_:where(ul,_ol)[data-columns]]:[column-gap:1.25rem]`,
+  `[&_.cms-opportunity-prose_:where(ul,_ol)[data-columns]]:[row-gap:.35rem]`,
+  `[&_.cms-opportunity-prose_:where(ul,_ol)[data-columns="2"]]:[grid-template-columns:repeat(2,_minmax(0,_1fr))]`,
+  `[&_.cms-opportunity-prose_:where(ul,_ol)[data-columns="3"]]:[grid-template-columns:repeat(3,_minmax(0,_1fr))]`,
+  `[&_.cms-opportunity-prose_:where(ul,_ol)[data-columns]_>_li]:[min-width:0]`,
+  `[&_.cms-opportunity-prose_:where(ul,_ol)[data-columns]_>_li]:[margin-block:0]`,
+  `[&_.cms-opportunity-prose_figure[data-editor-media]]:[margin-block:1rem]`,
+  `[&_.cms-opportunity-prose_figure[data-editor-media]]:[overflow:hidden]`,
+  `[&_.cms-opportunity-prose_figure[data-editor-media]]:[border:1px_solid_var(--admin-border)]`,
+  `[&_.cms-opportunity-prose_figure[data-editor-media]]:[border-radius:1rem]`,
+  `[&_.cms-opportunity-prose_figure[data-editor-media]]:[background:var(--admin-control-soft)]`,
+  `[&_.cms-opportunity-prose_figure[data-editor-media]]:[padding:.65rem]`,
+  `[&_.cms-opportunity-prose_figure[data-editor-media]_:where(img,_video)]:[display:block]`,
+  `[&_.cms-opportunity-prose_figure[data-editor-media]_:where(img,_video)]:[width:100%]`,
+  `[&_.cms-opportunity-prose_figure[data-editor-media]_:where(img,_video)]:[max-height:24rem]`,
+  `[&_.cms-opportunity-prose_figure[data-editor-media]_:where(img,_video)]:[border-radius:.7rem]`,
+  `[&_.cms-opportunity-prose_figure[data-editor-media]_:where(img,_video)]:[object-fit:contain]`,
+  `[&_.cms-opportunity-prose_figure[data-editor-media]_audio]:[display:block]`,
+  `[&_.cms-opportunity-prose_figure[data-editor-media]_audio]:[width:100%]`,
+  `[&_.cms-opportunity-prose_figure[data-editor-media]_figcaption]:[padding:.55rem_.25rem_0]`,
+  `[&_.cms-opportunity-prose_figure[data-editor-media]_figcaption]:[color:var(--admin-muted)]`,
+  `[&_.cms-opportunity-prose_figure[data-editor-media]_figcaption]:[font-size:.75rem]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]]:[margin-block:1rem]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a]:[display:inline-flex]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a]:[min-height:2.25rem]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a]:[align-items:center]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a]:[justify-content:center]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a]:[border:1px_solid_color-mix(in_srgb,_var(--admin-brand)_72%,_#9a3f08)]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a]:[border-radius:.8rem]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a]:[background:var(--admin-brand)]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a]:[box-shadow:0_7px_18px_color-mix(in_srgb,_var(--admin-brand)_24%,_transparent)]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a]:[padding:.25rem_1.15rem]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a]:[color:#fff8f3]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a]:[cursor:pointer]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a]:[font-weight:700]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a]:[line-height:1.4]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a]:[text-align:center]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a]:[text-decoration:none]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a]:[transition:background-color_.18s_ease,_border-color_.18s_ease,_box-shadow_.18s_ease,_color_.18s_ease]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a::after]:[width:1.1em]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a::after]:[height:1.1em]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a::after]:[margin-inline-start:.5rem]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a::after]:[content:'→']`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a:hover]:[background:color-mix(in_srgb,_var(--admin-brand)_88%,_white)]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a:hover]:[box-shadow:0_9px_24px_color-mix(in_srgb,_var(--admin-brand)_32%,_transparent)]`,
+  `[&_.cms-opportunity-prose_[data-editor-button]_a:active]:[background:color-mix(in_srgb,_var(--admin-brand)_84%,_#8f3a07)]`,
+  `[@media(hover:hover)_and_(min-width:1024px)]:[&_.cms-heading-icon:hover_.cms-heading-icon-remove]:[opacity:1]`,
+  `[@media(hover:none),_(max-width:1023px)]:[&_.cms-heading-icon.is-controls-visible_.cms-heading-icon-remove]:[opacity:1]`,
+  `[@media(max-width:640px)]:[&_.cms-opportunity-prose_:where(ul,_ol)[data-columns]]:[grid-template-columns:minmax(0,_1fr)]`,
+].join(" ");
 
 const headingIconCategories = [
   { key: 'education', icon: '🎓', icons: ['🎓', '📚', '📖', '📘', '📗', '📕', '📙', '📝', '✏️', '🖊️', '📐', '📏', '🔬', '🔭', '🧪', '🧠', '🏫', '👨‍🎓', '👩‍🎓', '💡'] },
@@ -228,7 +386,7 @@ function EditorDialog({ title, children, confirm, cancel, onConfirm, onClose, mo
   const dialogRef = useModalFocus({ active: modal, onClose })
   if (!modal) return <div className="absolute inset-x-2 top-full z-30 mt-2 rounded-xl border border-admin-border bg-admin-card p-3 shadow-[0_16px_38px_rgba(15,23,42,.2)]" role="dialog" aria-label={title} onMouseDown={(event) => event.stopPropagation()}><div className="mb-3 flex items-center justify-between gap-3"><strong className="text-xs text-admin-heading">{title}</strong><button type="button" onClick={onClose} className="grid size-7 place-items-center rounded-lg text-admin-muted hover:bg-admin-brand-soft hover:text-admin-brand" aria-label={cancel}><X size={15} /></button></div>{children}<div className="mt-3 flex justify-end gap-2"><button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-admin-border px-3 text-xs text-admin-muted">{cancel}</button><button type="button" onClick={onConfirm} className="min-h-9 rounded-lg bg-admin-brand px-3 text-xs font-semibold text-white">{confirm}</button></div></div>
   const modalDialog = <div ref={dialogRef} tabIndex={-1} className="flex w-[min(42rem,calc(100vw-2rem))] max-h-[calc(100svh-2rem)] flex-col overflow-hidden rounded-2xl border border-admin-border bg-admin-card shadow-2xl" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(event) => event.stopPropagation()}><header className="flex min-h-12 shrink-0 items-center justify-between gap-3 border-b border-admin-border px-4 py-2"><strong className="text-xs text-admin-heading">{title}</strong><button type="button" onClick={onClose} className="grid size-8 place-items-center rounded-lg border border-admin-border text-admin-muted transition hover:border-admin-brand hover:bg-admin-brand-soft hover:text-admin-brand" aria-label={cancel}><X size={15} /></button></header><div className="min-h-0 overflow-y-auto p-4">{children}</div><footer className="flex min-h-12 shrink-0 items-center justify-end gap-2 border-t border-admin-border px-4 py-2"><button type="button" onClick={onClose} className="min-h-8 rounded-lg border border-admin-border px-3 text-xs text-admin-muted">{cancel}</button><button type="button" onClick={onConfirm} className="min-h-8 rounded-lg bg-admin-brand px-3 text-xs font-semibold text-white">{confirm}</button></footer></div>
-  return createPortal(<div className="gv-rich-text-editor cms-modal-backdrop fixed inset-0 z-[140] grid place-items-center overflow-y-auto p-4" onMouseDown={onClose}>{modalDialog}</div>, document.body)
+  return createPortal(<div className={`${editorStyles} cms-modal-backdrop fixed inset-0 z-[140] grid place-items-center overflow-y-auto p-4`} onMouseDown={onClose}>{modalDialog}</div>, document.body)
 }
 
 function MediaPickerField({ label, kind, value, fileName, replace, remove, onFile, onRemove, full = false, disabled = false, hideHelp = false }) {
@@ -250,7 +408,7 @@ function MediaTypePicker({ label, value, copy, onChange }) {
   const options = [{ value: 'image', label: copy.image, Icon: ImagePlus }, { value: 'video', label: copy.video, Icon: FileVideo }]
   const selected = options.find((option) => option.value === value) || options[0]
   const SelectedIcon = selected.Icon
-  return <div className="relative grid gap-1.5 text-xs text-admin-muted sm:col-span-2"><span>{label}</span><button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((current) => !current)} className={`flex min-h-11 w-full items-center gap-3 rounded-xl border bg-(--editor-input) px-3.5 text-start font-semibold text-admin-heading transition ${open ? 'border-admin-brand shadow-[0_0_0_3px_var(--admin-brand-soft)]' : 'border-admin-border hover:border-admin-brand'}`}><span className="grid size-7 place-items-center rounded-lg bg-admin-brand-soft text-admin-brand"><SelectedIcon size={16} /></span><span className="flex-1">{selected.label}</span><ChevronDown size={16} className={`text-admin-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`} /></button>{open && <div role="listbox" className="absolute inset-x-0 top-full z-40 mt-2 grid gap-1 rounded-xl border border-admin-border bg-admin-card p-1.5 shadow-[0_16px_38px_rgba(15,23,42,.22)]">{options.map(({ value: optionValue, label: optionLabel, Icon }) => <button key={optionValue} type="button" role="option" aria-selected={value === optionValue} onClick={() => { onChange(optionValue); setOpen(false) }} className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-start text-xs font-semibold transition ${value === optionValue ? 'bg-admin-brand-soft text-admin-brand' : 'text-admin-heading hover:bg-admin-control-soft hover:text-admin-brand'}`}><Icon size={17} /><span className="flex-1">{optionLabel}</span>{value === optionValue && <Check size={15} />}</button>)}</div>}</div>
+  return <div className="relative grid gap-1.5 text-xs text-admin-muted sm:col-span-2"><span>{label}</span><button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((current) => !current)} className={`flex min-h-11 w-full items-center gap-3 rounded-xl border bg-(--editor-input) px-3.5 text-start font-semibold text-admin-heading transition ${open ? 'border-admin-brand shadow-[0_0_0_3px_var(--admin-brand-soft)]' : 'border-admin-border hover:border-admin-brand'}`}><span className="grid size-7 place-items-center rounded-lg bg-admin-brand-soft text-admin-brand"><SelectedIcon size={16} /></span><span className="flex-1">{selected.label}</span><ChevronDown size={16} className={`text-admin-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`} /></button><div role="listbox" aria-hidden={!open} inert={!open} className={`absolute inset-x-0 top-full z-40 mt-2 grid origin-top gap-1 rounded-xl border border-admin-border bg-admin-card p-1.5 shadow-[0_16px_38px_rgba(15,23,42,.22)] transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${open ? 'translate-y-0 scale-100 opacity-100' : 'pointer-events-none -translate-y-1 scale-[.98] opacity-0'}`}>{options.map(({ value: optionValue, label: optionLabel, Icon }) => <button key={optionValue} type="button" role="option" aria-selected={value === optionValue} onClick={() => { onChange(optionValue); setOpen(false) }} className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-start text-xs font-semibold transition ${value === optionValue ? 'bg-admin-brand-soft text-admin-brand' : 'text-admin-heading hover:bg-admin-control-soft hover:text-admin-brand'}`}><Icon size={17} /><span className="flex-1">{optionLabel}</span>{value === optionValue && <Check size={15} />}</button>)}</div></div>
 }
 
 function HeadingIconPicker({ copy, onSelect }) {
@@ -264,7 +422,7 @@ function OpportunityRichTextEditor({ value, onChange, language: requestedLanguag
   const locked = readOnly || disabled
   const emptyAttachment = { mediaType: 'image', src: '', youtubeId: '', youtubeUrl: '', name: '', title: '', caption: '', alt: '', author: '', avatar: '', poster: '', mimeType: '' }
   const mobileToolbarRef = useRef(null)
-  const [panel, setPanel] = useState(null); const [mobileToolCategory, setMobileToolCategory] = useState(null); const [linkValue, setLinkValue] = useState(''); const [pendingSelection, setPendingSelection] = useState(null); const [pendingIconSelection, setPendingIconSelection] = useState(null); const [buttonValue, setButtonValue] = useState({ label: '', href: '' }); const [attachment, setAttachment] = useState(emptyAttachment); const [editingMediaPos, setEditingMediaPos] = useState(null); const [editingGridSlot, setEditingGridSlot] = useState(null)
+  const [panel, setPanel] = useState(null); const [mobileToolCategory, setMobileToolCategory] = useState(null); const [lastMobileToolCategory, setLastMobileToolCategory] = useState(null); const [linkValue, setLinkValue] = useState(''); const [pendingSelection, setPendingSelection] = useState(null); const [pendingIconSelection, setPendingIconSelection] = useState(null); const [buttonValue, setButtonValue] = useState({ label: '', href: '' }); const [attachment, setAttachment] = useState(emptyAttachment); const [editingMediaPos, setEditingMediaPos] = useState(null); const [editingGridSlot, setEditingGridSlot] = useState(null)
   const openMediaEditor = (attrs, position) => { setAttachment({ ...emptyAttachment, ...attrs, youtubeUrl: attrs.youtubeId ? `https://youtu.be/${attrs.youtubeId}` : '' }); setEditingMediaPos(position); setPanel('attachment') }
   const openGridSlotEditor = (attrs, position, index) => { setAttachment({ ...emptyAttachment, ...(attrs || {}), youtubeUrl: attrs?.youtubeId ? `https://youtu.be/${attrs.youtubeId}` : '' }); setEditingMediaPos(null); setEditingGridSlot({ position, index }); setPanel('attachment') }
   const direction = language === 'en' ? 'ltr' : 'rtl'
@@ -315,7 +473,7 @@ function OpportunityRichTextEditor({ value, onChange, language: requestedLanguag
   }
 
   const inputClass = 'min-h-10 rounded-lg border border-admin-border bg-(--editor-input) px-3 text-sm text-admin-heading outline-none focus:border-admin-brand'
-  return <div className={`gv-rich-text-editor overflow-visible rounded-xl border border-(--editor-field-border) bg-(--editor-input) focus-within:border-admin-brand focus-within:shadow-[0_0_0_3px_var(--admin-brand-soft)] ${disabled ? 'opacity-60' : ''} ${className}`} aria-disabled={disabled || undefined} onClickCapture={(event) => { if (locked && event.target.closest('button')) { event.preventDefault(); event.stopPropagation() } }}><div ref={mobileToolbarRef} className="relative rounded-t-xl border-b border-admin-border bg-(--editor-field) p-2"><div className="grid grid-cols-5 gap-1.5 xl:hidden">{mobileToolCategories.map(({ id, label, Icon }) => <button key={id} type="button" disabled={locked} title={label} aria-label={label} aria-expanded={mobileToolCategory === id} onClick={() => { setPanel(null); setMobileToolCategory((current) => current === id ? null : id) }} className={`grid min-h-10 min-w-0 place-items-center rounded-lg border transition ${mobileToolCategory === id ? 'border-admin-brand bg-admin-brand text-white' : 'border-admin-border bg-admin-control-soft text-admin-muted'}`}><Icon size={17} /></button>)}</div>{mobileToolCategory && <div className="absolute inset-x-2 top-full z-20 mt-2 grid grid-cols-4 gap-1 rounded-xl border border-admin-border bg-admin-card p-2 shadow-[0_16px_38px_rgba(15,23,42,.22)] sm:grid-cols-6 xl:hidden">{mobileToolCategories.find((category) => category.id === mobileToolCategory)?.tools.map(([label, Icon, active, toolDisabled, onClick]) => <Tool key={label} label={label} Icon={Icon} active={active} disabled={locked || toolDisabled} onClick={() => runToolbarAction(onClick)} />)}</div>}<div className="hidden flex-nowrap gap-2 xl:flex">{toolGroups.map((group, groupIndex) => <div key={groupIndex} className="flex w-auto flex-wrap gap-1 rounded-[.65rem] border border-admin-border/70 bg-admin-control-soft p-1 shadow-[inset_0_1px_0_rgba(255,255,255,.04)]">{group.map(([label, Icon, active, toolDisabled, onClick]) => <Tool key={label} label={label} Icon={Icon} active={active} disabled={locked || toolDisabled} onClick={() => runToolbarAction(onClick)} />)}</div>)}</div>
+  return <div className={`${editorStyles} overflow-visible rounded-xl border border-(--editor-field-border) bg-(--editor-input) focus-within:border-admin-brand focus-within:shadow-[0_0_0_3px_var(--admin-brand-soft)] ${disabled ? 'opacity-60' : ''} ${className}`} aria-disabled={disabled || undefined} onClickCapture={(event) => { if (locked && event.target.closest('button')) { event.preventDefault(); event.stopPropagation() } }}><div ref={mobileToolbarRef} className="relative rounded-t-xl border-b border-admin-border bg-(--editor-field) p-2"><div className="grid grid-cols-5 gap-1.5 xl:hidden">{mobileToolCategories.map(({ id, label, Icon }) => <button key={id} type="button" disabled={locked} title={label} aria-label={label} aria-expanded={mobileToolCategory === id} onClick={() => { setPanel(null); setLastMobileToolCategory(id); setMobileToolCategory((current) => current === id ? null : id) }} className={`grid min-h-10 min-w-0 place-items-center rounded-lg border transition ${mobileToolCategory === id ? 'border-admin-brand bg-admin-brand text-white' : 'border-admin-border bg-admin-control-soft text-admin-muted'}`}><Icon size={17} /></button>)}</div><div aria-hidden={!mobileToolCategory} inert={!mobileToolCategory} className={`absolute inset-x-2 top-full z-20 mt-2 grid origin-top grid-cols-4 gap-1 rounded-xl border border-admin-border bg-admin-card p-2 shadow-[0_16px_38px_rgba(15,23,42,.22)] transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none sm:grid-cols-6 xl:hidden ${mobileToolCategory ? 'translate-y-0 scale-100 opacity-100' : 'pointer-events-none -translate-y-1 scale-[.98] opacity-0'}`}>{mobileToolCategories.find((category) => category.id === (mobileToolCategory || lastMobileToolCategory))?.tools.map(([label, Icon, active, toolDisabled, onClick]) => <Tool key={label} label={label} Icon={Icon} active={active} disabled={locked || toolDisabled} onClick={() => runToolbarAction(onClick)} />)}</div><div className="hidden flex-nowrap gap-2 xl:flex">{toolGroups.map((group, groupIndex) => <div key={groupIndex} className="flex w-auto flex-wrap gap-1 rounded-[.65rem] border border-admin-border/70 bg-admin-control-soft p-1 shadow-[inset_0_1px_0_rgba(255,255,255,.04)]">{group.map(([label, Icon, active, toolDisabled, onClick]) => <Tool key={label} label={label} Icon={Icon} active={active} disabled={locked || toolDisabled} onClick={() => runToolbarAction(onClick)} />)}</div>)}</div>
     {panel === 'link' && <EditorDialog title={copy.linkTitle} confirm={copy.apply} cancel={copy.cancel} onConfirm={saveLink} onClose={() => setPanel(null)}><label className="grid gap-1.5 text-xs text-admin-muted"><span>{copy.linkUrl}</span><input autoFocus dir="ltr" value={linkValue} onChange={(event) => setLinkValue(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); saveLink() } }} placeholder="https://example.com" className={inputClass} /></label></EditorDialog>}
     {panel === 'button' && <EditorDialog title={copy.buttonTitle} confirm={copy.insert} cancel={copy.cancel} onConfirm={saveButton} onClose={() => setPanel(null)}><div className="grid gap-3"><label className="grid gap-1.5 text-xs text-admin-muted"><span>{copy.buttonLabel}</span><input autoFocus value={buttonValue.label} onChange={(event) => setButtonValue((current) => ({ ...current, label: event.target.value }))} className={inputClass} /></label><label className="grid gap-1.5 text-xs text-admin-muted"><span>{copy.buttonLink}</span><input dir="ltr" value={buttonValue.href} onChange={(event) => setButtonValue((current) => ({ ...current, href: event.target.value }))} placeholder="https://example.com" className={inputClass} /></label></div></EditorDialog>}
     {panel === 'attachment' && <EditorDialog modal title={copy.mediaTitle} confirm={copy.insert} cancel={copy.cancel} onConfirm={insertAttachment} onClose={() => setPanel(null)}>
@@ -340,7 +498,7 @@ function OpportunityRichTextEditor({ value, onChange, language: requestedLanguag
 function RecoveryEditor({ value, onChange, readOnly = false, disabled = false, className = '' }) {
   const inputRef = useRef(null)
   useEffect(() => { if (inputRef.current && document.activeElement !== inputRef.current) inputRef.current.innerHTML = sanitizeRichText(value || '') }, [value])
-  return <div className={`gv-rich-text-editor rounded-xl border border-(--editor-field-border) bg-(--editor-input) ${disabled ? 'opacity-60' : ''} ${className}`}><div ref={inputRef} dir="auto" contentEditable={!readOnly && !disabled} suppressContentEditableWarning onInput={(event) => onChange(event.currentTarget.innerHTML)} className="cms-opportunity-prose min-h-40 max-h-72 overflow-y-auto px-4 py-3 text-sm leading-7 text-admin-heading outline-none" /></div>
+  return <div className={`${editorStyles} rounded-xl border border-(--editor-field-border) bg-(--editor-input) ${disabled ? 'opacity-60' : ''} ${className}`}><div ref={inputRef} dir="auto" contentEditable={!readOnly && !disabled} suppressContentEditableWarning onInput={(event) => onChange(event.currentTarget.innerHTML)} className="cms-opportunity-prose min-h-40 max-h-72 overflow-y-auto px-4 py-3 text-sm leading-7 text-admin-heading outline-none" /></div>
 }
 
 class EditorBoundary extends Component { constructor(props) { super(props); this.state = { failed: false } } static getDerivedStateFromError() { return { failed: true } } render() { return this.state.failed ? <RecoveryEditor {...this.props} /> : this.props.children } }

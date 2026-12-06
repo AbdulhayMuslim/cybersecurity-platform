@@ -1,7 +1,9 @@
 "use client";
 
 import { PasswordSettings } from "@/app/dashboard/settings/page";
+import { useProfileDetails } from "@/data/profileDetails";
 
 export default function AdminSettingsPage() {
-  return <PasswordSettings breadcrumbHref="/admin" breadcrumbLabel="Overview" email="admin@amsecurity.com" />;
+  const profile = useProfileDetails(true);
+  return <PasswordSettings breadcrumbHref="/admin" breadcrumbLabel="Overview" email={profile.email} previewOnly />;
 }

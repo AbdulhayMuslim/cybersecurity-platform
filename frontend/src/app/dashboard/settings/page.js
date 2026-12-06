@@ -9,7 +9,7 @@ import PasswordInput from "@/components/shared/PasswordInput";
 import { lockPageScroll } from "@/components/shared/lockPageScroll";
 import usePopupTransition from "@/components/shared/usePopupTransition";
 
-export function PasswordSettings({ breadcrumbHref = "/dashboard", breadcrumbLabel = "Dashboard", email = "alex@example.com" }) {
+export function PasswordSettings({ breadcrumbHref = "/dashboard", breadcrumbLabel = "Dashboard", email = "alex@example.com", previewOnly = false }) {
   const [modal, setModal] = useState(null);
 
   useEffect(() => {
@@ -19,7 +19,7 @@ export function PasswordSettings({ breadcrumbHref = "/dashboard", breadcrumbLabe
 
   return <div className="space-y-4 lg:space-y-6">
     <PageHeading items={[{ label: breadcrumbLabel, href: breadcrumbHref }, { label: "Settings" }]} />
-    <div className="grid gap-4 md:grid-cols-2"><PasswordAction icon={ShieldCheck} title="Change password" description="Update your current password with a new one." action="Change" onClick={() => setModal("change")} /><PasswordAction icon={KeyRound} title="Reset password" description="Send a secure reset link to your email." action="Reset" onClick={() => setModal("reset")} /></div>
+    {previewOnly ? <div className="rounded-2xl border border-border bg-surface p-5 text-sm text-muted sm:p-6"><h2 className="font-display text-lg font-bold text-foreground">Account access</h2><p className="mt-2">Password changes and reset links will be available when administrator accounts are connected.</p><p className="mt-3 break-all font-semibold text-foreground">{email}</p></div> : <div className="grid gap-4 md:grid-cols-2"><PasswordAction icon={ShieldCheck} title="Change password" description="Update your current password with a new one." action="Change" onClick={() => setModal("change")} /><PasswordAction icon={KeyRound} title="Reset password" description="Send a secure reset link to your email." action="Reset" onClick={() => setModal("reset")} /></div>}
     {modal ? <PasswordModal type={modal} email={email} onClose={() => setModal(null)} /> : null}
   </div>;
 }

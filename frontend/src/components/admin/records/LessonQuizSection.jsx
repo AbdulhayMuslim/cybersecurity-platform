@@ -13,8 +13,9 @@ const questionTypes = ["Multiple choice", "True / false"];
 
 export default function LessonQuizSection({ quizzes, onChange }) {
   const [deletingQuestion, setDeletingQuestion] = useState(null);
-  const quiz = quizzes[0];
-  const setQuiz = (changes) => onChange([{ ...quiz, ...changes }]);
+  const [activeQuiz, setActiveQuiz] = useState(0);
+  const quiz = quizzes[activeQuiz];
+  const setQuiz = (changes) => onChange(quizzes.map((item, index) => index === activeQuiz ? { ...item, ...changes } : item));
   const updateQuestion = (index, changes) => setQuiz({ questions: quiz.questions.map((question, at) => at === index ? { ...question, ...changes } : question) });
   const addQuestion = () => quiz ? setQuiz({ questions: [...quiz.questions, newQuestion()] }) : onChange([newQuiz()]);
   const removeAnswer = (questionIndex, answerIndex) => {
@@ -26,11 +27,13 @@ export default function LessonQuizSection({ quizzes, onChange }) {
   };
   const confirmDeleteQuestion = () => {
     const questions = quiz.questions.filter((question) => question.id !== deletingQuestion);
-    onChange(questions.length ? [{ ...quiz, questions }] : []);
+    onChange(questions.length ? quizzes.map((item, index) => index === activeQuiz ? { ...item, questions } : item) : quizzes.filter((_, index) => index !== activeQuiz));
+    if (!questions.length) setActiveQuiz(Math.max(0, activeQuiz - 1));
     setDeletingQuestion(null);
   };
   return <section data-lesson-questions className="space-y-4 rounded-2xl border border-admin-border bg-admin-card p-4 sm:p-5">
     <h3 className="text-sm font-semibold text-admin-heading">Lesson questions</h3>
+    {quizzes.length > 1 && <div className="flex flex-wrap gap-2" role="tablist" aria-label="Lesson quizzes">{quizzes.map((item, index) => <button key={item._recordId || item.id || index} type="button" role="tab" aria-selected={activeQuiz === index} onClick={() => setActiveQuiz(index)} className={`rounded-lg border px-3 py-2 text-xs font-semibold ${activeQuiz === index ? "border-admin-brand bg-admin-brand-soft text-admin-brand" : "border-admin-border text-admin-muted hover:border-admin-brand"}`}>{item.title || `Quiz ${index + 1}`}</button>)}</div>}
     {quiz && <>
       <div className="grid gap-4 rounded-xl border border-admin-border bg-admin-control-soft p-4 sm:grid-cols-2">
         <div className="text-xs font-semibold text-admin-heading">Publish status<CustomSelect portal subtleFocus ariaLabel="Question collection publish status" value={quiz.status} options={["Draft", "Published"]} onChange={(status) => setQuiz({ status })} className="mt-2" /></div>

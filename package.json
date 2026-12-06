@@ -7,7 +7,7 @@
     "dev:frontend": "pnpm --filter ./frontend dev",
     "dev:backend": "pnpm --filter ./backend dev",
     "build": "pnpm --filter ./frontend build && pnpm --filter ./backend build",
-    "lint": "pnpm --filter ./frontend lint && pnpm --filter ./backend lint"
+    "lint": "node scripts/check-project-guide.mjs && pnpm --filter ./frontend lint && pnpm --filter ./backend lint"
   },
   "packageManager": "pnpm@12.4.2"
 }

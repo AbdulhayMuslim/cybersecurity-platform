@@ -85,7 +85,7 @@ export default function AdminProfileDetails() {
         </section>
         <section className="rounded-2xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6">
           <div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-xl bg-amber-500/10 text-amber-500"><ShieldCheck size={21} /></span><h2 className="font-display text-xl font-bold">Account information</h2></div>
-          <div className="mt-5 divide-y divide-border"><Row icon={Mail} label="Email verification" value="Verified" /><Row icon={ShieldCheck} label="Account role" value="Administrator" /></div>
+          <div className="mt-5 divide-y divide-border"><Row icon={Mail} label="Email verification" value="Not connected" /><Row icon={ShieldCheck} label="Account role" value="Administrator preview" /></div>
         </section>
       </div>
     </div>

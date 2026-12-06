@@ -25,7 +25,15 @@ function MediaPreview({ item, onClose }) {
   useEffect(() => {
     const previous = document.activeElement;
     dialogRef.current?.focus();
-    const onKey = (event) => { if (event.key === "Escape") close(); };
+    const onKey = (event) => {
+      if (event.key === "Escape") { event.preventDefault(); close(); return; }
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const focusables = [...dialogRef.current.querySelectorAll('a[href], button:not([disabled]), audio[controls], video[controls]')];
+      if (!focusables.length) { event.preventDefault(); dialogRef.current.focus(); return; }
+      const first = focusables[0], last = focusables.at(-1);
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
     document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("keydown", onKey); previous?.focus?.(); };
   }, [close]);

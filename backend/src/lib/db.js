@@ -1,20 +1,7 @@
-import mysql from "mysql2/promise";
+import { PrismaClient } from "@prisma/client";
 
-let pool;
+const globalForPrisma = globalThis;
 
-export function getDatabasePool() {
-  if (!pool) {
-    pool = mysql.createPool({
-      host: process.env.MYSQL_HOST,
-      port: Number(process.env.MYSQL_PORT ?? 3306),
-      database: process.env.MYSQL_DATABASE,
-      user: process.env.MYSQL_USER,
-      password: process.env.MYSQL_PASSWORD,
-      waitForConnections: true,
-      connectionLimit: 10,
-      queueLimit: 0,
-    });
-  }
+export const prisma = globalForPrisma.prisma ?? new PrismaClient();
 
-  return pool;
-}
+if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;

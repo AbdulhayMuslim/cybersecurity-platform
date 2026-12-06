@@ -34,5 +34,5 @@ export const adminQuizzes = courses.flatMap((course) => course.lessons.flatMap((
 }))));
 
 export const adminStudents = [
-  { id: "local-student", name: "Alex Student", email: "alex@example.com", status: "Active" },
+  { id: "local-student", name: "Alex Student", email: "alex@example.com", status: "Active", completedLessons: 0, averageScore: null },
 ];

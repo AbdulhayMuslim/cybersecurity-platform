@@ -15,7 +15,7 @@ export default function RecordEditor({ record, fields, kind, onClose, onSave }) 
   const title = `${record ? "Edit" : "New"} ${singular[kind] || kind.slice(0, -1)}`;
 
   return <RecordModal title={title} onClose={onClose} onSave={() => onSave(values)} saveDisabled={processingImage}>{(firstFieldRef) =>
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{fields.map((field, index) => field.type === "image" ?
+    <div data-student-editor={kind === "students" ? "" : undefined} className="grid grid-cols-1 gap-4 sm:grid-cols-2">{fields.filter((field) => kind !== "students" || record || field.name !== "status").map((field, index) => field.type === "image" ?
       <CourseImageField key={field.name} field={field} value={values[field.name]} onChange={(value) => update(field.name, value)} onProcessingChange={setProcessingImage} /> : field.options ?
       <div key={field.name} className="block text-xs font-semibold text-foreground">
         <span>{field.label}</span>
@@ -25,6 +25,6 @@ export default function RecordEditor({ record, fields, kind, onClose, onSave }) 
         <span>{field.label}</span>
         <input ref={index === 0 ? firstFieldRef : undefined} required={field.required !== false} type={field.type || "text"} min={field.type === "number" ? 0 : undefined} value={values[field.name] ?? ""} onChange={(event) => update(field.name, field.type === "number" ? Number(event.target.value) : event.target.value)} className="mt-2 block min-h-11 w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-brand-primary/70 focus:shadow-[0_0_0_1px_rgb(243_128_34_/.12)]" />
       </label>
-    )}</div>
+    )}{kind === "students" && !record && <p className="text-xs text-muted sm:col-span-2">This adds a local student preview. Account access will be set up when student accounts are connected.</p>}</div>
   }</RecordModal>;
 }

@@ -5,11 +5,26 @@ import RecordEditor from "./RecordEditor";
 import DeleteDialog from "./DeleteDialog";
 import { toast } from "sonner";
 import { nextRecordStatus } from "./recordStatus";
-import { clearStudentProfileIfMatches } from "@/data/profileDetails";
+import { clearStudentProfileIfMatches, saveProfileDetails } from "@/data/profileDetails";
 import { clearLearningProgress } from "@/data/learningProgress";
 import { setProfileAvatar } from "@/data/profileAvatar";
+import { adminLessons, adminQuizzes } from "@/data/adminDashboard";
 
 const recordId = (record) => record._recordId || String(record.id ?? record.email ?? record.title);
+const catalogEvent = "admin-records-catalog-change";
+const catalogKey = (kind) => `admin-records-${kind}-catalog-v2`;
+function relatedRecords(kind) {
+  try { return (JSON.parse(localStorage.getItem(catalogKey(kind))) || (kind === "content" ? adminLessons : adminQuizzes)).map((item) => ({ ...item, _recordId: recordId(item) })); }
+  catch { return (kind === "content" ? adminLessons : adminQuizzes).map((item) => ({ ...item, _recordId: recordId(item) })); }
+}
+function renameCourseReferences(course, title) {
+  for (const kind of ["content", "quizzes"]) {
+    const records = relatedRecords(kind);
+    if (!records.length) continue;
+    localStorage.setItem(catalogKey(kind), JSON.stringify(records.map((item) => item.courseId === course.id || (!item.courseId && item.course === course.title) ? { ...item, course: title } : item)));
+  }
+  window.dispatchEvent(new Event(catalogEvent));
+}
 const normalizeLessonOrders = (items, course) => {
   const siblings = items.filter((item) => item.course === course).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
   const orders = new Map(siblings.map((item, index) => [recordId(item), index + 1]));
@@ -30,10 +45,25 @@ export function useAdminRecords(kind, initial, fields, Editor = RecordEditor) {
     window.setTimeout(() => setReady(true), 0);
   }, [storageKey, kind]);
   useEffect(() => {
+    const refresh = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (Array.isArray(saved)) setRecords(saved);
+      } catch { /* Keep the current catalog. */ }
+    };
+    window.addEventListener(catalogEvent, refresh);
+    window.addEventListener("storage", refresh);
+    return () => { window.removeEventListener(catalogEvent, refresh); window.removeEventListener("storage", refresh); };
+  }, [storageKey]);
+  useEffect(() => {
     if (ready) try { localStorage.setItem(storageKey, JSON.stringify(records)); } catch { /* Storage may be disabled. */ }
   }, [storageKey, ready, records]);
   const save = (record, values) => {
     if (record) {
+      if (kind === "courses" && values.title !== record.title) renameCourseReferences(record, values.title);
+      if (kind === "students" && record.id === "local-student") {
+        saveProfileDetails(false, { name: values.name, email: values.email });
+      }
       setRecords((items) => {
         const updated = items.map((item) => {
           if (recordId(item) !== recordId(record)) return item;
@@ -46,13 +76,18 @@ export function useAdminRecords(kind, initial, fields, Editor = RecordEditor) {
       toast.success("Changes saved successfully.");
     } else {
       const defaults = Object.fromEntries(fields.map((field) => [field.name, field.type === "number" ? 0 : ""]));
-      setRecords((items) => [{ ...defaults, ...values, _recordId: crypto.randomUUID(), ...(kind === "courses" ? { id: crypto.randomUUID(), lessons: 0, students: 0, completion: 0 } : {}), ...(kind === "content" ? { id: values.id || crypto.randomUUID(), order: Math.max(0, ...items.filter((item) => item.course === values.course).map((item) => Number(item.order) || 0)) + 1 } : {}), ...(kind === "students" ? { courses: 0, progress: 0, lastActive: "—" } : {}) }, ...items]);
+      setRecords((items) => [{ ...defaults, ...values, _recordId: crypto.randomUUID(), ...(kind === "courses" ? { id: crypto.randomUUID(), lessons: 0, students: 0, completion: 0 } : {}), ...(kind === "content" ? { id: values.id || crypto.randomUUID(), order: Math.max(0, ...items.filter((item) => item.course === values.course).map((item) => Number(item.order) || 0)) + 1 } : {}), ...(kind === "students" ? { status: "Active", courses: 0, progress: 0, lastActive: "—", completedLessons: 0, averageScore: null } : {}) }, ...items]);
       toast.success("New record added.");
     }
     setEditor(null);
   };
   const confirmDelete = () => {
     const target = deleting;
+    if (kind === "courses" && ["content", "quizzes"].some((relatedKind) => relatedRecords(relatedKind).some((item) => item.courseId === target.id || (!item.courseId && item.course === target.title)))) {
+      setDeleting(null);
+      toast.error("Move or delete this course's lessons and quizzes before deleting it.");
+      return;
+    }
     const index = records.findIndex((item) => recordId(item) === recordId(target));
     setRecords((items) => {
       const remaining = items.filter((item) => recordId(item) !== recordId(target));
@@ -92,7 +127,7 @@ export function useAdminRecords(kind, initial, fields, Editor = RecordEditor) {
     replaceForLesson: (lesson, quizzes) => {
       if (kind !== "quizzes") return;
       setRecords((items) => [
-        ...items.filter((quiz) => !(quiz.courseId === lesson.courseId && (quiz.lessonId === lesson.id || quiz.lessonId === lesson.id.split("/").at(-1))) && !(lesson.previousTitle && quiz.course === lesson.course && quiz.lesson === lesson.previousTitle)),
+        ...items.filter((quiz) => !((quiz.courseId === (lesson.previousCourseId || lesson.courseId) && (quiz.lessonId === lesson.id || quiz.lessonId === lesson.id.split("/").at(-1))) || (lesson.previousTitle && quiz.course === lesson.course && quiz.lesson === lesson.previousTitle))),
         ...quizzes.map((quiz) => ({ ...quiz, id: quiz.id || crypto.randomUUID(), _recordId: quiz._recordId || quiz.id || crypto.randomUUID(), courseId: lesson.courseId, course: lesson.course, lessonId: lesson.id.split("/").at(-1), lesson: lesson.title, questionsData: quiz.questions, questions: quiz.questions.length, attempts: quiz.attempts ?? 0, average: quiz.average ?? 0 })),
       ]);
     },
