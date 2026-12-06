@@ -1,3 +1,4 @@
+import { learningPanelEnter } from "./learningStyles";
 import Image from "next/image";
 import { Check, Lightbulb, ShieldCheck } from "lucide-react";
 import { courseImages } from "@/data/courseImages";
@@ -50,7 +51,7 @@ export function LessonDecision({ content, choice, checked, onChoice }) {
       <div role="group" aria-label={content.question} className="mt-4 grid gap-2 sm:mt-6 sm:gap-3">
         {content.options.map((option, index) => <AnswerOption key={option} option={option} index={index} selected={choice} submitted={checked} correctAnswer={content.answer} onSelect={onChoice} variant="lesson" />)}
       </div>
-      {checked && <p role="status" className={`learning-panel-enter mt-3 rounded-xl px-4 py-2.5 text-sm font-medium ${correct ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-amber-500/10 text-amber-800 dark:text-amber-300"}`}>
+      {checked && <p role="status" className={`${learningPanelEnter} mt-3 rounded-xl px-4 py-2.5 text-sm font-medium ${correct ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-amber-500/10 text-amber-800 dark:text-amber-300"}`}>
         {correct ? "Nice choice! " : "Try again. "}{content.feedback}
       </p>}
     </div>

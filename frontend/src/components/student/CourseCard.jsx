@@ -36,7 +36,7 @@ export default function CourseCard({ course }) {
           <span className="font-display text-sm font-medium text-foreground">{displayProgress}%</span>
         </div>
         <div className="h-2.5 overflow-hidden rounded-full bg-foreground/10 p-[2px] dark:bg-black/30" role="progressbar" aria-label={`${course.title} progress`} aria-valuenow={displayProgress} aria-valuemin="0" aria-valuemax="100">
-          <div className="h-full rounded-full shadow-[0_0_12px_rgba(255,255,255,.2)] transition-[width] duration-700 dark:brightness-150 dark:saturate-125" style={{ width: `${displayProgress}%`, background: `linear-gradient(90deg, ${startColor}, ${endColor})` }} />
+          <div className="h-full origin-left animate-[course-progress-fill_850ms_cubic-bezier(.22,1,.36,1)_both] motion-reduce:animate-none rounded-full shadow-[0_0_12px_rgba(255,255,255,.2)] transition-[width] duration-700 dark:brightness-150 dark:saturate-125" style={{ width: `${displayProgress}%`, background: `linear-gradient(90deg, ${startColor}, ${endColor})` }} />
         </div>
       </div>
     </div>

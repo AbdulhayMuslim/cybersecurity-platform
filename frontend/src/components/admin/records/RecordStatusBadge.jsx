@@ -1,7 +1,6 @@
-import "./RecordStatusBadge.css";
 import { nextRecordStatus } from "./recordStatus";
 
 export default function RecordStatusBadge({ status, onToggle, label }) {
   const next = nextRecordStatus[status];
-  return <button type="button" aria-label={`${label}: ${status}. Click to change to ${next}.`} onClick={(event) => { event.stopPropagation(); onToggle(); }} className={`admin-record-status ${status === "Draft" || status === "Inactive" ? "admin-record-status-idle" : "admin-record-status-live"}`}>{status}</button>;
+  return <button type="button" aria-label={`${label}: ${status}. Click to change to ${next}.`} onClick={(event) => { event.stopPropagation(); onToggle(); }} className={`inline-block rounded-full px-2.5 py-1 text-[.65rem] font-semibold leading-5 transition-colors duration-200 focus-visible:border-brand-primary ${status === "Draft" || status === "Inactive" ? "bg-brand-primary/10 text-amber-700 hover:bg-brand-primary/20 dark:text-orange-300" : "bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300"}`}>{status}</button>;
 }

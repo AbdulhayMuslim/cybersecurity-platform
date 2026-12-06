@@ -1,6 +1,5 @@
 "use client";
 
-import "./Overview.css";
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -17,6 +16,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { iconMap, PageHeading } from "@/components/student/LearningUI";
+import { dashboardStatIcon } from "@/components/shared/dashboardStatIcon";
 import { courses as learningCourses, student } from "@/data/studentLearning";
 import { courseProgress, learningSummary, lessonComplete, useLearningProgress } from "@/data/learningProgress";
 
@@ -61,9 +61,9 @@ export default function DashboardPage() {
       <section className="grid grid-cols-2 gap-4 xl:grid-cols-4" aria-label="Learning summary">
         {stats.map(({ label, icon: Icon, color, bg, visual }) => (
           <article key={label} className="flex min-w-0 flex-col rounded-2xl border border-border bg-surface p-3 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:min-h-60 sm:p-5">
-            <div className="flex flex-col-reverse items-center gap-2 text-center sm:flex-row sm:justify-between sm:gap-4 sm:text-left">
+            <div className="flex items-start justify-between gap-2 text-left sm:gap-4">
               <p className="text-xs text-muted sm:text-sm">{label}</p>
-              <span className={`dashboard-stat-icon grid size-9 shrink-0 place-items-center rounded-xl sm:size-11 ${bg} ${color}`} style={{ "--icon-color": graphColor(visual), color: graphColor(visual) }}><Icon size={21} /></span>
+              <span className={`${dashboardStatIcon} ${bg} ${color}`} style={{ "--icon-color": graphColor(visual), color: graphColor(visual) }}><Icon size={21} /></span>
             </div>
             <div className="flex flex-col items-center justify-center py-2 sm:flex-1 sm:py-0">
               <RadialProgress

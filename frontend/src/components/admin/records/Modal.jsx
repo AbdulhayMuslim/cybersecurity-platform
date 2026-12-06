@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { lockPageScroll } from "@/components/shared/lockPageScroll";
-import "./Modal.css";
 
 function useModalFocus(onClose, initialRef) {
   const dialogRef = useRef(null);
@@ -38,5 +37,5 @@ export default function Modal({ onClose, children, initialRef, alert = false, ti
   const closeWithTransition = (callback) => { if (closing) return; setClosing(true); window.setTimeout(() => { callback?.(); onClose(); }, 200); };
   const close = () => closeWithTransition();
   const dialogRef = useModalFocus(close, initialRef);
-  return createPortal(<div className={`admin-modal-backdrop ${closing ? "admin-modal-out" : "admin-modal-in"}`} onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}><section ref={dialogRef} tabIndex={-1} role={alert ? "alertdialog" : "dialog"} aria-modal="true" aria-labelledby={titleId} className={`admin-modal-panel ${panelClassName}`}>{children(close, closeWithTransition)}</section></div>, document.body);
+  return createPortal(<div className={`fixed inset-0 z-[150] grid touch-none place-items-center overscroll-none bg-[rgb(8_12_20_/.52)] p-4 backdrop-blur-[10px] backdrop-saturate-[.82] sm:p-6 ${closing ? "animate-[admin-backdrop-out_.2s_ease-in_both]" : "animate-[admin-backdrop-in_.22s_cubic-bezier(.22,1,.36,1)_both]"}`} onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}><section ref={dialogRef} tabIndex={-1} role={alert ? "alertdialog" : "dialog"} aria-modal="true" aria-labelledby={titleId} className={`relative max-h-[calc(100vh-2rem)] w-full max-w-xl overflow-y-auto rounded-2xl border border-border bg-surface p-5 text-foreground shadow-[0_25px_50px_rgb(0_0_0_/.25)] outline-none sm:p-6 ${closing ? "animate-[admin-panel-out_.2s_ease-in_both]" : "animate-[admin-panel-in_.22s_cubic-bezier(.22,1,.36,1)_both]"} motion-reduce:![animation-duration:1ms] ${panelClassName}`}>{children(close, closeWithTransition)}</section></div>, document.body);
 }

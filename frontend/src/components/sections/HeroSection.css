@@ -1,1 +1,0 @@
-@keyframes hero-card-float { 0%, 100% { transform: translateY(0) rotate(var(--card-rotation)); } 50% { transform: translateY(-9px) rotate(var(--card-rotation)); } }

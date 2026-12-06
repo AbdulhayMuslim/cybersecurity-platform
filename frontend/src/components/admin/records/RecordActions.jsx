@@ -1,11 +1,10 @@
 "use client";
 
 import { Pencil, Trash2 } from "lucide-react";
-import "./RecordActions.css";
 
 export default function RecordActions({ record, label, onEdit, onDelete }) {
-  return <div className="admin-record-actions">
-    <button type="button" className="admin-record-action admin-record-action-edit" onClick={() => onEdit(record)} aria-label={`Edit ${label}`}><Pencil size={16} /></button>
-    <button type="button" className="admin-record-action admin-record-action-delete" onClick={() => onDelete(record)} aria-label={`Delete ${label}`}><Trash2 size={16} /></button>
+  return <div className="flex items-center gap-1">
+    <button type="button" className="grid size-9 shrink-0 place-items-center rounded-xl border border-border text-brand-primary transition-colors duration-200 hover:border-brand-primary hover:bg-brand-primary/10 focus-visible:border-brand-primary dark:text-orange-300" onClick={() => onEdit(record)} aria-label={`Edit ${label}`}><Pencil size={16} /></button>
+    <button type="button" className="grid size-9 shrink-0 place-items-center rounded-xl border border-red-500/25 text-red-500 transition-colors duration-200 hover:border-red-500 hover:bg-red-500/10 focus-visible:border-red-500 dark:border-red-500/50 dark:hover:text-red-400" onClick={() => onDelete(record)} aria-label={`Delete ${label}`}><Trash2 size={16} /></button>
   </div>;
 }

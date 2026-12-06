@@ -50,7 +50,7 @@ export default function LessonsLibrary({ courses }) {
                 </div>
                 <span className="shrink-0 text-sm font-bold">{percent}%</span>
               </div>
-              <div className="relative mt-5 h-2 overflow-hidden rounded-full bg-black/20" role="progressbar" aria-label={`${course.title} progress`} aria-valuenow={percent} aria-valuemin="0" aria-valuemax="100"><div className="h-full rounded-full bg-white" style={{ width: `${percent}%` }} /></div>
+              <div className="relative mt-5 h-2 overflow-hidden rounded-full bg-black/20" role="progressbar" aria-label={`${course.title} progress`} aria-valuenow={percent} aria-valuemin="0" aria-valuemax="100"><div className="h-full origin-left animate-[course-progress-fill_850ms_cubic-bezier(.22,1,.36,1)_both] motion-reduce:animate-none rounded-full bg-white" style={{ width: `${percent}%` }} /></div>
             </div>
 
             <div className="grid grid-cols-2 gap-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">

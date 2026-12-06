@@ -4,7 +4,6 @@ import { useRef } from "react";
 import { LogOut } from "lucide-react";
 import Modal from "@/components/admin/records/Modal";
 import { ModalButton, ModalCloseButton } from "@/components/admin/records/ModalControls";
-import "./LessonExitDialog.css";
 
 export default function LessonExitDialog({ quiz = false, quizFinished = false, onClose, onConfirm }) {
   const stayRef = useRef(null);
@@ -29,7 +28,7 @@ export default function LessonExitDialog({ quiz = false, quizFinished = false, o
           </div>
           <div className="lesson-exit-actions mt-6 grid grid-cols-2 gap-3">
             <ModalButton ref={stayRef} onClick={close}>Stay</ModalButton>
-            <ModalButton variant="primary" onClick={() => closeWithTransition(onConfirm)}>Leave</ModalButton>
+            <ModalButton variant="primary" onClick={() => closeWithTransition(onConfirm)} className="hover:bg-[#c65a0b]">Leave</ModalButton>
           </div>
         </>
       )}

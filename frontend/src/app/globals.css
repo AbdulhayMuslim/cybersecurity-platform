@@ -57,6 +57,7 @@
 
 * { box-sizing: border-box; }
 html { background: var(--page-bg); scroll-behavior: smooth; overflow-y: scroll; scrollbar-gutter: stable; }
+html:has(.student-dashboard-shell) { scroll-behavior: auto; }
 html.page-scroll-locked { scrollbar-color: rgb(110 116 126 / .45) rgb(8 12 20 / .52); }
 html.page-scroll-locked::-webkit-scrollbar-track { background: rgb(8 12 20 / .52); }
 html.page-scroll-locked::-webkit-scrollbar-thumb { background: rgb(110 116 126 / .45); border-radius: 999px; }
@@ -65,7 +66,9 @@ html.dark.page-scroll-locked::-webkit-scrollbar-thumb { background: rgb(190 197 
 body { margin: 0; overflow-x: hidden; background: var(--page-bg); color: var(--text-primary); font-family: var(--font-inter), sans-serif; -webkit-font-smoothing: antialiased; transition: background-color 300ms ease, color 300ms ease; }
 .font-display { font-family: var(--font-oxanium), sans-serif; }
 
-button, a, input { transition-duration: 250ms; }
+@layer base {
+  button, a, input { transition-duration: 250ms; }
+}
 :is(a, button, select, summary, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]):focus { outline: none; }
 ::selection { background: rgb(0 145 222 / .32); color: #fff; }
 
@@ -77,3 +80,16 @@ button, a, input { transition-duration: 250ms; }
     animation-duration: .01ms !important;
   }
 }
+
+/* Shared motion keyframes used by Tailwind animation utilities. */
+@keyframes modal-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modal-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes modal-panel-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes modal-panel-out { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes admin-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes admin-backdrop-out { to { opacity: 0; } }
+@keyframes admin-panel-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes admin-panel-out { to { opacity: 0; transform: translateY(10px) scale(.98); } }
+@keyframes hero-card-float { 0%, 100% { transform: translateY(0) rotate(var(--card-rotation)); } 50% { transform: translateY(-9px) rotate(var(--card-rotation)); } }
+@keyframes course-progress-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes learning-panel-enter { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }

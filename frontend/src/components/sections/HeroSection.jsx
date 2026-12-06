@@ -1,5 +1,4 @@
 import { ArrowRight, Fingerprint, LockKeyhole, Radar, ShieldCheck } from "lucide-react";
-import "./HeroSection.css";
 
 const cards = [
   { icon: Fingerprint, title: "Identity", text: "Use MFA everywhere", className: "self-start" },
