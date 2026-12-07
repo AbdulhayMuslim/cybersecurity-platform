@@ -3,7 +3,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { forwardRef, useLayoutEffect, useRef, useState } from "react";
 import {
   BookOpen,
@@ -16,6 +16,11 @@ import {
 } from "lucide-react";
 import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
 import { useProfileAvatar } from "@/data/profileAvatar";
+import { useDashboardAuth } from "@/hooks/useDashboardAuth";
+import { loadStudentCatalog } from "@/data/studentLearning";
+import { refreshProgress } from "@/data/learningProgress";
+import { refreshProfileDetails } from "@/data/profileDetails";
+import { refreshProfileAvatar } from "@/data/profileAvatar";
 
 const navigation = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -34,6 +39,7 @@ const NavItem = forwardRef(function NavItem(
     <Link
       ref={ref}
       href={href}
+      onClick={signOut ? () => { import("@/services/api").then(({ authApi }) => authApi.logout().catch(() => {})); } : undefined}
       aria-label={label}
       aria-current={active ? "page" : undefined}
       className={`group relative z-10 grid size-[clamp(1.75rem,9vw,2.5rem)] shrink-0 place-items-center rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 ${compact ? "" : "sm:size-11"} sm:size-10 lg:size-12 ${signOut ? "text-muted hover:bg-red-500/10 hover:text-red-600 focus-visible:outline-red-500 dark:hover:bg-red-400/15 dark:hover:text-red-300" : active ? "text-white focus-visible:outline-brand-primary dark:text-white" : "text-muted hover:bg-brand-primary/10 hover:text-brand-primary focus-visible:outline-brand-primary dark:hover:bg-white/10 dark:hover:text-foreground"}`}
@@ -52,7 +58,25 @@ const NavItem = forwardRef(function NavItem(
 });
 
 export default function DashboardShell({ children }) {
+  const router = useRouter();
   const avatar = useProfileAvatar();
+  const ready = useDashboardAuth("STUDENT");
+  const [catalogReady, setCatalogReady] = useState(false);
+  useLayoutEffect(() => {
+    if (!ready) return;
+    let active = true;
+    Promise.all([loadStudentCatalog(), refreshProgress(), refreshProfileDetails(), refreshProfileAvatar()])
+      .then(() => { if (active) setCatalogReady(true); })
+      .catch(() => { if (active) setCatalogReady(false); });
+    return () => { active = false; };
+  }, [ready]);
+  useLayoutEffect(() => {
+    if (!ready || !catalogReady) return;
+    const refresh = () => loadStudentCatalog(true).then(({ changed }) => { if (changed) router.refresh(); }).catch(() => {});
+    const timer = window.setInterval(() => { if (!document.hidden) refresh(); }, 4000);
+    window.addEventListener("focus", refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
+  }, [ready, catalogReady, router]);
   const pathname = usePathname().replace(/\/+$/, "") || "/";
   const navRef = useRef(null);
   const itemRefs = useRef(new Map());
@@ -92,6 +116,8 @@ export default function DashboardShell({ children }) {
       observer.disconnect();
     };
   }, [activeHref]);
+
+  if (!ready || !catalogReady) return null;
 
   if (/^\/dashboard\/lessons\/[^/]+\/[^/]+(?:\/quiz(?:\/[^/]+)?)?$/.test(pathname)) {
     return <main className="h-svh overflow-hidden bg-background text-foreground">{children}</main>;

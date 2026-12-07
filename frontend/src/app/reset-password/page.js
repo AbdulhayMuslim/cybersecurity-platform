@@ -1,3 +1,4 @@
+import AuthForm from "@/components/shared/AuthForm";
 import Link from "next/link";
 import { ArrowLeft, LockKeyhole } from "lucide-react";
 import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
@@ -23,7 +24,7 @@ export default function ResetPasswordPage() {
             Use at least 8 characters with uppercase and lowercase letters and
             numbers.
           </p>
-          <form className="mt-6 grid gap-4 text-left" action="/login">
+          <AuthForm kind="reset" className="mt-6 grid gap-4 text-left">
             <label className="text-xs font-bold" htmlFor="password">
               New password
               <PasswordInput
@@ -50,7 +51,7 @@ export default function ResetPasswordPage() {
             >
               Reset password
             </button>
-          </form>
+          </AuthForm>
           <Link
             className="mt-5 inline-flex items-center gap-1.5 text-xs text-brand-primary hover:underline"
             href="/login"

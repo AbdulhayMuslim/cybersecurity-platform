@@ -1,0 +1,28 @@
+import { prisma } from "@/lib/db";
+import { requireUser } from "@/lib/auth";
+import { body, checkOrigin, failure, options, response } from "@/lib/http";
+export const OPTIONS = options;
+export async function POST(request) {
+  if (!checkOrigin(request)) return response({ error: "Invalid origin." }, 403, request);
+  try {
+    const auth = await requireUser(request, "STUDENT"); if (auth.error) return auth.error;
+    const data = await body(request);
+    const lesson = await prisma.lesson.findFirst({
+      where: { slug: data?.lessonId, course: { slug: data?.courseId, status: "PUBLISHED" }, status: "PUBLISHED" },
+      include: { course: true },
+    });
+    if (!lesson) return response({ error: "Lesson not found." }, 404, request);
+    const previous = await prisma.lesson.findMany({
+      where: { courseId: lesson.courseId, sortOrder: { lt: lesson.sortOrder }, status: "PUBLISHED" },
+      include: {
+        quizzes: {
+          where: { status: "PUBLISHED" },
+          include: { attempts: { where: { userId: auth.user.id, passed: true }, take: 1 } },
+        },
+      },
+    });
+    if (previous.some((item) => item.quizzes.some((quiz) => !quiz.attempts.length))) return response({ error: "Complete earlier lessons first." }, 403, request);
+    await prisma.lessonProgress.upsert({ where: { userId_lessonId: { userId: auth.user.id, lessonId: lesson.id } }, create: { userId: auth.user.id, lessonId: lesson.id, stepsCompletedAt: new Date() }, update: { stepsCompletedAt: new Date() } });
+    return response({ ok: true }, 200, request);
+  } catch (error) { return failure(error, request); }
+}

@@ -4,7 +4,6 @@ import { useState } from "react";
 import Image from "next/image";
 import { ImageIcon, Plus } from "lucide-react";
 import { AdminPageHeader, AdminSearch, AdminTable, AdminToolbar, PrimaryButton } from "@/components/admin/AdminUI";
-import { adminCourses, adminLessons, adminQuizzes } from "@/data/adminDashboard";
 import CustomSelect from "@/components/shared/CustomSelect";
 import RecordActions from "@/components/admin/records/RecordActions";
 import { useAdminRecords } from "@/components/admin/records/useAdminRecords";
@@ -38,9 +37,11 @@ function CourseOverviewDialog({ row, onClose, onEdit, onDelete }) {
 }
 
 export default function CoursesPage() {
-  const manager = useAdminRecords("courses", adminCourses, fields);
-  const lessons = useAdminRecords("content", adminLessons, []).records;
-  const quizzes = useAdminRecords("quizzes", adminQuizzes, []).records;
+  const manager = useAdminRecords("courses", fields);
+  const lessonRecords = useAdminRecords("content", []);
+  const quizRecords = useAdminRecords("quizzes", []);
+  const lessons = lessonRecords.records;
+  const quizzes = quizRecords.records;
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("All statuses");
   const [overview, setOverview] = useState(null);
@@ -54,6 +55,7 @@ export default function CoursesPage() {
     lessonCount: lessons.filter((lesson) => lesson.courseId === course.id || lesson.course === course.title).length,
     quizCount: quizzes.filter((quiz) => quiz.courseId === course.id || quiz.course === course.title).length,
   }));
+  if (!manager.loaded || !lessonRecords.loaded || !quizRecords.loaded) return null;
   return <div className="space-y-4 lg:space-y-6">
     <AdminPageHeader title="Courses" />
     <AdminToolbar action={<PrimaryButton icon={Plus} onClick={manager.create}>Create course</PrimaryButton>}>

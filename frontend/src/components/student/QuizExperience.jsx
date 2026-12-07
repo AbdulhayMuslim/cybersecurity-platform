@@ -18,6 +18,7 @@ export default function QuizExperience({ quiz, courseId, lessonId }) {
   const router = useRouter();
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState([]);
+  const [selectedOptions, setSelectedOptions] = useState([]);
   const [selected, setSelected] = useState(null);
   const [submitted, setSubmitted] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
@@ -44,20 +45,23 @@ export default function QuizExperience({ quiz, courseId, lessonId }) {
     setSubmitted(true);
   }
 
-  function nextQuestion() {
+  async function nextQuestion() {
     if (!question || !submitted || selected === null) return;
     const nextAnswers = [...answers, selected === question.answer];
+    const nextOptions = [...selectedOptions, selected];
     if (index === quiz.questions.length - 1) {
-      recordQuizAttempt(courseId, lessonId, quiz.id, Math.round(nextAnswers.filter(Boolean).length / quiz.questions.length * 100));
+      try { await recordQuizAttempt(courseId, lessonId, quiz.id, Math.round(nextAnswers.filter(Boolean).length / quiz.questions.length * 100), nextOptions); }
+      catch (error) { window.alert(error.message); return; }
     }
     setAnswers(nextAnswers);
+    setSelectedOptions(nextOptions);
     setIndex(index + 1);
     setSelected(null);
     setSubmitted(false);
   }
 
   function retry() {
-    setIndex(0); setAnswers([]); setSelected(null); setSubmitted(false);
+    setIndex(0); setAnswers([]); setSelectedOptions([]); setSelected(null); setSubmitted(false);
   }
 
   if (!lessonUnlocked(course, lessonId, progress) || !lessonStepsComplete(courseId, lessonId, progress)) return <div className="grid h-full place-items-center p-5 text-center"><div><h1 className="font-display text-2xl font-bold">Finish the lesson first</h1><p className="mt-2 text-muted">Complete each lesson step to unlock its quiz.</p><Link className="mt-5 inline-flex rounded-xl bg-brand-primary px-5 py-3 font-bold text-[#f5f5f5]" href={lessonHref}>Go to lesson</Link></div></div>;

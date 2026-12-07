@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2 } from "lucide-react";
 import CustomSelect from "@/components/shared/CustomSelect";
-import { lessonSteps } from "@/data/lessonSteps";
 import { getQuiz } from "@/data/studentLearning";
 import { toast } from "sonner";
 import CourseImageField from "./CourseImageField";
@@ -19,12 +18,7 @@ const supportedQuestion = (question) => question.type === "Fill in the blank" ? 
 
 function initialSteps(record) {
   if (Array.isArray(record?.contentSteps)) return record.contentSteps;
-  const source = lessonSteps[record?.id?.split("/").at(-1)];
-  return source ? [
-    { title: source.idea, body: source.example },
-    { title: "Key point", body: source.cue },
-    { title: "Check your understanding", body: source.question },
-  ] : record ? [] : [emptyStep()];
+  return record ? [] : [emptyStep()];
 }
 
 export default function LessonRecordEditor({ record, fields, onClose, onSave }) {
@@ -89,13 +83,14 @@ export default function LessonRecordEditor({ record, fields, onClose, onSave }) 
     setDraggedStep(null);
     setDropTargetStep(null);
   };
-  const save = () => {
+  const save = async () => {
     if (!values.title.trim() || !values.contentSteps.every((step) => step.title.trim())) { setActiveTab("lesson"); toast.error("Add a lesson title and a title for every step."); return false; }
     if (quizzes.some((quiz) => !quiz.questions.length || quiz.questions.some((question) => !question.prompt.trim() || (question.type === "True / false" ? false : question.options.length < 2 || question.options.some((option) => !option.trim()) || question.answer < 0 || question.answer >= question.options.length)))) { setActiveTab("quizzes"); toast.error("Complete each question and its answer."); return false; }
     const course = courses.find((item) => item.title === values.course);
     const lesson = { ...values, id: record?.id || crypto.randomUUID(), title: values.title.trim(), courseId: course?.id, steps: values.contentSteps.length };
-    onSave(lesson);
-    courseField?.saveQuizzes?.({ id: lesson.id, title: lesson.title, previousTitle: record?.title, previousCourseId: record?.courseId, courseId: lesson.courseId, course: lesson.course }, quizzes);
+    const saved = await onSave(lesson);
+    if (saved === false) return false;
+    await courseField?.saveQuizzes?.({ ...lesson, _recordId: saved._recordId }, quizzes);
   };
 
   const switcher = <div role="tablist" aria-label="Lesson editor sections" className="relative isolate flex w-full min-w-0 overflow-hidden rounded-xl border border-admin-border bg-admin-card p-1 sm:w-auto">

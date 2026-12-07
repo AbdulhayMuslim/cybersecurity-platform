@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, UploadCloud, X } from "lucide-react";
-import { addMedia, formatMediaSize, mediaChangeEvent, readMedia } from "@/data/adminMediaLibrary";
+import { addMedia, formatMediaSize, mediaChangeEvent, readMedia, loadMedia } from "@/data/adminMediaLibrary";
 import usePopupTransition from "@/components/shared/usePopupTransition";
 import useModalFocus from "./useModalFocus.js";
 
@@ -33,7 +33,7 @@ export default function MediaPickerModal({ content, acceptedKinds = ["image"], o
 
   useEffect(() => {
     const refresh = () => setItems(readMedia());
-    refresh();
+    loadMedia().catch(console.error);
     window.addEventListener(mediaChangeEvent, refresh);
     window.addEventListener("storage", refresh);
     return () => { window.removeEventListener(mediaChangeEvent, refresh); window.removeEventListener("storage", refresh); };

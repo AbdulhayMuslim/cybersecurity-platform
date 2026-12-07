@@ -25,6 +25,6 @@ export default function RecordEditor({ record, fields, kind, onClose, onSave }) 
         <span>{field.label}</span>
         <input ref={index === 0 ? firstFieldRef : undefined} required={field.required !== false} type={field.type || "text"} min={field.type === "number" ? 0 : undefined} value={values[field.name] ?? ""} onChange={(event) => update(field.name, field.type === "number" ? Number(event.target.value) : event.target.value)} className="mt-2 block min-h-11 w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-brand-primary/70 focus:shadow-[0_0_0_1px_rgb(243_128_34_/.12)]" />
       </label>
-    )}{kind === "students" && !record && <p className="text-xs text-muted sm:col-span-2">This adds a local student preview. Account access will be set up when student accounts are connected.</p>}</div>
+    )}{kind === "students" && !record && <p className="text-xs text-muted sm:col-span-2">Set a password for this student from the Students page after creating the account.</p>}</div>
   }</RecordModal>;
 }

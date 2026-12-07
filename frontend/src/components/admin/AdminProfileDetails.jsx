@@ -4,15 +4,19 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { BookOpen, Camera, CheckCircle2, ClipboardCheck, FileText, Mail, Save, ShieldCheck, Trash2, UserRound, Users } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/AdminUI";
-import { adminCourses, adminLessons, adminStudents } from "@/data/adminDashboard";
 import { useAdminRecords } from "@/components/admin/records/useAdminRecords";
 import { saveProfileDetails, useProfileDetails } from "@/data/profileDetails";
 import { setAdminProfileAvatar, useAdminProfileAvatar } from "@/data/adminProfileAvatar";
+import { useAdminStats } from "@/hooks/useAdminStats";
 
 export default function AdminProfileDetails() {
-  const courses = useAdminRecords("courses", adminCourses, []).records;
-  const lessons = useAdminRecords("content", adminLessons, []).records;
-  const students = useAdminRecords("students", adminStudents, []).records;
+  const adminStats = useAdminStats();
+  const courseRecords = useAdminRecords("courses", []);
+  const lessonRecords = useAdminRecords("content", []);
+  const studentRecords = useAdminRecords("students", []);
+  const courses = courseRecords.records;
+  const lessons = lessonRecords.records;
+  const students = studentRecords.records;
   const savedProfile = useProfileDetails(true);
   const [draft, setDraft] = useState(null);
   const profile = draft ?? savedProfile;
@@ -25,11 +29,10 @@ export default function AdminProfileDetails() {
     setSaved(false);
     setDraft((current) => ({ ...(current ?? savedProfile), [field]: value }));
   };
-  const saveProfile = (event) => {
+  const saveProfile = async (event) => {
     event.preventDefault();
-    saveProfileDetails(true, profile);
-    setDraft(null);
-    setSaved(true);
+    try { await saveProfileDetails(true, profile); setDraft(null); setSaved(true); }
+    catch (error) { window.alert(error.message); }
   };
   const chooseAvatar = async (event) => {
     const file = event.target.files?.[0];
@@ -43,11 +46,12 @@ export default function AdminProfileDetails() {
       const side = Math.min(bitmap.width, bitmap.height);
       context.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 320, 320);
       bitmap.close();
-      if (!setAdminProfileAvatar(canvas.toDataURL("image/jpeg", 0.85))) throw new Error("Storage unavailable");
+      if (!await setAdminProfileAvatar(canvas.toDataURL("image/jpeg", 0.85))) throw new Error("Storage unavailable");
       setAvatarError("");
     } catch { setAvatarError("This photo could not be saved. Try a different image."); }
   };
 
+  if (!courseRecords.loaded || !lessonRecords.loaded || !studentRecords.loaded) return null;
   return <div className="space-y-4">
     <AdminPageHeader title="Profile" />
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(20rem,.85fr)]">
@@ -81,11 +85,11 @@ export default function AdminProfileDetails() {
       <div className="space-y-4">
         <section className="rounded-2xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6">
           <div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-xl bg-brand-secondary/10 text-brand-secondary"><ClipboardCheck size={21} /></span><h2 className="font-display text-xl font-bold">Catalog snapshot</h2></div>
-          <div className="mt-6 space-y-5"><Progress label="Average daily active students" display="— / —" /><Progress label="Average quiz score" display="—%" /><div className="flex items-center gap-3 rounded-2xl bg-brand-secondary/10 p-4 text-sm"><ShieldCheck className="shrink-0 text-brand-secondary" size={20} /><span>Student activity and quiz scores will appear when shared tracking is connected.</span></div></div>
+          <div className="mt-6 space-y-5"><Progress label="Average daily active students" display={`${adminStats.dailyActive} / ${adminStats.students}`} value={adminStats.students ? adminStats.dailyActive / adminStats.students * 100 : 0} /><Progress label="Average quiz score" display={adminStats.averageQuizScore == null ? "—%" : `${adminStats.averageQuizScore}%`} value={adminStats.averageQuizScore ?? 0} /><div className="flex items-center gap-3 rounded-2xl bg-brand-secondary/10 p-4 text-sm"><ShieldCheck className="shrink-0 text-brand-secondary" size={20} /><span>Student activity and quiz scores reflect saved learning records.</span></div></div>
         </section>
         <section className="rounded-2xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6">
           <div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-xl bg-amber-500/10 text-amber-500"><ShieldCheck size={21} /></span><h2 className="font-display text-xl font-bold">Account information</h2></div>
-          <div className="mt-5 divide-y divide-border"><Row icon={Mail} label="Email verification" value="Not connected" /><Row icon={ShieldCheck} label="Account role" value="Administrator preview" /></div>
+          <div className="mt-5 divide-y divide-border"><Row icon={Mail} label="Email verification" value="Not connected" /><Row icon={ShieldCheck} label="Account role" value="Administrator" /></div>
         </section>
       </div>
     </div>
@@ -95,8 +99,8 @@ export default function AdminProfileDetails() {
 function Stat({ className, icon, value, label }) {
   return <div className={`flex min-w-0 items-center justify-center gap-2 rounded-2xl px-2 py-3 text-brand-primary ${className}`}><span className="shrink-0">{icon}</span><div className="min-w-0 text-foreground"><p className="truncate font-display text-base font-bold sm:text-lg">{value}</p><p className="truncate text-xs text-muted">{label}</p></div></div>;
 }
-function Progress({ label, display }) {
-  return <div><div className="flex justify-between gap-3 text-sm"><span className="text-muted">{label}</span><strong>{display}</strong></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-foreground/10" role="img" aria-label={`${label}: data unavailable`} /></div>;
+function Progress({ label, display, value = 0 }) {
+  return <div><div className="flex justify-between gap-3 text-sm"><span className="text-muted">{label}</span><strong>{display}</strong></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-foreground/10" role="img" aria-label={`${label}: ${display}`}><div className="h-full rounded-full bg-brand-primary" style={{ width: `${value}%` }} /></div></div>;
 }
 function Row({ icon: Icon, label, value }) {
   return <div className="flex items-center justify-between gap-3 py-3 text-sm"><span className="flex shrink-0 items-center gap-2 text-muted"><Icon size={17} /> {label}</span><span className="min-w-0 truncate font-bold text-brand-secondary">{value}</span></div>;

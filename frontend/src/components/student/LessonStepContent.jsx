@@ -1,3 +1,6 @@
+"use client";
+import { useEffect, useState } from "react";
+import { sanitizeRichText } from "@/components/admin/rich-text-editor/sanitizeRichText";
 import Image from "next/image";
 import { Check, Lightbulb, ShieldCheck } from "lucide-react";
 import { courseImages } from "@/data/courseImages";
@@ -6,7 +9,7 @@ export function LessonIntro({ course, lesson }) {
   return (
     <div className="grid md:grid-cols-[.95fr_1.05fr]">
       <div className="relative h-[clamp(120px,23svh,270px)] overflow-hidden md:h-[min(60svh,420px)] lg:h-[min(76svh,620px)]">
-        <Image src={courseImages[course.id]} alt="" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" priority />
+        <Image src={course.image || courseImages[course.id] || "/course-art/browsing.jpg"} alt="" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" priority />
         <div className="absolute inset-0 bg-gradient-to-t from-black/35 to-transparent md:bg-gradient-to-r" />
       </div>
       <div className="flex flex-col justify-center p-5 sm:p-8 md:p-10">
@@ -22,6 +25,13 @@ export function LessonIntro({ course, lesson }) {
   );
 }
 
+function LessonBody({ value }) {
+  const [html, setHtml] = useState("");
+  useEffect(() => { const timer = window.setTimeout(() => setHtml(sanitizeRichText(value)), 0); return () => window.clearTimeout(timer); }, [value]);
+  if (!/<[a-z][\s\S]*>/i.test(value || "")) return <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">{value}</p>;
+  return <div className="mt-3 text-sm leading-relaxed text-muted sm:text-base [&_a]:text-brand-primary [&_a]:underline [&_h2]:font-bold [&_h3]:font-bold [&_p+p]:mt-2 [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
 export function LessonIdea({ content }) {
   return (
     <div className="grid md:grid-cols-[.9fr_1.1fr]">
@@ -33,8 +43,8 @@ export function LessonIdea({ content }) {
       <div className="flex flex-col justify-center p-5 sm:p-8 md:p-10">
         <p className="text-xs font-bold uppercase tracking-[.18em] text-brand-primary">The key idea</p>
         <h1 className="mt-2 font-display text-[clamp(1.45rem,3.6vw,2.5rem)] font-bold leading-tight">{content.idea}</h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">{content.example}</p>
-        <div className="mt-5 flex items-start gap-3 rounded-2xl border border-brand-primary/20 bg-brand-primary/8 p-3 text-sm leading-relaxed sm:p-4"><Check className="mt-0.5 shrink-0 text-brand-primary" size={18} /><p>{content.cue}</p></div>
+        <LessonBody value={content.example} />
+        {content.cue && <div className="mt-5 flex items-start gap-3 rounded-2xl border border-brand-primary/20 bg-brand-primary/8 p-3 text-sm leading-relaxed sm:p-4"><Check className="mt-0.5 shrink-0 text-brand-primary" size={18} /><p>{content.cue}</p></div>}
       </div>
     </div>
   );

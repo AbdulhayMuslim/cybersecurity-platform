@@ -8,10 +8,8 @@ import LessonExitDialog from "./LessonExitDialog";
 import { learningRailTooltip, learningActionTooltip, learningPanelEnter } from "./learningStyles";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
-import { lessonSteps } from "@/data/lessonSteps";
 import { lessonComplete, lessonUnlocked, recordLessonStepsComplete, useLearningProgress } from "@/data/learningProgress";
 
-const totalSteps = 2;
 const actionHover = "transition-[background-color,filter] duration-300 enabled:hover:bg-brand-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary dark:enabled:hover:brightness-110";
 
 export default function LessonExperience({ course, lesson }) {
@@ -19,7 +17,9 @@ export default function LessonExperience({ course, lesson }) {
   const progress = useLearningProgress();
   const [step, setStep] = useState(0);
   const [exitOpen, setExitOpen] = useState(false);
-  const content = lessonSteps[lesson.id];
+  const totalSteps = 1 + (lesson.contentSteps?.length || 0);
+  const currentStep = lesson.contentSteps?.[step - 1];
+  const content = currentStep ? { idea: currentStep.title, example: currentStep.body, cue: "" } : null;
   const courseHref = `/dashboard/lessons#course-${course.id}`;
   const quizHref = `/dashboard/lessons/${course.id}/${lesson.id}/quiz/${lesson.quizzes[0].id}`;
   const completed = lessonComplete(course.id, lesson, progress);
@@ -29,10 +29,10 @@ export default function LessonExperience({ course, lesson }) {
     else setExitOpen(true);
   }
 
-  function advance() {
+  async function advance() {
     if (step === totalSteps - 1) {
-      recordLessonStepsComplete(course.id, lesson.id);
-      router.push(quizHref);
+      try { await recordLessonStepsComplete(course.id, lesson.id); router.push(quizHref); }
+      catch (error) { window.alert(error.message); }
       return;
     }
     setStep((current) => current + 1);
@@ -58,7 +58,7 @@ export default function LessonExperience({ course, lesson }) {
       <main className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 items-center justify-center px-4 pb-2 sm:px-8 lg:col-start-2 lg:row-start-1 lg:h-full lg:max-w-[1200px] lg:p-[clamp(12px,2vw,28px)]">
         <section key={step} className={`${learningPanelEnter} grid max-h-full w-full overflow-y-auto overflow-x-hidden rounded-2xl border border-border bg-surface shadow-[0_16px_48px_rgba(0,0,0,.08)] dark:shadow-[0_16px_48px_rgba(0,0,0,.16)]`}>
           {step === 0 && <LessonIntro course={course} lesson={lesson} />}
-          {step === 1 && <LessonIdea content={content} />}
+          {step > 0 && <LessonIdea content={content} />}
         </section>
       </main>
 

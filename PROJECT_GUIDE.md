@@ -4,7 +4,9 @@ This document is the architecture source of truth for the repository. Update it 
 
 ## Repository architecture
 
-The project is a single Git repository and pnpm workspace with two independently runnable Next.js applications.
+The project is a single Git repository and pnpm workspace with two independently runnable Next.js applications. The frontend uses server rendering for dynamic learning routes; the public website routes remain statically rendered.
+
+The root `pnpm dev` script starts the initialized local PostgreSQL instance before running both applications. It stops both applications and the local PostgreSQL instance on exit, including Ctrl+C and terminal kill. A detached watchdog cleans up if the launcher is killed abruptly. The database stays under ignored `backend/.local/postgres/`.
 
 ```text
 cybersecurity-platform/
@@ -70,7 +72,7 @@ Reusable React behavior belongs in `src/hooks/`. Add `features/`, `services/`, o
 - course, lesson, quiz, score, progress, and achievement operations
 - PostgreSQL access through Prisma ORM
 
-API routes belong in `backend/src/app/api/`. Shared server-only code belongs in `backend/src/lib/`. Database access must use environment variables and must never expose credentials to the frontend.
+API routes belong in `backend/src/app/api/`. Shared server-only code belongs in `backend/src/lib/`. Database access must use environment variables and must never expose credentials to the frontend. Frontend components call the backend through `frontend/src/services/api.js`; backend session cookies and role checks protect dashboard operations.
 
 The admin interface does not grant authority by itself. Every protected backend operation must verify the signed-in user and required role.
 
@@ -78,7 +80,7 @@ The admin interface does not grant authority by itself. Every protected backend 
 
 One PostgreSQL database is the system of record for student and admin data: users, roles, learning content, quiz attempts, scores, progress, achievements, and admin media. Prisma schema and migrations live in `backend/prisma/`. The public website remains static. The frontend may use temporary fixture data while a feature is under development, but persistent state and permission checks belong to the backend.
 
-The Prisma schema defines the database structure. Dashboard data remains browser-local until authenticated backend operations connect it to PostgreSQL; the schema alone does not make dashboard data persistent.
+The Prisma schema and migrations define the database structure. `backend/prisma/seed.mjs` loads the bundled dashboard catalog into PostgreSQL and can provision an administrator from environment variables. Dashboard account, catalog, media, and learning state are read and written through authenticated backend routes. Browser storage is reserved for local interface preferences such as theme and sidebar state.
 
 ## Frontend design conventions
 

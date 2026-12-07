@@ -4,7 +4,6 @@ import { useState } from "react";
 import Image from "next/image";
 import { GripVertical, ImageIcon, Plus } from "lucide-react";
 import { AdminPageHeader, AdminSearch, AdminTable, PrimaryButton } from "@/components/admin/AdminUI";
-import { adminCourses, adminLessons, adminQuizzes } from "@/data/adminDashboard";
 import { courseImages } from "@/data/courseImages";
 import CustomSelect from "@/components/shared/CustomSelect";
 import RecordActions from "@/components/admin/records/RecordActions";
@@ -40,10 +39,11 @@ function LessonOverviewDialog({ lesson, courses, quizCount, onClose, onEdit, onD
 }
 
 export default function ContentPage() {
-  const courses = useAdminRecords("courses", adminCourses, []).records;
-  const quizManager = useAdminRecords("quizzes", adminQuizzes, []);
+  const courseManager = useAdminRecords("courses", []);
+  const courses = courseManager.records;
+  const quizManager = useAdminRecords("quizzes", []);
   const quizzes = quizManager.records;
-  const manager = useAdminRecords("content", adminLessons, [
+  const manager = useAdminRecords("content", [
     { name: "title", label: "Lesson title" },
     { name: "course", label: "Course", courses, quizRecords: quizzes, saveQuizzes: quizManager.replaceForLesson, options: courses.map((item) => item.title) },
     { name: "status", label: "Publish status", options: ["Published", "Draft"] },
@@ -68,6 +68,7 @@ export default function ContentPage() {
     setDraggedId(null);
     setDropTargetId(null);
   };
+  if (!courseManager.loaded || !quizManager.loaded || !manager.loaded) return null;
   return <div className="space-y-4 lg:space-y-6">
     <AdminPageHeader title="Lessons" />
     <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">

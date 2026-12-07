@@ -1,3 +1,4 @@
+import AuthForm from "@/components/shared/AuthForm";
 import Link from "next/link";
 import { ArrowLeft, LockKeyhole } from "lucide-react";
 import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
@@ -21,7 +22,7 @@ export default function ForgotPasswordPage() {
           <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted">
             Enter your email and we’ll send you a secure password reset link.
           </p>
-          <form className="mt-6 grid gap-4 text-left" action="/reset-password">
+          <AuthForm kind="forgot" className="mt-6 grid gap-4 text-left">
             <label className="text-xs font-bold" htmlFor="email">
               Email
               <input
@@ -39,7 +40,7 @@ export default function ForgotPasswordPage() {
             >
               Send reset link
             </button>
-          </form>
+          </AuthForm>
           <Link
             className="mt-5 inline-flex items-center gap-1.5 text-xs text-brand-primary hover:underline"
             href="/login"

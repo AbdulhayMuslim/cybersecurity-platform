@@ -1,50 +1,21 @@
 "use client";
-
 import { useSyncExternalStore } from "react";
-
-const storageKey = "am-security-profile-avatar";
+import { profileApi } from "@/services/api";
 const listeners = new Set();
 let avatar = null;
-let initialized = false;
-
-function getAvatar() {
-  if (!initialized && typeof window !== "undefined") {
-    try { avatar = window.localStorage.getItem(storageKey); } catch { avatar = null; }
-    initialized = true;
-  }
-  return avatar;
+let loading;
+function notify() { listeners.forEach((listener) => listener()); }
+export function refreshProfileAvatar() {
+  loading ??= profileApi.get().then(({ profile }) => { if (profile.role === "STUDENT") { avatar = profile.avatarUrl; notify(); } }).finally(() => { loading = null; });
+  return loading;
 }
-
-function notify() {
-  listeners.forEach((listener) => listener());
-}
-
 function subscribe(listener) {
   listeners.add(listener);
-  const onStorage = (event) => {
-    if (event.key !== storageKey) return;
-    avatar = event.newValue;
-    initialized = true;
-    notify();
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
-  };
+  refreshProfileAvatar().catch(() => {});
+  return () => listeners.delete(listener);
 }
-
-export function useProfileAvatar() {
-  return useSyncExternalStore(subscribe, getAvatar, () => null);
-}
-
-export function setProfileAvatar(nextAvatar) {
-  try {
-    if (nextAvatar) window.localStorage.setItem(storageKey, nextAvatar);
-    else window.localStorage.removeItem(storageKey);
-  } catch { return false; }
-  avatar = nextAvatar;
-  initialized = true;
-  notify();
-  return true;
+export function useProfileAvatar() { return useSyncExternalStore(subscribe, () => avatar, () => null); }
+export async function setProfileAvatar(nextAvatar) {
+  try { const { profile } = await profileApi.update({ avatarUrl: nextAvatar }); avatar = profile.avatarUrl; notify(); return true; }
+  catch { return false; }
 }

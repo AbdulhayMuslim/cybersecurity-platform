@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ImagePlus, Replace, Trash2, UploadCloud, X } from "lucide-react";
 import { courseImages } from "@/data/courseImages";
-import { addMedia, mediaChangeEvent, readMedia } from "@/data/adminMediaLibrary";
+import { addMedia, mediaChangeEvent, readMedia, loadMedia } from "@/data/adminMediaLibrary";
 import usePopupTransition from "@/components/shared/usePopupTransition";
 
 const builtInImages = Object.entries(courseImages).map(([id, url]) => ({ id, url, name: id.replaceAll("-", " ") }));
@@ -40,7 +40,7 @@ function CourseMediaPicker({ onClose, onSelect, onProcessingChange }) {
     const previousFocus = document.activeElement;
     browseRef.current?.focus();
     const refresh = () => setUploads(readMedia().filter((item) => !item.type || item.type === "image"));
-    refresh();
+    loadMedia().catch(console.error);
     window.addEventListener(mediaChangeEvent, refresh);
     window.addEventListener("storage", refresh);
     return () => { previousFocus?.focus?.(); window.removeEventListener(mediaChangeEvent, refresh); window.removeEventListener("storage", refresh); };

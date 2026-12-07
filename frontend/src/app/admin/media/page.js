@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import { CheckCircle2, Eye, FileImage, ImagePlus, LoaderCircle, Music2, Search, Trash2, UploadCloud, Video, X } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/AdminUI";
-import { addMedia, formatMediaSize, mediaChangeEvent, readMedia, removeMedia } from "@/data/adminMediaLibrary";
+import { addMedia, formatMediaSize, mediaChangeEvent, readMedia, loadMedia, removeMedia } from "@/data/adminMediaLibrary";
 import usePopupTransition from "@/components/shared/usePopupTransition";
 import DeleteDialog from "@/components/admin/records/DeleteDialog";
 
@@ -58,7 +58,7 @@ export default function MediaLibraryPage() {
   const [error, setError] = useState("");
   useEffect(() => {
     const refresh = () => setItems(readMedia().map((item) => ({ ...item, type: item.type || "image" })));
-    refresh();
+    loadMedia().catch(console.error);
     window.addEventListener(mediaChangeEvent, refresh);
     window.addEventListener("storage", refresh);
     return () => { window.removeEventListener(mediaChangeEvent, refresh); window.removeEventListener("storage", refresh); };
@@ -79,9 +79,9 @@ export default function MediaLibraryPage() {
     setUploading(false);
     if (inputRef.current) inputRef.current.value = "";
   };
-  const remove = (ids) => {
+  const remove = async (ids) => {
     if (!ids.length) return;
-    try { removeMedia(ids); setSelected((current) => { const next = new Set(current); ids.forEach((id) => next.delete(id)); return next; }); if (preview && ids.includes(preview.id)) setPreview(null); setError(""); }
+    try { await removeMedia(ids); setSelected((current) => { const next = new Set(current); ids.forEach((id) => next.delete(id)); return next; }); if (preview && ids.includes(preview.id)) setPreview(null); setError(""); }
     catch { setError("Could not delete media. Try again."); }
   };
   return <div className="space-y-4 lg:space-y-6">

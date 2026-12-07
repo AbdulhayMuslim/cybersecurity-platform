@@ -2,83 +2,34 @@
 
 import { useSyncExternalStore } from "react";
 import { courses, levels } from "./studentLearning";
+import { studentApi } from "@/services/api";
 
-const storageKey = "am-security-learning-progress-v1";
 const listeners = new Set();
 const serverSnapshot = {};
 let snapshot = {};
-let initialized = false;
-
-function readProgress() {
-  if (!initialized && typeof window !== "undefined") {
-    try {
-      const saved = JSON.parse(window.localStorage.getItem(storageKey) || "{}");
-      snapshot = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
-    } catch { snapshot = {}; }
-    initialized = true;
-  }
-  return snapshot;
+let loading;
+function notify() { listeners.forEach((listener) => listener()); }
+export function refreshProgress() {
+  loading ??= studentApi.progress().then(({ progress }) => { snapshot = progress; notify(); }).finally(() => { loading = null; });
+  return loading;
 }
-
 function subscribe(listener) {
   listeners.add(listener);
-  const onStorage = (event) => {
-    if (event.key !== storageKey) return;
-    try {
-      const saved = JSON.parse(event.newValue || "{}");
-      snapshot = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
-    } catch { snapshot = {}; }
-    initialized = true;
-    listener();
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
-  };
+  refreshProgress().catch(() => {});
+  return () => listeners.delete(listener);
 }
-
-export function useLearningProgress() {
-  return useSyncExternalStore(subscribe, readProgress, () => serverSnapshot);
-}
-
-export function clearLearningProgress() {
-  snapshot = {};
-  initialized = true;
-  window.localStorage.removeItem(storageKey);
-  listeners.forEach((listener) => listener());
-}
-
+export function useLearningProgress() { return useSyncExternalStore(subscribe, () => snapshot, () => serverSnapshot); }
+export function clearLearningProgress() { snapshot = {}; notify(); }
 export function lessonStepsComplete(courseId, lessonId, progress) {
   const lesson = courses.find((item) => item.id === courseId)?.lessons.find((item) => item.id === lessonId);
   return progress[`${courseId}/${lessonId}/steps`] === true || (lesson && lessonComplete(courseId, lesson, progress));
 }
-
 export function recordLessonStepsComplete(courseId, lessonId) {
-  const current = readProgress();
-  if (!lessonUnlocked(courses.find((item) => item.id === courseId), lessonId, current)) return;
-  const key = `${courseId}/${lessonId}/steps`;
-  if (current[key]) return;
-  snapshot = { ...current, [key]: true };
-  window.localStorage.setItem(storageKey, JSON.stringify(snapshot));
-  listeners.forEach((listener) => listener());
+  return studentApi.steps({ courseId, lessonId }).then(refreshProgress);
 }
-
-export function recordQuizAttempt(courseId, lessonId, quizId, score) {
-  const course = courses.find((item) => item.id === courseId);
-  const lesson = course?.lessons.find((item) => item.id === lessonId);
-  const quiz = lesson?.quizzes.find((item) => item.id === quizId);
-  const current = readProgress();
-  if (!quiz || !lessonUnlocked(course, lessonId, current) || !lessonStepsComplete(courseId, lessonId, current)) return;
-  const attempt = { courseId, lessonId, quizId, score, date: new Date().toISOString() };
-  const key = `${courseId}/${lessonId}/${quizId}`;
-  snapshot = {
-    ...current,
-    quizAttempts: [...(Array.isArray(current.quizAttempts) ? current.quizAttempts : []), attempt],
-    ...(score >= quiz.passingScore ? { [key]: Math.max(current[key] || 0, score) } : {}),
-  };
-  window.localStorage.setItem(storageKey, JSON.stringify(snapshot));
-  listeners.forEach((listener) => listener());
+export function recordQuizAttempt(courseId, lessonId, quizId, score, answers) {
+  if (!Array.isArray(answers)) return Promise.reject(new Error("Quiz answers are required."));
+  return studentApi.attempt({ courseId, lessonId, quizId, answers }).then(refreshProgress);
 }
 
 export function quizResults(progress) {

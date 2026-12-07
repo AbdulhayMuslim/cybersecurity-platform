@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { KeyRound, ShieldCheck, X } from "lucide-react";
 import { PageHeading } from "@/components/student/LearningUI";
+import { authApi } from "@/services/api";
+import { useRouter } from "next/navigation";
 import PasswordInput from "@/components/shared/PasswordInput";
 import { lockPageScroll } from "@/components/shared/lockPageScroll";
 import usePopupTransition from "@/components/shared/usePopupTransition";
 
-export function PasswordSettings({ breadcrumbHref = "/dashboard", breadcrumbLabel = "Dashboard", email = "alex@example.com", previewOnly = false }) {
+export function PasswordSettings({ breadcrumbHref = "/dashboard", breadcrumbLabel = "Dashboard", email = "", previewOnly = false }) {
   const [modal, setModal] = useState(null);
 
   useEffect(() => {
@@ -46,11 +48,22 @@ function PasswordModal({ type, email, onClose }) {
 }
 
 function ChangePasswordForm({ onClose }) {
-  return <form className="grid gap-4 p-5 sm:p-7" onSubmit={(event) => { event.preventDefault(); onClose(); }}><PasswordField id="modal-current-password" label="Current password" autoComplete="current-password" /><PasswordField id="modal-new-password" label="New password" minLength="8" autoComplete="new-password" /><PasswordField id="modal-confirm-password" label="Repeat the new password" minLength="8" autoComplete="new-password" /><ModalActions onClose={onClose} submit="Save profile" /></form>;
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const submit = async (event) => {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    if (fields.get("modal-new-password") !== fields.get("modal-confirm-password")) { setError("Passwords do not match."); return; }
+    try { await authApi.changePassword({ currentPassword: fields.get("modal-current-password"), password: fields.get("modal-new-password") }); router.push("/login"); }
+    catch (caught) { setError(caught.message); }
+  };
+  return <form className="grid gap-4 p-5 sm:p-7" onSubmit={submit}><PasswordField id="modal-current-password" label="Current password" autoComplete="current-password" /><PasswordField id="modal-new-password" label="New password" minLength="8" autoComplete="new-password" /><PasswordField id="modal-confirm-password" label="Repeat the new password" minLength="8" autoComplete="new-password" />{error && <p role="alert" className="text-sm text-red-600">{error}</p>}<ModalActions onClose={onClose} submit="Save profile" /></form>;
 }
 
 function ResetPasswordForm({ email, onClose }) {
-  return <div className="p-5 sm:p-7"><div className="rounded-2xl border border-border bg-foreground/[.035] p-5"><p className="text-sm leading-6 text-muted">Send a secure password reset link to your email.</p><p className="mt-4 font-bold">{email}</p></div><div className="mt-5"><ModalActions onClose={onClose} submit="Reset password" /></div></div>;
+  const [message, setMessage] = useState("");
+  const submit = async (event) => { event.preventDefault(); try { await authApi.requestReset({ email }); setMessage("If this account exists, a reset link has been requested."); } catch (caught) { setMessage(caught.message); } };
+  return <form onSubmit={submit} className="p-5 sm:p-7"><div className="rounded-2xl border border-border bg-foreground/[.035] p-5"><p className="text-sm leading-6 text-muted">Send a secure password reset link to your email.</p><p className="mt-4 font-bold">{email}</p></div>{message && <p role="status" className="mt-3 text-sm">{message}</p>}<div className="mt-5"><ModalActions onClose={onClose} submit="Reset password" /></div></form>;
 }
 
 function PasswordField({ id, label, ...props }) { return <label className="grid gap-2 text-sm font-bold" htmlFor={id}>{label}<PasswordInput id={id} name={id} {...props} required /></label>; }

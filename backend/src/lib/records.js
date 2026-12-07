@@ -1,0 +1,80 @@
+import { prisma } from "./db";
+
+const status = (value) => value === "Published" ? "PUBLISHED" : "DRAFT";
+const displayStatus = (value) => value === "PUBLISHED" ? "Published" : "Draft";
+const uniqueSlug = (value) => String(value || crypto.randomUUID()).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "").slice(0, 150) || crypto.randomUUID();
+const courseView = (row) => ({ id: row.slug, _recordId: row.id, title: row.title, status: displayStatus(row.status), image: row.imageUrl || "", lessons: row._count?.lessons ?? 0 });
+const lessonView = (row) => ({ id: `${row.course.slug}/${row.slug}`, _recordId: row.id, title: row.title, course: row.course.title, courseId: row.course.slug, order: row.sortOrder + 1, status: displayStatus(row.status), image: row.imageUrl || "", contentSteps: row.steps.map((step) => ({ title: step.title, body: step.body })), steps: row.steps.length, quizzes: row._count?.quizzes ?? 0 });
+const quizView = (row) => ({ id: `${row.lesson.course.slug}/${row.lesson.slug}/${row.slug}`, _recordId: row.id, title: row.title, course: row.lesson.course.title, courseId: row.lesson.course.slug, lesson: row.lesson.title, lessonId: row.lesson.slug, passingScore: row.passingScore, status: displayStatus(row.status), questions: row.questions.length, questionsData: row.questions.map((question) => ({ id: question.id, type: question.type, prompt: question.prompt, options: question.options.map((option) => option.text), answer: question.options.findIndex((option) => option.isCorrect), explanation: question.explanation })) });
+const studentView = (row) => ({ id: row.id, _recordId: row.id, name: row.name, email: row.email, status: row.status === "ACTIVE" ? "Active" : "Suspended", lastActive: row.lastActiveAt?.toISOString() || "—", completedLessons: row.progress.length, averageScore: row.attempts.length ? Math.round(row.attempts.reduce((sum, attempt) => sum + attempt.score, 0) / row.attempts.length) : null, avatarUrl: row.avatarUrl });
+const quizInclude = { questions: { orderBy: { sortOrder: "asc" }, include: { options: { orderBy: { sortOrder: "asc" } } } }, lesson: { include: { course: true } } };
+const lessonInclude = { course: true, steps: { orderBy: { sortOrder: "asc" } }, _count: { select: { quizzes: true } } };
+
+export async function listRecords(kind) {
+  if (kind === "courses") return (await prisma.course.findMany({ orderBy: { sortOrder: "asc" }, include: { _count: { select: { lessons: true } } } })).map(courseView);
+  if (kind === "content") return (await prisma.lesson.findMany({ orderBy: [{ course: { title: "asc" } }, { sortOrder: "asc" }], include: lessonInclude })).map(lessonView);
+  if (kind === "quizzes") return (await prisma.quiz.findMany({ include: quizInclude })).map(quizView);
+  if (kind === "students") return (await prisma.user.findMany({ where: { role: "STUDENT" }, include: { progress: { where: { completedAt: { not: null } } }, attempts: { select: { score: true } } }, orderBy: { createdAt: "desc" } })).map(studentView);
+  return null;
+}
+
+async function courseId(value) { return (await prisma.course.findUnique({ where: { slug: value } }))?.id; }
+async function lessonId(value) { return (await prisma.lesson.findUnique({ where: { id: value } }))?.id; }
+
+export async function createRecord(kind, values) {
+  if (kind === "courses") {
+    const row = await prisma.course.create({ data: { slug: uniqueSlug(values.id || values.title), title: values.title.trim(), description: values.description || "", imageUrl: values.image || null, status: status(values.status), sortOrder: await prisma.course.count() }, include: { _count: { select: { lessons: true } } } }); return courseView(row);
+  }
+  if (kind === "content") {
+    const parent = await courseId(values.courseId);
+    if (!parent) throw new Error("Choose a course.");
+    const row = await prisma.lesson.create({ data: { courseId: parent, slug: uniqueSlug(values.id?.split("/").at(-1) || values.title), title: values.title.trim(), imageUrl: values.image || null, status: status(values.status), sortOrder: (await prisma.lesson.count({ where: { courseId: parent } })), steps: { create: (values.contentSteps || []).map((step, sortOrder) => ({ title: step.title, body: step.body || "", sortOrder })) } }, include: lessonInclude }); return lessonView(row);
+  }
+  if (kind === "students") {
+    const row = await prisma.user.create({ data: { name: values.name.trim(), email: values.email.trim().toLowerCase(), status: values.status === "Suspended" ? "SUSPENDED" : "ACTIVE", profile: { create: {} } }, include: { progress: true, attempts: true } }); return studentView(row);
+  }
+  throw new Error("Unsupported record type.");
+}
+
+export async function updateRecord(kind, id, values) {
+  if (kind === "courses") return courseView(await prisma.course.update({ where: { id }, data: { title: values.title?.trim(), description: values.description, imageUrl: values.image, status: values.status ? status(values.status) : undefined }, include: { _count: { select: { lessons: true } } } }));
+  if (kind === "content") {
+    const parent = values.courseId ? await courseId(values.courseId) : undefined;
+    const row = await prisma.$transaction(async (tx) => {
+      if (Array.isArray(values.contentSteps)) { await tx.lessonStep.deleteMany({ where: { lessonId: id } }); }
+      return tx.lesson.update({ where: { id }, data: { title: values.title?.trim(), courseId: parent, imageUrl: values.image, status: values.status ? status(values.status) : undefined, sortOrder: values.order ? values.order - 1 : undefined, ...(Array.isArray(values.contentSteps) ? { steps: { create: values.contentSteps.map((step, sortOrder) => ({ title: step.title, body: step.body || "", sortOrder })) } } : {}) }, include: lessonInclude });
+    }); return lessonView(row);
+  }
+  if (kind === "students") return studentView(await prisma.user.update({ where: { id }, data: { name: values.name?.trim(), email: values.email?.trim().toLowerCase(), status: values.status ? values.status === "Suspended" ? "SUSPENDED" : "ACTIVE" : undefined }, include: { progress: { where: { completedAt: { not: null } } }, attempts: true } }));
+  throw new Error("Unsupported record type.");
+}
+
+export async function deleteRecord(kind, id) {
+  if (kind === "courses") { if (await prisma.lesson.count({ where: { courseId: id } })) throw new Error("Move or delete this course's lessons first."); await prisma.course.delete({ where: { id } }); }
+  else if (kind === "content") await prisma.lesson.delete({ where: { id } });
+  else if (kind === "students") await prisma.user.delete({ where: { id, role: "STUDENT" } });
+  else throw new Error("Unsupported record type.");
+}
+
+export async function replaceLessonQuizzes(lessonRecordId, quizzes) {
+  const lesson = await prisma.lesson.findUnique({ where: { id: lessonRecordId }, include: { quizzes: true } });
+  if (!lesson) throw new Error("Lesson not found.");
+  await prisma.$transaction(async (tx) => {
+    const kept = [];
+    for (const [sortOrder, source] of quizzes.entries()) {
+      const slug = source.id?.split("/").at(-1) || uniqueSlug(source.title);
+      const existing = lesson.quizzes.find((item) => item.slug === slug);
+      const quiz = existing
+        ? await tx.quiz.update({ where: { id: existing.id }, data: { title: source.title, status: status(source.status), passingScore: Number(source.passingScore) || 80, sortOrder } })
+        : await tx.quiz.create({ data: { lessonId: lesson.id, slug, title: source.title, status: status(source.status), passingScore: Number(source.passingScore) || 80, sortOrder } });
+      kept.push(quiz.id);
+      if (Array.isArray(source.questions)) {
+        await tx.quizQuestion.deleteMany({ where: { quizId: quiz.id } });
+        for (const [index, question] of source.questions.entries()) {
+          await tx.quizQuestion.create({ data: { quizId: quiz.id, type: question.type || "Multiple choice", prompt: question.prompt, explanation: question.explanation || null, sortOrder: index, options: { create: (question.options || []).map((text, optionIndex) => ({ text, isCorrect: optionIndex === question.answer, sortOrder: optionIndex })) } } });
+        }
+      }
+    }
+    await tx.quiz.deleteMany({ where: { lessonId: lesson.id, id: { notIn: kept } } });
+  });
+}

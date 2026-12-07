@@ -1,19 +1,9 @@
-const storageKey = "admin-course-image-library-v1";
+import { mediaApi } from "@/services/api";
 export const mediaChangeEvent = "admin-media-library-change";
-
-export function readMedia() {
-  try {
-    const value = JSON.parse(localStorage.getItem(storageKey));
-    return Array.isArray(value) ? value.filter((item) => typeof item?.id === "string" && typeof item?.url === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-export function writeMedia(items) {
-  localStorage.setItem(storageKey, JSON.stringify(items));
-  window.dispatchEvent(new Event(mediaChangeEvent));
-}
+let media = [];
+function notify() { window.dispatchEvent(new Event(mediaChangeEvent)); }
+export function readMedia() { return media; }
+export async function loadMedia() { const result = await mediaApi.list(); media = result.items; notify(); return media; }
 
 export function mediaType(file) {
   if (file.type.startsWith("image/")) return "image";
@@ -55,17 +45,13 @@ export async function addMedia(file, { preserveOriginal = false } = {}) {
   if (!type) throw new Error("Choose an image, video, audio, or PDF file.");
   if (file.size > 8 * 1024 * 1024) throw new Error("Choose a file smaller than 8 MB.");
   const url = type === "image" && !preserveOriginal ? await optimizeImage(file) : await asDataUrl(file);
-  const item = { id: crypto.randomUUID(), name: file.name, url, type, size: file.size };
-  try {
-    writeMedia([item, ...readMedia()]);
-  } catch {
-    throw new Error("Browser storage is full. Remove some media and try again.");
-  }
+  const { item } = await mediaApi.add({ name: file.name, url, type, size: file.size });
+  media = [item, ...media]; notify();
   return item;
 }
 
-export function removeMedia(ids) {
-  writeMedia(readMedia().filter((item) => !ids.includes(item.id)));
+export async function removeMedia(ids) {
+  await mediaApi.remove(ids); media = media.filter((item) => !ids.includes(item.id)); notify();
 }
 
 export function formatMediaSize(size) {

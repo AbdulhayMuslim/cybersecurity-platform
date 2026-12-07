@@ -9,6 +9,7 @@ import ThemeSwitcher, { headerIconButton } from "@/components/shared/ThemeSwitch
 import AdminToaster from "@/components/admin/records/AdminToaster";
 import { lockPageScroll } from "@/components/shared/lockPageScroll";
 import { useAdminProfileAvatar } from "@/data/adminProfileAvatar";
+import { signOut, useDashboardAuth } from "@/hooks/useDashboardAuth";
 
 const navigation = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -37,6 +38,7 @@ function getSidebarCollapsed() {
 
 export default function AdminShell({ children }) {
   const avatar = useAdminProfileAvatar();
+  const ready = useDashboardAuth("ADMIN");
   const pathname = usePathname();
   const normalized = pathname.replace(/\/+$/, "") || "/";
   const [menuOpen, setMenuOpen] = useState(false);
@@ -61,9 +63,10 @@ export default function AdminShell({ children }) {
         return <Link key={href} href={href} onClick={() => setMenuOpen(false)} aria-current={active ? "page" : undefined} title={sidebarCollapsed ? label : undefined} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${sidebarCollapsed ? "lg:justify-center lg:px-0" : ""} ${active ? "bg-brand-primary text-white shadow-[0_8px_24px_rgb(243_128_34_/.2)]" : "text-muted hover:bg-brand-primary/10 hover:text-foreground"}`}><Icon size={19} className="shrink-0" /><span className={sidebarCollapsed ? "lg:sr-only" : ""}>{label}</span></Link>;
       })}</div>
     </nav>
-    <div className="border-t border-border p-3"><Link href="/login" title={sidebarCollapsed ? "Sign out" : undefined} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted hover:bg-red-500/10 hover:text-red-500 dark:hover:bg-red-400/20 dark:hover:text-red-300 ${sidebarCollapsed ? "lg:justify-center lg:px-0" : ""}`}><LogOut size={19} className="shrink-0" /><span className={sidebarCollapsed ? "lg:sr-only" : ""}>Sign out</span></Link></div>
+    <div className="border-t border-border p-3"><Link href="/login" onClick={signOut} title={sidebarCollapsed ? "Sign out" : undefined} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted hover:bg-red-500/10 hover:text-red-500 dark:hover:bg-red-400/20 dark:hover:text-red-300 ${sidebarCollapsed ? "lg:justify-center lg:px-0" : ""}`}><LogOut size={19} className="shrink-0" /><span className={sidebarCollapsed ? "lg:sr-only" : ""}>Sign out</span></Link></div>
   </div>;
 
+  if (!ready) return null;
   return <div className="min-h-svh bg-background text-foreground">
     <AdminToaster />
     <aside className={`fixed inset-y-0 left-0 z-40 hidden w-64 overflow-hidden border-r border-border bg-gray-100 transition-[width] duration-300 dark:bg-gray-800 lg:block ${sidebarCollapsed ? "lg:w-16" : ""}`}>{sidebar}</aside>

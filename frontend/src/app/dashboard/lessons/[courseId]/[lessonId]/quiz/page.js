@@ -1,11 +1,11 @@
-import { notFound, redirect } from "next/navigation";
-import { courses, getLesson } from "@/data/studentLearning";
-
-export function generateStaticParams() { return courses.flatMap((course) => course.lessons.map((lesson) => ({ courseId: course.id, lessonId: lesson.id }))); }
-
-export default async function QuizPage({ params }) {
-  const { courseId, lessonId } = await params;
+"use client";
+import { useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { getLesson } from "@/data/studentLearning";
+export default function QuizPage() {
+  const { courseId, lessonId } = useParams();
+  const router = useRouter();
   const quizId = getLesson(courseId, lessonId)?.quizzes[0]?.id;
-  if (!quizId) notFound();
-  redirect(`/dashboard/lessons/${courseId}/${lessonId}/quiz/${quizId}`);
+  useEffect(() => { if (quizId) router.replace(`/dashboard/lessons/${courseId}/${lessonId}/quiz/${quizId}`); }, [courseId, lessonId, quizId, router]);
+  return null;
 }

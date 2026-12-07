@@ -1,0 +1,1885 @@
+{
+  "courses": [
+    {
+      "id": "password-account-safety",
+      "title": "Password & Account Safety",
+      "shortTitle": "Account Safety",
+      "description": "Build stronger login habits and know how to recover an account safely.",
+      "icon": "lock",
+      "color": "blue",
+      "progress": 100,
+      "mastery": 94,
+      "completedLessons": 4,
+      "quizScore": 92,
+      "lessons": [
+        {
+          "id": "strong-passwords",
+          "title": "Strong passwords",
+          "description": "Create passwords that are difficult to guess and easy for you to manage.",
+          "status": "complete",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "Strong passwords check",
+              "passingScore": 80,
+              "courseTitle": "Password & Account Safety",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "Which password habit is safer?",
+                  "options": [
+                    "Use a long, unique password for each account",
+                    "Reuse one complex password everywhere",
+                    "Add 123 to an old password"
+                  ],
+                  "answer": 0,
+                  "explanation": "Unique passwords stop one leaked account from putting your other accounts at risk."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “Strong passwords”?",
+                  "options": [
+                    "One vault, many unique passwords",
+                    "Length beats clever substitutions",
+                    "A second check adds protection",
+                    "Prepare a trusted way back in"
+                  ],
+                  "answer": 1,
+                  "explanation": "A long, unique passphrase is harder to guess than a short password with a few symbols."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “Strong passwords”?",
+                  "options": [
+                    "Protect the vault with a strong master password and a second sign-in step.",
+                    "Never share a sign-in code with someone who asks for it.",
+                    "Four unrelated words can be memorable and strong.",
+                    "Keep recovery details current and use the service’s official help page."
+                  ],
+                  "answer": 2,
+                  "explanation": "Four unrelated words can be memorable and strong."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “Strong passwords”?",
+                  "options": [
+                    "A password manager creates and remembers a different password for each site.",
+                    "After a password, an authenticator or security key helps prove it is really you.",
+                    "Recovery methods help you regain access if you lose a password or device.",
+                    "A long, unique passphrase is harder to guess than a short password with a few symbols."
+                  ],
+                  "answer": 3,
+                  "explanation": "A long, unique passphrase is harder to guess than a short password with a few symbols."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “Strong passwords” lesson help you understand?",
+                  "options": [
+                    "Unique passwords stop one leaked account from putting your other accounts at risk.",
+                    "A mismatched address can be a warning that the page is not the one you expected.",
+                    "Sign-in codes are for your own login, not for someone else.",
+                    "The official recovery route helps you avoid giving details to an impersonator."
+                  ],
+                  "answer": 0,
+                  "explanation": "Unique passwords stop one leaked account from putting your other accounts at risk."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Length beats clever substitutions",
+            "example": "A long, unique passphrase is harder to guess than a short password with a few symbols.",
+            "cue": "Four unrelated words can be memorable and strong.",
+            "question": "Which password habit is safer?",
+            "options": [
+              "Use a long, unique password for each account",
+              "Reuse one complex password everywhere",
+              "Add 123 to an old password"
+            ],
+            "answer": 0,
+            "feedback": "Unique passwords stop one leaked account from putting your other accounts at risk."
+          }
+        },
+        {
+          "id": "password-managers",
+          "title": "Password managers",
+          "description": "See how a password manager stores unique passwords safely.",
+          "status": "complete",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "Password managers check",
+              "passingScore": 80,
+              "courseTitle": "Password & Account Safety",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "What should you do when a password manager will not fill a login?",
+                  "options": [
+                    "Check the website address",
+                    "Type the password anyway",
+                    "Turn off the manager"
+                  ],
+                  "answer": 0,
+                  "explanation": "A mismatched address can be a warning that the page is not the one you expected."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “Password managers”?",
+                  "options": [
+                    "Length beats clever substitutions",
+                    "A second check adds protection",
+                    "One vault, many unique passwords",
+                    "Prepare a trusted way back in"
+                  ],
+                  "answer": 2,
+                  "explanation": "A password manager creates and remembers a different password for each site."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “Password managers”?",
+                  "options": [
+                    "Four unrelated words can be memorable and strong.",
+                    "Never share a sign-in code with someone who asks for it.",
+                    "Keep recovery details current and use the service’s official help page.",
+                    "Protect the vault with a strong master password and a second sign-in step."
+                  ],
+                  "answer": 3,
+                  "explanation": "Protect the vault with a strong master password and a second sign-in step."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “Password managers”?",
+                  "options": [
+                    "A password manager creates and remembers a different password for each site.",
+                    "A long, unique passphrase is harder to guess than a short password with a few symbols.",
+                    "After a password, an authenticator or security key helps prove it is really you.",
+                    "Recovery methods help you regain access if you lose a password or device."
+                  ],
+                  "answer": 0,
+                  "explanation": "A password manager creates and remembers a different password for each site."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “Password managers” lesson help you understand?",
+                  "options": [
+                    "Unique passwords stop one leaked account from putting your other accounts at risk.",
+                    "A mismatched address can be a warning that the page is not the one you expected.",
+                    "Sign-in codes are for your own login, not for someone else.",
+                    "The official recovery route helps you avoid giving details to an impersonator."
+                  ],
+                  "answer": 1,
+                  "explanation": "A mismatched address can be a warning that the page is not the one you expected."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "One vault, many unique passwords",
+            "example": "A password manager creates and remembers a different password for each site.",
+            "cue": "Protect the vault with a strong master password and a second sign-in step.",
+            "question": "What should you do when a password manager will not fill a login?",
+            "options": [
+              "Check the website address",
+              "Type the password anyway",
+              "Turn off the manager"
+            ],
+            "answer": 0,
+            "feedback": "A mismatched address can be a warning that the page is not the one you expected."
+          }
+        },
+        {
+          "id": "multi-factor-authentication",
+          "title": "Multi-factor authentication",
+          "description": "Add a second check that protects your account if a password leaks.",
+          "status": "complete",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "Multi-factor authentication check",
+              "passingScore": 80,
+              "courseTitle": "Password & Account Safety",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "Someone asks you to read them your sign-in code. What now?",
+                  "options": [
+                    "Keep the code private",
+                    "Send it if they know your name",
+                    "Post it in a group chat"
+                  ],
+                  "answer": 0,
+                  "explanation": "Sign-in codes are for your own login, not for someone else."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “Multi-factor authentication”?",
+                  "options": [
+                    "Length beats clever substitutions",
+                    "One vault, many unique passwords",
+                    "Prepare a trusted way back in",
+                    "A second check adds protection"
+                  ],
+                  "answer": 3,
+                  "explanation": "After a password, an authenticator or security key helps prove it is really you."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “Multi-factor authentication”?",
+                  "options": [
+                    "Never share a sign-in code with someone who asks for it.",
+                    "Four unrelated words can be memorable and strong.",
+                    "Protect the vault with a strong master password and a second sign-in step.",
+                    "Keep recovery details current and use the service’s official help page."
+                  ],
+                  "answer": 0,
+                  "explanation": "Never share a sign-in code with someone who asks for it."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “Multi-factor authentication”?",
+                  "options": [
+                    "A long, unique passphrase is harder to guess than a short password with a few symbols.",
+                    "After a password, an authenticator or security key helps prove it is really you.",
+                    "A password manager creates and remembers a different password for each site.",
+                    "Recovery methods help you regain access if you lose a password or device."
+                  ],
+                  "answer": 1,
+                  "explanation": "After a password, an authenticator or security key helps prove it is really you."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “Multi-factor authentication” lesson help you understand?",
+                  "options": [
+                    "Unique passwords stop one leaked account from putting your other accounts at risk.",
+                    "A mismatched address can be a warning that the page is not the one you expected.",
+                    "Sign-in codes are for your own login, not for someone else.",
+                    "The official recovery route helps you avoid giving details to an impersonator."
+                  ],
+                  "answer": 2,
+                  "explanation": "Sign-in codes are for your own login, not for someone else."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "A second check adds protection",
+            "example": "After a password, an authenticator or security key helps prove it is really you.",
+            "cue": "Never share a sign-in code with someone who asks for it.",
+            "question": "Someone asks you to read them your sign-in code. What now?",
+            "options": [
+              "Keep the code private",
+              "Send it if they know your name",
+              "Post it in a group chat"
+            ],
+            "answer": 0,
+            "feedback": "Sign-in codes are for your own login, not for someone else."
+          }
+        },
+        {
+          "id": "account-recovery",
+          "title": "Account recovery",
+          "description": "Recover access without giving personal details to the wrong person.",
+          "status": "complete",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "Account recovery check",
+              "passingScore": 80,
+              "courseTitle": "Password & Account Safety",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "You cannot access your account. Where should you start?",
+                  "options": [
+                    "The official recovery page",
+                    "A stranger offering help in a message",
+                    "A link from an unknown email"
+                  ],
+                  "answer": 0,
+                  "explanation": "The official recovery route helps you avoid giving details to an impersonator."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “Account recovery”?",
+                  "options": [
+                    "Prepare a trusted way back in",
+                    "Length beats clever substitutions",
+                    "One vault, many unique passwords",
+                    "A second check adds protection"
+                  ],
+                  "answer": 0,
+                  "explanation": "Recovery methods help you regain access if you lose a password or device."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “Account recovery”?",
+                  "options": [
+                    "Four unrelated words can be memorable and strong.",
+                    "Keep recovery details current and use the service’s official help page.",
+                    "Protect the vault with a strong master password and a second sign-in step.",
+                    "Never share a sign-in code with someone who asks for it."
+                  ],
+                  "answer": 1,
+                  "explanation": "Keep recovery details current and use the service’s official help page."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “Account recovery”?",
+                  "options": [
+                    "A long, unique passphrase is harder to guess than a short password with a few symbols.",
+                    "A password manager creates and remembers a different password for each site.",
+                    "Recovery methods help you regain access if you lose a password or device.",
+                    "After a password, an authenticator or security key helps prove it is really you."
+                  ],
+                  "answer": 2,
+                  "explanation": "Recovery methods help you regain access if you lose a password or device."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “Account recovery” lesson help you understand?",
+                  "options": [
+                    "Unique passwords stop one leaked account from putting your other accounts at risk.",
+                    "A mismatched address can be a warning that the page is not the one you expected.",
+                    "Sign-in codes are for your own login, not for someone else.",
+                    "The official recovery route helps you avoid giving details to an impersonator."
+                  ],
+                  "answer": 3,
+                  "explanation": "The official recovery route helps you avoid giving details to an impersonator."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Prepare a trusted way back in",
+            "example": "Recovery methods help you regain access if you lose a password or device.",
+            "cue": "Keep recovery details current and use the service’s official help page.",
+            "question": "You cannot access your account. Where should you start?",
+            "options": [
+              "The official recovery page",
+              "A stranger offering help in a message",
+              "A link from an unknown email"
+            ],
+            "answer": 0,
+            "feedback": "The official recovery route helps you avoid giving details to an impersonator."
+          }
+        }
+      ]
+    },
+    {
+      "id": "phishing-social-engineering",
+      "title": "Phishing & Social Engineering",
+      "shortTitle": "Spotting Phishing",
+      "description": "Recognize suspicious messages, fake login pages, pressure tactics, and impersonation.",
+      "icon": "target",
+      "color": "violet",
+      "progress": 50,
+      "mastery": 78,
+      "completedLessons": 2,
+      "quizScore": 84,
+      "lessons": [
+        {
+          "id": "suspicious-emails",
+          "title": "Suspicious emails",
+          "description": "Inspect the sender, request, links, and tone before you respond.",
+          "status": "complete",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "Suspicious emails check",
+              "passingScore": 80,
+              "courseTitle": "Phishing & Social Engineering",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "An email asks for your password. What should you do?",
+                  "options": [
+                    "Use a trusted route to verify the request",
+                    "Reply with the password",
+                    "Open its link immediately"
+                  ],
+                  "answer": 0,
+                  "explanation": "A legitimate helper should not need your password by email."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “Suspicious emails”?",
+                  "options": [
+                    "Urgency is a warning sign",
+                    "Pause before you respond",
+                    "Look beyond the logo",
+                    "Verify the person, not just the name"
+                  ],
+                  "answer": 1,
+                  "explanation": "A message can copy a familiar name while coming from an unexpected address."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “Suspicious emails”?",
+                  "options": [
+                    "Take a breath and check the claim through a known channel.",
+                    "Read the full address before entering a password.",
+                    "Check the sender, the request, and where any link leads.",
+                    "Contact them through a number or app you already trust."
+                  ],
+                  "answer": 2,
+                  "explanation": "Check the sender, the request, and where any link leads."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “Suspicious emails”?",
+                  "options": [
+                    "Scams often claim that you must act right now or lose an account or prize.",
+                    "A copied page can have familiar colors while its web address has an extra word or misspelling.",
+                    "Someone can pretend to be a friend, teacher, or support worker in a message.",
+                    "A message can copy a familiar name while coming from an unexpected address."
+                  ],
+                  "answer": 3,
+                  "explanation": "A message can copy a familiar name while coming from an unexpected address."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “Suspicious emails” lesson help you understand?",
+                  "options": [
+                    "A legitimate helper should not need your password by email.",
+                    "Checking independently breaks the pressure tactic.",
+                    "The address is a stronger clue than a copied logo.",
+                    "A familiar name and photo can be copied."
+                  ],
+                  "answer": 0,
+                  "explanation": "A legitimate helper should not need your password by email."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Pause before you respond",
+            "example": "A message can copy a familiar name while coming from an unexpected address.",
+            "cue": "Check the sender, the request, and where any link leads.",
+            "question": "An email asks for your password. What should you do?",
+            "options": [
+              "Use a trusted route to verify the request",
+              "Reply with the password",
+              "Open its link immediately"
+            ],
+            "answer": 0,
+            "feedback": "A legitimate helper should not need your password by email."
+          }
+        },
+        {
+          "id": "urgent-messages",
+          "title": "Urgent messages and scams",
+          "description": "Slow down when a message tries to create fear or urgency.",
+          "status": "complete",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "Urgent messages and scams check",
+              "passingScore": 80,
+              "courseTitle": "Phishing & Social Engineering",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "A text says your account closes in ten minutes. What first?",
+                  "options": [
+                    "Check through the official app or site",
+                    "Tap the text link",
+                    "Send your code to the sender"
+                  ],
+                  "answer": 0,
+                  "explanation": "Checking independently breaks the pressure tactic."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “Urgent messages and scams”?",
+                  "options": [
+                    "Pause before you respond",
+                    "Look beyond the logo",
+                    "Urgency is a warning sign",
+                    "Verify the person, not just the name"
+                  ],
+                  "answer": 2,
+                  "explanation": "Scams often claim that you must act right now or lose an account or prize."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “Urgent messages and scams”?",
+                  "options": [
+                    "Check the sender, the request, and where any link leads.",
+                    "Read the full address before entering a password.",
+                    "Contact them through a number or app you already trust.",
+                    "Take a breath and check the claim through a known channel."
+                  ],
+                  "answer": 3,
+                  "explanation": "Take a breath and check the claim through a known channel."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “Urgent messages and scams”?",
+                  "options": [
+                    "Scams often claim that you must act right now or lose an account or prize.",
+                    "A message can copy a familiar name while coming from an unexpected address.",
+                    "A copied page can have familiar colors while its web address has an extra word or misspelling.",
+                    "Someone can pretend to be a friend, teacher, or support worker in a message."
+                  ],
+                  "answer": 0,
+                  "explanation": "Scams often claim that you must act right now or lose an account or prize."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “Urgent messages and scams” lesson help you understand?",
+                  "options": [
+                    "A legitimate helper should not need your password by email.",
+                    "Checking independently breaks the pressure tactic.",
+                    "The address is a stronger clue than a copied logo.",
+                    "A familiar name and photo can be copied."
+                  ],
+                  "answer": 1,
+                  "explanation": "Checking independently breaks the pressure tactic."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Urgency is a warning sign",
+            "example": "Scams often claim that you must act right now or lose an account or prize.",
+            "cue": "Take a breath and check the claim through a known channel.",
+            "question": "A text says your account closes in ten minutes. What first?",
+            "options": [
+              "Check through the official app or site",
+              "Tap the text link",
+              "Send your code to the sender"
+            ],
+            "answer": 0,
+            "feedback": "Checking independently breaks the pressure tactic."
+          }
+        },
+        {
+          "id": "fake-login-pages",
+          "title": "Spot the fake login page",
+          "description": "Compare web addresses and page details before entering a password.",
+          "status": "current",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "Spot the fake login page check",
+              "passingScore": 80,
+              "courseTitle": "Phishing & Social Engineering",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "A login page looks familiar but its address is misspelled. What now?",
+                  "options": [
+                    "Leave and open the official site yourself",
+                    "Sign in because the logo matches",
+                    "Ignore the address"
+                  ],
+                  "answer": 0,
+                  "explanation": "The address is a stronger clue than a copied logo."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “Spot the fake login page”?",
+                  "options": [
+                    "Pause before you respond",
+                    "Urgency is a warning sign",
+                    "Verify the person, not just the name",
+                    "Look beyond the logo"
+                  ],
+                  "answer": 3,
+                  "explanation": "A copied page can have familiar colors while its web address has an extra word or misspelling."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “Spot the fake login page”?",
+                  "options": [
+                    "Read the full address before entering a password.",
+                    "Check the sender, the request, and where any link leads.",
+                    "Take a breath and check the claim through a known channel.",
+                    "Contact them through a number or app you already trust."
+                  ],
+                  "answer": 0,
+                  "explanation": "Read the full address before entering a password."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “Spot the fake login page”?",
+                  "options": [
+                    "A message can copy a familiar name while coming from an unexpected address.",
+                    "A copied page can have familiar colors while its web address has an extra word or misspelling.",
+                    "Scams often claim that you must act right now or lose an account or prize.",
+                    "Someone can pretend to be a friend, teacher, or support worker in a message."
+                  ],
+                  "answer": 1,
+                  "explanation": "A copied page can have familiar colors while its web address has an extra word or misspelling."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “Spot the fake login page” lesson help you understand?",
+                  "options": [
+                    "A legitimate helper should not need your password by email.",
+                    "Checking independently breaks the pressure tactic.",
+                    "The address is a stronger clue than a copied logo.",
+                    "A familiar name and photo can be copied."
+                  ],
+                  "answer": 2,
+                  "explanation": "The address is a stronger clue than a copied logo."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Look beyond the logo",
+            "example": "A copied page can have familiar colors while its web address has an extra word or misspelling.",
+            "cue": "Read the full address before entering a password.",
+            "question": "A login page looks familiar but its address is misspelled. What now?",
+            "options": [
+              "Leave and open the official site yourself",
+              "Sign in because the logo matches",
+              "Ignore the address"
+            ],
+            "answer": 0,
+            "feedback": "The address is a stronger clue than a copied logo."
+          }
+        },
+        {
+          "id": "impersonation-tactics",
+          "title": "Impersonation tactics",
+          "description": "Check identities when someone pretends to be a teacher, friend, or company.",
+          "status": "locked",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "Impersonation tactics check",
+              "passingScore": 80,
+              "courseTitle": "Phishing & Social Engineering",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "A “teacher” asks for your account code in a new chat. What first?",
+                  "options": [
+                    "Verify through your usual school channel",
+                    "Send the code",
+                    "Trust the profile photo"
+                  ],
+                  "answer": 0,
+                  "explanation": "A familiar name and photo can be copied."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “Impersonation tactics”?",
+                  "options": [
+                    "Verify the person, not just the name",
+                    "Pause before you respond",
+                    "Urgency is a warning sign",
+                    "Look beyond the logo"
+                  ],
+                  "answer": 0,
+                  "explanation": "Someone can pretend to be a friend, teacher, or support worker in a message."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “Impersonation tactics”?",
+                  "options": [
+                    "Check the sender, the request, and where any link leads.",
+                    "Contact them through a number or app you already trust.",
+                    "Take a breath and check the claim through a known channel.",
+                    "Read the full address before entering a password."
+                  ],
+                  "answer": 1,
+                  "explanation": "Contact them through a number or app you already trust."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “Impersonation tactics”?",
+                  "options": [
+                    "A message can copy a familiar name while coming from an unexpected address.",
+                    "Scams often claim that you must act right now or lose an account or prize.",
+                    "Someone can pretend to be a friend, teacher, or support worker in a message.",
+                    "A copied page can have familiar colors while its web address has an extra word or misspelling."
+                  ],
+                  "answer": 2,
+                  "explanation": "Someone can pretend to be a friend, teacher, or support worker in a message."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “Impersonation tactics” lesson help you understand?",
+                  "options": [
+                    "A legitimate helper should not need your password by email.",
+                    "Checking independently breaks the pressure tactic.",
+                    "The address is a stronger clue than a copied logo.",
+                    "A familiar name and photo can be copied."
+                  ],
+                  "answer": 3,
+                  "explanation": "A familiar name and photo can be copied."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Verify the person, not just the name",
+            "example": "Someone can pretend to be a friend, teacher, or support worker in a message.",
+            "cue": "Contact them through a number or app you already trust.",
+            "question": "A “teacher” asks for your account code in a new chat. What first?",
+            "options": [
+              "Verify through your usual school channel",
+              "Send the code",
+              "Trust the profile photo"
+            ],
+            "answer": 0,
+            "feedback": "A familiar name and photo can be copied."
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe-browsing-downloads",
+      "title": "Safe Browsing & Downloads",
+      "shortTitle": "Safe Browsing",
+      "description": "Make safer choices around websites, downloads, browser warnings, and public Wi-Fi.",
+      "icon": "globe",
+      "color": "green",
+      "progress": 25,
+      "mastery": 68,
+      "completedLessons": 1,
+      "quizScore": 76,
+      "lessons": [
+        {
+          "id": "trustworthy-websites",
+          "title": "Trustworthy websites",
+          "description": "Use several clues to decide whether a website deserves your trust.",
+          "status": "complete",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "Trustworthy websites check",
+              "passingScore": 80,
+              "courseTitle": "Safe Browsing & Downloads",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "Which is the strongest sign you are on the intended site?",
+                  "options": [
+                    "The exact official address",
+                    "A padlock alone",
+                    "A colorful logo"
+                  ],
+                  "answer": 0,
+                  "explanation": "The exact address helps you tell the real site from a lookalike."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “Trustworthy websites”?",
+                  "options": [
+                    "Preview before opening",
+                    "Use several clues together",
+                    "Warnings deserve a pause",
+                    "Shared networks need care"
+                  ],
+                  "answer": 1,
+                  "explanation": "Look at the exact address, browser warnings, and whether you reached the site intentionally."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “Trustworthy websites”?",
+                  "options": [
+                    "On a computer, hover to inspect; on a phone, press and hold carefully.",
+                    "Download from official sources and ask for help if unsure.",
+                    "A padlock alone does not prove a site is trustworthy.",
+                    "Confirm the network name and avoid sensitive tasks on unfamiliar networks."
+                  ],
+                  "answer": 2,
+                  "explanation": "A padlock alone does not prove a site is trustworthy."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “Trustworthy websites”?",
+                  "options": [
+                    "Link text can say one thing while the destination goes somewhere else.",
+                    "A browser may warn that a file is unusual or could be harmful.",
+                    "A public network can be convenient, but its name alone does not prove who runs it.",
+                    "Look at the exact address, browser warnings, and whether you reached the site intentionally."
+                  ],
+                  "answer": 3,
+                  "explanation": "Look at the exact address, browser warnings, and whether you reached the site intentionally."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “Trustworthy websites” lesson help you understand?",
+                  "options": [
+                    "The exact address helps you tell the real site from a lookalike.",
+                    "An unrelated destination is a reason to stop and verify.",
+                    "Stopping gives you time to check whether the file is needed and safe.",
+                    "Confirming the network helps avoid a lookalike hotspot."
+                  ],
+                  "answer": 0,
+                  "explanation": "The exact address helps you tell the real site from a lookalike."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Use several clues together",
+            "example": "Look at the exact address, browser warnings, and whether you reached the site intentionally.",
+            "cue": "A padlock alone does not prove a site is trustworthy.",
+            "question": "Which is the strongest sign you are on the intended site?",
+            "options": [
+              "The exact official address",
+              "A padlock alone",
+              "A colorful logo"
+            ],
+            "answer": 0,
+            "feedback": "The exact address helps you tell the real site from a lookalike."
+          }
+        },
+        {
+          "id": "unsafe-links",
+          "title": "Unsafe links",
+          "description": "Preview and inspect links before opening them.",
+          "status": "available",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "Unsafe links check",
+              "passingScore": 80,
+              "courseTitle": "Safe Browsing & Downloads",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "A link’s destination looks unrelated to its label. What now?",
+                  "options": [
+                    "Do not open it; use a trusted route",
+                    "Open it to see what happens",
+                    "Forward it to a friend"
+                  ],
+                  "answer": 0,
+                  "explanation": "An unrelated destination is a reason to stop and verify."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “Unsafe links”?",
+                  "options": [
+                    "Use several clues together",
+                    "Warnings deserve a pause",
+                    "Preview before opening",
+                    "Shared networks need care"
+                  ],
+                  "answer": 2,
+                  "explanation": "Link text can say one thing while the destination goes somewhere else."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “Unsafe links”?",
+                  "options": [
+                    "A padlock alone does not prove a site is trustworthy.",
+                    "Download from official sources and ask for help if unsure.",
+                    "Confirm the network name and avoid sensitive tasks on unfamiliar networks.",
+                    "On a computer, hover to inspect; on a phone, press and hold carefully."
+                  ],
+                  "answer": 3,
+                  "explanation": "On a computer, hover to inspect; on a phone, press and hold carefully."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “Unsafe links”?",
+                  "options": [
+                    "Link text can say one thing while the destination goes somewhere else.",
+                    "Look at the exact address, browser warnings, and whether you reached the site intentionally.",
+                    "A browser may warn that a file is unusual or could be harmful.",
+                    "A public network can be convenient, but its name alone does not prove who runs it."
+                  ],
+                  "answer": 0,
+                  "explanation": "Link text can say one thing while the destination goes somewhere else."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “Unsafe links” lesson help you understand?",
+                  "options": [
+                    "The exact address helps you tell the real site from a lookalike.",
+                    "An unrelated destination is a reason to stop and verify.",
+                    "Stopping gives you time to check whether the file is needed and safe.",
+                    "Confirming the network helps avoid a lookalike hotspot."
+                  ],
+                  "answer": 1,
+                  "explanation": "An unrelated destination is a reason to stop and verify."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Preview before opening",
+            "example": "Link text can say one thing while the destination goes somewhere else.",
+            "cue": "On a computer, hover to inspect; on a phone, press and hold carefully.",
+            "question": "A link’s destination looks unrelated to its label. What now?",
+            "options": [
+              "Do not open it; use a trusted route",
+              "Open it to see what happens",
+              "Forward it to a friend"
+            ],
+            "answer": 0,
+            "feedback": "An unrelated destination is a reason to stop and verify."
+          }
+        },
+        {
+          "id": "downloads-warnings",
+          "title": "Downloads and browser warnings",
+          "description": "Understand warnings and avoid risky files.",
+          "status": "locked",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "Downloads and browser warnings check",
+              "passingScore": 80,
+              "courseTitle": "Safe Browsing & Downloads",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "Your browser warns about a file you did not expect. What now?",
+                  "options": [
+                    "Cancel and check the source",
+                    "Ignore the warning",
+                    "Run it quickly"
+                  ],
+                  "answer": 0,
+                  "explanation": "Stopping gives you time to check whether the file is needed and safe."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “Downloads and browser warnings”?",
+                  "options": [
+                    "Use several clues together",
+                    "Preview before opening",
+                    "Shared networks need care",
+                    "Warnings deserve a pause"
+                  ],
+                  "answer": 3,
+                  "explanation": "A browser may warn that a file is unusual or could be harmful."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “Downloads and browser warnings”?",
+                  "options": [
+                    "Download from official sources and ask for help if unsure.",
+                    "A padlock alone does not prove a site is trustworthy.",
+                    "On a computer, hover to inspect; on a phone, press and hold carefully.",
+                    "Confirm the network name and avoid sensitive tasks on unfamiliar networks."
+                  ],
+                  "answer": 0,
+                  "explanation": "Download from official sources and ask for help if unsure."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “Downloads and browser warnings”?",
+                  "options": [
+                    "Look at the exact address, browser warnings, and whether you reached the site intentionally.",
+                    "A browser may warn that a file is unusual or could be harmful.",
+                    "Link text can say one thing while the destination goes somewhere else.",
+                    "A public network can be convenient, but its name alone does not prove who runs it."
+                  ],
+                  "answer": 1,
+                  "explanation": "A browser may warn that a file is unusual or could be harmful."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “Downloads and browser warnings” lesson help you understand?",
+                  "options": [
+                    "The exact address helps you tell the real site from a lookalike.",
+                    "An unrelated destination is a reason to stop and verify.",
+                    "Stopping gives you time to check whether the file is needed and safe.",
+                    "Confirming the network helps avoid a lookalike hotspot."
+                  ],
+                  "answer": 2,
+                  "explanation": "Stopping gives you time to check whether the file is needed and safe."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Warnings deserve a pause",
+            "example": "A browser may warn that a file is unusual or could be harmful.",
+            "cue": "Download from official sources and ask for help if unsure.",
+            "question": "Your browser warns about a file you did not expect. What now?",
+            "options": [
+              "Cancel and check the source",
+              "Ignore the warning",
+              "Run it quickly"
+            ],
+            "answer": 0,
+            "feedback": "Stopping gives you time to check whether the file is needed and safe."
+          }
+        },
+        {
+          "id": "public-wifi",
+          "title": "Public Wi-Fi",
+          "description": "Protect accounts and private information on shared networks.",
+          "status": "locked",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "Public Wi-Fi check",
+              "passingScore": 80,
+              "courseTitle": "Safe Browsing & Downloads",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "You see two similar café Wi-Fi names. What should you do?",
+                  "options": [
+                    "Ask staff which one is theirs",
+                    "Pick the stronger signal",
+                    "Connect to both"
+                  ],
+                  "answer": 0,
+                  "explanation": "Confirming the network helps avoid a lookalike hotspot."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “Public Wi-Fi”?",
+                  "options": [
+                    "Shared networks need care",
+                    "Use several clues together",
+                    "Preview before opening",
+                    "Warnings deserve a pause"
+                  ],
+                  "answer": 0,
+                  "explanation": "A public network can be convenient, but its name alone does not prove who runs it."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “Public Wi-Fi”?",
+                  "options": [
+                    "A padlock alone does not prove a site is trustworthy.",
+                    "Confirm the network name and avoid sensitive tasks on unfamiliar networks.",
+                    "On a computer, hover to inspect; on a phone, press and hold carefully.",
+                    "Download from official sources and ask for help if unsure."
+                  ],
+                  "answer": 1,
+                  "explanation": "Confirm the network name and avoid sensitive tasks on unfamiliar networks."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “Public Wi-Fi”?",
+                  "options": [
+                    "Look at the exact address, browser warnings, and whether you reached the site intentionally.",
+                    "Link text can say one thing while the destination goes somewhere else.",
+                    "A public network can be convenient, but its name alone does not prove who runs it.",
+                    "A browser may warn that a file is unusual or could be harmful."
+                  ],
+                  "answer": 2,
+                  "explanation": "A public network can be convenient, but its name alone does not prove who runs it."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “Public Wi-Fi” lesson help you understand?",
+                  "options": [
+                    "The exact address helps you tell the real site from a lookalike.",
+                    "An unrelated destination is a reason to stop and verify.",
+                    "Stopping gives you time to check whether the file is needed and safe.",
+                    "Confirming the network helps avoid a lookalike hotspot."
+                  ],
+                  "answer": 3,
+                  "explanation": "Confirming the network helps avoid a lookalike hotspot."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Shared networks need care",
+            "example": "A public network can be convenient, but its name alone does not prove who runs it.",
+            "cue": "Confirm the network name and avoid sensitive tasks on unfamiliar networks.",
+            "question": "You see two similar café Wi-Fi names. What should you do?",
+            "options": [
+              "Ask staff which one is theirs",
+              "Pick the stronger signal",
+              "Connect to both"
+            ],
+            "answer": 0,
+            "feedback": "Confirming the network helps avoid a lookalike hotspot."
+          }
+        }
+      ]
+    },
+    {
+      "id": "privacy-digital-footprint",
+      "title": "Privacy & Digital Footprint",
+      "shortTitle": "Digital Privacy",
+      "description": "Control what you share, review app access, and understand what stays online.",
+      "icon": "fingerprint",
+      "color": "orange",
+      "progress": 0,
+      "mastery": 0,
+      "completedLessons": 0,
+      "quizScore": null,
+      "lessons": [
+        {
+          "id": "personal-information",
+          "title": "Sharing personal information",
+          "description": "Decide what information is safe to share and with whom.",
+          "status": "available",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "Sharing personal information check",
+              "passingScore": 80,
+              "courseTitle": "Privacy & Digital Footprint",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "A game asks for your home address to unlock a badge. What now?",
+                  "options": [
+                    "Skip it and ask a trusted adult if unsure",
+                    "Enter the address",
+                    "Post the address publicly"
+                  ],
+                  "answer": 0,
+                  "explanation": "A badge is not a good reason to share private location details."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “Sharing personal information”?",
+                  "options": [
+                    "Give apps only the access they need",
+                    "Share only what is needed",
+                    "Choose your audience",
+                    "Photos can reveal a place"
+                  ],
+                  "answer": 1,
+                  "explanation": "Your address, school, phone number, and birthday can reveal a lot when combined."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “Sharing personal information”?",
+                  "options": [
+                    "Review permissions in device settings and choose limited access when possible.",
+                    "Review privacy settings and think before posting personal details.",
+                    "Check who can see a post or form before sharing.",
+                    "Crop sensitive details and review location sharing."
+                  ],
+                  "answer": 2,
+                  "explanation": "Check who can see a post or form before sharing."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “Sharing personal information”?",
+                  "options": [
+                    "A photo editor might need your camera, but it may not need your location all the time.",
+                    "A post can travel beyond the people you first shared it with.",
+                    "A school sign, street name, or location tag can show where a photo was taken.",
+                    "Your address, school, phone number, and birthday can reveal a lot when combined."
+                  ],
+                  "answer": 3,
+                  "explanation": "Your address, school, phone number, and birthday can reveal a lot when combined."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “Sharing personal information” lesson help you understand?",
+                  "options": [
+                    "A badge is not a good reason to share private location details.",
+                    "Only grant permissions that make sense for the app’s purpose.",
+                    "Audience and visible details both matter.",
+                    "Removing location clues protects your privacy."
+                  ],
+                  "answer": 0,
+                  "explanation": "A badge is not a good reason to share private location details."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Share only what is needed",
+            "example": "Your address, school, phone number, and birthday can reveal a lot when combined.",
+            "cue": "Check who can see a post or form before sharing.",
+            "question": "A game asks for your home address to unlock a badge. What now?",
+            "options": [
+              "Skip it and ask a trusted adult if unsure",
+              "Enter the address",
+              "Post the address publicly"
+            ],
+            "answer": 0,
+            "feedback": "A badge is not a good reason to share private location details."
+          }
+        },
+        {
+          "id": "app-permissions",
+          "title": "App permissions",
+          "description": "Review camera, microphone, contacts, and location access.",
+          "status": "locked",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "App permissions check",
+              "passingScore": 80,
+              "courseTitle": "Privacy & Digital Footprint",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "A simple puzzle app asks for your contacts. What now?",
+                  "options": [
+                    "Deny access and review why it asks",
+                    "Allow everything",
+                    "Share a friend’s contacts"
+                  ],
+                  "answer": 0,
+                  "explanation": "Only grant permissions that make sense for the app’s purpose."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “App permissions”?",
+                  "options": [
+                    "Share only what is needed",
+                    "Choose your audience",
+                    "Give apps only the access they need",
+                    "Photos can reveal a place"
+                  ],
+                  "answer": 2,
+                  "explanation": "A photo editor might need your camera, but it may not need your location all the time."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “App permissions”?",
+                  "options": [
+                    "Check who can see a post or form before sharing.",
+                    "Review privacy settings and think before posting personal details.",
+                    "Crop sensitive details and review location sharing.",
+                    "Review permissions in device settings and choose limited access when possible."
+                  ],
+                  "answer": 3,
+                  "explanation": "Review permissions in device settings and choose limited access when possible."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “App permissions”?",
+                  "options": [
+                    "A photo editor might need your camera, but it may not need your location all the time.",
+                    "Your address, school, phone number, and birthday can reveal a lot when combined.",
+                    "A post can travel beyond the people you first shared it with.",
+                    "A school sign, street name, or location tag can show where a photo was taken."
+                  ],
+                  "answer": 0,
+                  "explanation": "A photo editor might need your camera, but it may not need your location all the time."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “App permissions” lesson help you understand?",
+                  "options": [
+                    "A badge is not a good reason to share private location details.",
+                    "Only grant permissions that make sense for the app’s purpose.",
+                    "Audience and visible details both matter.",
+                    "Removing location clues protects your privacy."
+                  ],
+                  "answer": 1,
+                  "explanation": "Only grant permissions that make sense for the app’s purpose."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Give apps only the access they need",
+            "example": "A photo editor might need your camera, but it may not need your location all the time.",
+            "cue": "Review permissions in device settings and choose limited access when possible.",
+            "question": "A simple puzzle app asks for your contacts. What now?",
+            "options": [
+              "Deny access and review why it asks",
+              "Allow everything",
+              "Share a friend’s contacts"
+            ],
+            "answer": 0,
+            "feedback": "Only grant permissions that make sense for the app’s purpose."
+          }
+        },
+        {
+          "id": "social-media-privacy",
+          "title": "Social media privacy",
+          "description": "Use privacy controls and think before posting.",
+          "status": "locked",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "Social media privacy check",
+              "passingScore": 80,
+              "courseTitle": "Privacy & Digital Footprint",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "Before posting a photo, what is useful to check?",
+                  "options": [
+                    "Who can see it and what it reveals",
+                    "Only the filter",
+                    "How fast it uploads"
+                  ],
+                  "answer": 0,
+                  "explanation": "Audience and visible details both matter."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “Social media privacy”?",
+                  "options": [
+                    "Share only what is needed",
+                    "Give apps only the access they need",
+                    "Photos can reveal a place",
+                    "Choose your audience"
+                  ],
+                  "answer": 3,
+                  "explanation": "A post can travel beyond the people you first shared it with."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “Social media privacy”?",
+                  "options": [
+                    "Review privacy settings and think before posting personal details.",
+                    "Check who can see a post or form before sharing.",
+                    "Review permissions in device settings and choose limited access when possible.",
+                    "Crop sensitive details and review location sharing."
+                  ],
+                  "answer": 0,
+                  "explanation": "Review privacy settings and think before posting personal details."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “Social media privacy”?",
+                  "options": [
+                    "Your address, school, phone number, and birthday can reveal a lot when combined.",
+                    "A post can travel beyond the people you first shared it with.",
+                    "A photo editor might need your camera, but it may not need your location all the time.",
+                    "A school sign, street name, or location tag can show where a photo was taken."
+                  ],
+                  "answer": 1,
+                  "explanation": "A post can travel beyond the people you first shared it with."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “Social media privacy” lesson help you understand?",
+                  "options": [
+                    "A badge is not a good reason to share private location details.",
+                    "Only grant permissions that make sense for the app’s purpose.",
+                    "Audience and visible details both matter.",
+                    "Removing location clues protects your privacy."
+                  ],
+                  "answer": 2,
+                  "explanation": "Audience and visible details both matter."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Choose your audience",
+            "example": "A post can travel beyond the people you first shared it with.",
+            "cue": "Review privacy settings and think before posting personal details.",
+            "question": "Before posting a photo, what is useful to check?",
+            "options": [
+              "Who can see it and what it reveals",
+              "Only the filter",
+              "How fast it uploads"
+            ],
+            "answer": 0,
+            "feedback": "Audience and visible details both matter."
+          }
+        },
+        {
+          "id": "location-photo-safety",
+          "title": "Location and photo safety",
+          "description": "Notice how photos and location data can reveal more than expected.",
+          "status": "locked",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "Location and photo safety check",
+              "passingScore": 80,
+              "courseTitle": "Privacy & Digital Footprint",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "A photo shows your home address in the background. What now?",
+                  "options": [
+                    "Crop or retake it before sharing",
+                    "Post it as is",
+                    "Add a location tag"
+                  ],
+                  "answer": 0,
+                  "explanation": "Removing location clues protects your privacy."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “Location and photo safety”?",
+                  "options": [
+                    "Photos can reveal a place",
+                    "Share only what is needed",
+                    "Give apps only the access they need",
+                    "Choose your audience"
+                  ],
+                  "answer": 0,
+                  "explanation": "A school sign, street name, or location tag can show where a photo was taken."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “Location and photo safety”?",
+                  "options": [
+                    "Check who can see a post or form before sharing.",
+                    "Crop sensitive details and review location sharing.",
+                    "Review permissions in device settings and choose limited access when possible.",
+                    "Review privacy settings and think before posting personal details."
+                  ],
+                  "answer": 1,
+                  "explanation": "Crop sensitive details and review location sharing."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “Location and photo safety”?",
+                  "options": [
+                    "Your address, school, phone number, and birthday can reveal a lot when combined.",
+                    "A photo editor might need your camera, but it may not need your location all the time.",
+                    "A school sign, street name, or location tag can show where a photo was taken.",
+                    "A post can travel beyond the people you first shared it with."
+                  ],
+                  "answer": 2,
+                  "explanation": "A school sign, street name, or location tag can show where a photo was taken."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “Location and photo safety” lesson help you understand?",
+                  "options": [
+                    "A badge is not a good reason to share private location details.",
+                    "Only grant permissions that make sense for the app’s purpose.",
+                    "Audience and visible details both matter.",
+                    "Removing location clues protects your privacy."
+                  ],
+                  "answer": 3,
+                  "explanation": "Removing location clues protects your privacy."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Photos can reveal a place",
+            "example": "A school sign, street name, or location tag can show where a photo was taken.",
+            "cue": "Crop sensitive details and review location sharing.",
+            "question": "A photo shows your home address in the background. What now?",
+            "options": [
+              "Crop or retake it before sharing",
+              "Post it as is",
+              "Add a location tag"
+            ],
+            "answer": 0,
+            "feedback": "Removing location clues protects your privacy."
+          }
+        }
+      ]
+    },
+    {
+      "id": "incident-response",
+      "title": "Incident Response",
+      "shortTitle": "Incident Response",
+      "description": "Take calm, useful action after a suspicious click, message, or account problem.",
+      "icon": "shield-alert",
+      "color": "red",
+      "progress": 0,
+      "mastery": 0,
+      "completedLessons": 0,
+      "quizScore": null,
+      "lessons": [
+        {
+          "id": "after-suspicious-click",
+          "title": "After a suspicious click",
+          "description": "Act quickly without panicking or hiding the mistake.",
+          "status": "available",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "After a suspicious click check",
+              "passingScore": 80,
+              "courseTitle": "Incident Response",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "You clicked a strange link but entered nothing. What now?",
+                  "options": [
+                    "Close it and report the concern",
+                    "Keep exploring",
+                    "Hide it"
+                  ],
+                  "answer": 0,
+                  "explanation": "Calm, quick reporting helps someone check whether more action is needed."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “After a suspicious click”?",
+                  "options": [
+                    "Useful details help others help you",
+                    "Pause, then act",
+                    "Start at the real account",
+                    "Getting help is a smart move"
+                  ],
+                  "answer": 1,
+                  "explanation": "A suspicious click does not mean you should hide what happened."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “After a suspicious click”?",
+                  "options": [
+                    "Describe the issue without sharing passwords or sign-in codes.",
+                    "Use a new, unique password and review other accounts that reused the old one.",
+                    "Close the page, avoid entering details, and tell a trusted adult or support person.",
+                    "Explain what happened honestly, even if you made a mistake."
+                  ],
+                  "answer": 2,
+                  "explanation": "Close the page, avoid entering details, and tell a trusted adult or support person."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “After a suspicious click”?",
+                  "options": [
+                    "A report can include what happened, when, and which account or device was involved.",
+                    "If a password may be exposed, open the official app or site yourself and change it there.",
+                    "A trusted adult, teacher, or support person can help when an account or device feels unsafe.",
+                    "A suspicious click does not mean you should hide what happened."
+                  ],
+                  "answer": 3,
+                  "explanation": "A suspicious click does not mean you should hide what happened."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “After a suspicious click” lesson help you understand?",
+                  "options": [
+                    "Calm, quick reporting helps someone check whether more action is needed.",
+                    "Helpers need context, not your secret credentials.",
+                    "The official route helps you avoid another fake page.",
+                    "You do not have to solve a worrying situation alone."
+                  ],
+                  "answer": 0,
+                  "explanation": "Calm, quick reporting helps someone check whether more action is needed."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Pause, then act",
+            "example": "A suspicious click does not mean you should hide what happened.",
+            "cue": "Close the page, avoid entering details, and tell a trusted adult or support person.",
+            "question": "You clicked a strange link but entered nothing. What now?",
+            "options": [
+              "Close it and report the concern",
+              "Keep exploring",
+              "Hide it"
+            ],
+            "answer": 0,
+            "feedback": "Calm, quick reporting helps someone check whether more action is needed."
+          }
+        },
+        {
+          "id": "reporting-problems",
+          "title": "Reporting problems",
+          "description": "Share the right details with a teacher, parent, or support person.",
+          "status": "locked",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "Reporting problems check",
+              "passingScore": 80,
+              "courseTitle": "Incident Response",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "What should you leave out of a help report?",
+                  "options": [
+                    "Your password or sign-in code",
+                    "The time it happened",
+                    "What you noticed"
+                  ],
+                  "answer": 0,
+                  "explanation": "Helpers need context, not your secret credentials."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “Reporting problems”?",
+                  "options": [
+                    "Pause, then act",
+                    "Start at the real account",
+                    "Useful details help others help you",
+                    "Getting help is a smart move"
+                  ],
+                  "answer": 2,
+                  "explanation": "A report can include what happened, when, and which account or device was involved."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “Reporting problems”?",
+                  "options": [
+                    "Close the page, avoid entering details, and tell a trusted adult or support person.",
+                    "Use a new, unique password and review other accounts that reused the old one.",
+                    "Explain what happened honestly, even if you made a mistake.",
+                    "Describe the issue without sharing passwords or sign-in codes."
+                  ],
+                  "answer": 3,
+                  "explanation": "Describe the issue without sharing passwords or sign-in codes."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “Reporting problems”?",
+                  "options": [
+                    "A report can include what happened, when, and which account or device was involved.",
+                    "A suspicious click does not mean you should hide what happened.",
+                    "If a password may be exposed, open the official app or site yourself and change it there.",
+                    "A trusted adult, teacher, or support person can help when an account or device feels unsafe."
+                  ],
+                  "answer": 0,
+                  "explanation": "A report can include what happened, when, and which account or device was involved."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “Reporting problems” lesson help you understand?",
+                  "options": [
+                    "Calm, quick reporting helps someone check whether more action is needed.",
+                    "Helpers need context, not your secret credentials.",
+                    "The official route helps you avoid another fake page.",
+                    "You do not have to solve a worrying situation alone."
+                  ],
+                  "answer": 1,
+                  "explanation": "Helpers need context, not your secret credentials."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Useful details help others help you",
+            "example": "A report can include what happened, when, and which account or device was involved.",
+            "cue": "Describe the issue without sharing passwords or sign-in codes.",
+            "question": "What should you leave out of a help report?",
+            "options": [
+              "Your password or sign-in code",
+              "The time it happened",
+              "What you noticed"
+            ],
+            "answer": 0,
+            "feedback": "Helpers need context, not your secret credentials."
+          }
+        },
+        {
+          "id": "changing-passwords",
+          "title": "Changing passwords safely",
+          "description": "Secure affected accounts in the right order.",
+          "status": "locked",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "Changing passwords safely check",
+              "passingScore": 80,
+              "courseTitle": "Incident Response",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "Where should you change a possibly exposed password?",
+                  "options": [
+                    "The official app or site",
+                    "A link in the suspicious message",
+                    "A page sent by a stranger"
+                  ],
+                  "answer": 0,
+                  "explanation": "The official route helps you avoid another fake page."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “Changing passwords safely”?",
+                  "options": [
+                    "Pause, then act",
+                    "Useful details help others help you",
+                    "Getting help is a smart move",
+                    "Start at the real account"
+                  ],
+                  "answer": 3,
+                  "explanation": "If a password may be exposed, open the official app or site yourself and change it there."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “Changing passwords safely”?",
+                  "options": [
+                    "Use a new, unique password and review other accounts that reused the old one.",
+                    "Close the page, avoid entering details, and tell a trusted adult or support person.",
+                    "Describe the issue without sharing passwords or sign-in codes.",
+                    "Explain what happened honestly, even if you made a mistake."
+                  ],
+                  "answer": 0,
+                  "explanation": "Use a new, unique password and review other accounts that reused the old one."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “Changing passwords safely”?",
+                  "options": [
+                    "A suspicious click does not mean you should hide what happened.",
+                    "If a password may be exposed, open the official app or site yourself and change it there.",
+                    "A report can include what happened, when, and which account or device was involved.",
+                    "A trusted adult, teacher, or support person can help when an account or device feels unsafe."
+                  ],
+                  "answer": 1,
+                  "explanation": "If a password may be exposed, open the official app or site yourself and change it there."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “Changing passwords safely” lesson help you understand?",
+                  "options": [
+                    "Calm, quick reporting helps someone check whether more action is needed.",
+                    "Helpers need context, not your secret credentials.",
+                    "The official route helps you avoid another fake page.",
+                    "You do not have to solve a worrying situation alone."
+                  ],
+                  "answer": 2,
+                  "explanation": "The official route helps you avoid another fake page."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Start at the real account",
+            "example": "If a password may be exposed, open the official app or site yourself and change it there.",
+            "cue": "Use a new, unique password and review other accounts that reused the old one.",
+            "question": "Where should you change a possibly exposed password?",
+            "options": [
+              "The official app or site",
+              "A link in the suspicious message",
+              "A page sent by a stranger"
+            ],
+            "answer": 0,
+            "feedback": "The official route helps you avoid another fake page."
+          }
+        },
+        {
+          "id": "ask-for-help",
+          "title": "When and how to ask for help",
+          "description": "Know when a trusted adult or teacher should step in.",
+          "status": "locked",
+          "xp": 50,
+          "quizzes": [
+            {
+              "id": "knowledge-check",
+              "title": "When and how to ask for help check",
+              "passingScore": 80,
+              "courseTitle": "Incident Response",
+              "questions": [
+                {
+                  "id": "decision",
+                  "prompt": "You are unsure whether a message is a scam. What now?",
+                  "options": [
+                    "Ask a trusted adult or teacher",
+                    "Keep it secret",
+                    "Send your password to the sender"
+                  ],
+                  "answer": 0,
+                  "explanation": "You do not have to solve a worrying situation alone."
+                },
+                {
+                  "id": "key-idea",
+                  "prompt": "Which key idea belongs to “When and how to ask for help”?",
+                  "options": [
+                    "Getting help is a smart move",
+                    "Pause, then act",
+                    "Useful details help others help you",
+                    "Start at the real account"
+                  ],
+                  "answer": 0,
+                  "explanation": "A trusted adult, teacher, or support person can help when an account or device feels unsafe."
+                },
+                {
+                  "id": "reminder",
+                  "prompt": "Which reminder helps with “When and how to ask for help”?",
+                  "options": [
+                    "Close the page, avoid entering details, and tell a trusted adult or support person.",
+                    "Explain what happened honestly, even if you made a mistake.",
+                    "Describe the issue without sharing passwords or sign-in codes.",
+                    "Use a new, unique password and review other accounts that reused the old one."
+                  ],
+                  "answer": 1,
+                  "explanation": "Explain what happened honestly, even if you made a mistake."
+                },
+                {
+                  "id": "example",
+                  "prompt": "Which example was used in “When and how to ask for help”?",
+                  "options": [
+                    "A suspicious click does not mean you should hide what happened.",
+                    "A report can include what happened, when, and which account or device was involved.",
+                    "A trusted adult, teacher, or support person can help when an account or device feels unsafe.",
+                    "If a password may be exposed, open the official app or site yourself and change it there."
+                  ],
+                  "answer": 2,
+                  "explanation": "A trusted adult, teacher, or support person can help when an account or device feels unsafe."
+                },
+                {
+                  "id": "outcome",
+                  "prompt": "What does the “When and how to ask for help” lesson help you understand?",
+                  "options": [
+                    "Calm, quick reporting helps someone check whether more action is needed.",
+                    "Helpers need context, not your secret credentials.",
+                    "The official route helps you avoid another fake page.",
+                    "You do not have to solve a worrying situation alone."
+                  ],
+                  "answer": 3,
+                  "explanation": "You do not have to solve a worrying situation alone."
+                }
+              ]
+            }
+          ],
+          "stepsData": {
+            "idea": "Getting help is a smart move",
+            "example": "A trusted adult, teacher, or support person can help when an account or device feels unsafe.",
+            "cue": "Explain what happened honestly, even if you made a mistake.",
+            "question": "You are unsure whether a message is a scam. What now?",
+            "options": [
+              "Ask a trusted adult or teacher",
+              "Keep it secret",
+              "Send your password to the sender"
+            ],
+            "answer": 0,
+            "feedback": "You do not have to solve a worrying situation alone."
+          }
+        }
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "id": "foundations",
+      "title": "Level 1: Foundations",
+      "description": "Build safe account habits and learn to spot phishing.",
+      "icon": "shield-check",
+      "courseIds": [
+        "password-account-safety",
+        "phishing-social-engineering"
+      ]
+    },
+    {
+      "id": "digital-safety",
+      "title": "Level 2: Digital Safety",
+      "description": "Practice safer browsing and protect your privacy.",
+      "icon": "globe",
+      "courseIds": [
+        "safe-browsing-downloads",
+        "privacy-digital-footprint"
+      ]
+    },
+    {
+      "id": "cyber-ready",
+      "title": "Level 3: Cyber Ready",
+      "description": "Learn what to do when something goes wrong.",
+      "icon": "trophy",
+      "courseIds": [
+        "incident-response"
+      ]
+    }
+  ]
+}

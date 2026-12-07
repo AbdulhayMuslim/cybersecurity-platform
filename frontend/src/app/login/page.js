@@ -1,3 +1,5 @@
+import AuthForm from "@/components/shared/AuthForm";
+import GoogleSignInButton from "@/components/shared/GoogleSignInButton";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -13,7 +15,7 @@ export default function LoginPage() {
   return (
     <main className="relative grid min-h-svh place-items-center overflow-hidden bg-[#eceef2] bg-[url('/assets/images/herobg.png')] bg-cover bg-center p-4 text-foreground before:absolute before:inset-0 before:bg-transparent dark:bg-background dark:before:bg-background/85">
       <section className="relative z-10 w-full max-w-md">
-        <form action="/dashboard" className="rounded-[1.75rem] border border-border bg-surface/95 px-5 pb-6 pt-3 text-foreground shadow-[0_26px_80px_rgba(36,32,27,.15)] backdrop-blur-xl dark:shadow-black/40">
+        <AuthForm kind="login" className="rounded-[1.75rem] border border-border bg-surface/95 px-5 pb-6 pt-3 text-foreground shadow-[0_26px_80px_rgba(36,32,27,.15)] backdrop-blur-xl dark:shadow-black/40">
           <div className="mb-4 flex items-center justify-between gap-3">
             <Link
               href="/"
@@ -27,7 +29,7 @@ export default function LoginPage() {
             <h1 className="mb-6 text-center font-display text-lg font-bold">
               SIGN IN TO CONTINUE
             </h1>
-            <button
+            <GoogleSignInButton
               type="button"
               className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-gray-100 dark:bg-background px-4 text-sm font-semibold hover:-translate-y-0.5 hover:bg-brand-primary/10"
             >
@@ -50,7 +52,7 @@ export default function LoginPage() {
                 />
               </svg>
               Continue with Google
-            </button>
+            </GoogleSignInButton>
             <div className="my-4 flex items-center gap-3 text-[.65rem] uppercase text-muted">
               <span className="h-px flex-1 bg-border" />
               or
@@ -107,7 +109,7 @@ export default function LoginPage() {
               </Link>
             </p>
           </div>
-        </form>
+        </AuthForm>
       </section>
     </main>
   );
