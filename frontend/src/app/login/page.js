@@ -1,5 +1,4 @@
 import AuthForm from "@/components/shared/AuthForm";
-import GoogleSignInButton from "@/components/shared/GoogleSignInButton";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -26,38 +25,19 @@ export default function LoginPage() {
             <ThemeSwitcher />
           </div>
           <div className="px-0 sm:px-6">
+            <div className="mx-auto mb-5 grid size-20 place-items-center rounded-full border border-brand-primary/20 bg-brand-primary/5 dark:border-brand-primary/25 dark:bg-brand-primary/10">
+              <Image
+                src="/site icon.webp"
+                alt="AM Security"
+                width={56}
+                height={23}
+                priority
+                className="h-auto w-14 object-contain"
+              />
+            </div>
             <h1 className="mb-6 text-center font-display text-lg font-bold">
               SIGN IN TO CONTINUE
             </h1>
-            <GoogleSignInButton
-              type="button"
-              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-gray-100 dark:bg-background px-4 text-sm font-semibold hover:-translate-y-0.5 hover:bg-brand-primary/10"
-            >
-              <svg className="size-4.5" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="#4285F4"
-                  d="M21.35 12.27c0-.72-.06-1.42-.18-2.09H12v3.96h5.24a4.48 4.48 0 0 1-1.94 2.94v2.45h3.14c1.84-1.69 2.91-4.18 2.91-7.26Z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 21.7c2.63 0 4.84-.87 6.45-2.37l-3.14-2.45c-.87.58-1.98.92-3.31.92-2.54 0-4.7-1.72-5.47-4.03H3.29v2.53A9.74 9.74 0 0 0 12 21.7Z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M6.53 13.77a5.85 5.85 0 0 1 0-3.54V7.7H3.29a9.73 9.73 0 0 0 0 8.6l3.24-2.53Z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 6.2c1.43 0 2.71.49 3.72 1.45l2.79-2.79C16.84 3.28 14.63 2.3 12 2.3a9.74 9.74 0 0 0-8.71 5.4l3.24 2.53C7.3 7.92 9.46 6.2 12 6.2Z"
-                />
-              </svg>
-              Continue with Google
-            </GoogleSignInButton>
-            <div className="my-4 flex items-center gap-3 text-[.65rem] uppercase text-muted">
-              <span className="h-px flex-1 bg-border" />
-              or
-              <span className="h-px flex-1 bg-border" />
-            </div>
             <label className="block text-xs font-bold" htmlFor="email">
               Email
               <input

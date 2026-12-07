@@ -20,7 +20,7 @@ export function useAdminRecords(kind, fields, Editor = RecordEditor) {
     const current = ++requestId.current;
     return recordsApi.list(kind).then(({ records: next }) => {
       if (current === requestId.current) { setRecords(next); setLoaded(true); }
-    }).catch((error) => { if (current === requestId.current) toast.error(error.message); });
+    }).catch((error) => { if (current === requestId.current && error.status !== 401 && error.status !== 403) toast.error(error.message); });
   }, [kind]);
   useEffect(() => {
     refresh();

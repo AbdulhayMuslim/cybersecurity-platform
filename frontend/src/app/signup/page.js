@@ -1,5 +1,4 @@
 import AuthForm from "@/components/shared/AuthForm";
-import GoogleSignInButton from "@/components/shared/GoogleSignInButton";
 import Link from "next/link";
 import { ArrowLeft, UserPlus } from "lucide-react";
 import PasswordInput from "@/components/shared/PasswordInput";
@@ -25,11 +24,6 @@ export default function SignupPage() {
             Create your account
           </h1>
           <AuthForm kind="signup" className="mt-6 grid gap-4 text-left md:grid-cols-2">
-            <div className="md:col-span-2">
-              <GoogleSignInButton className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-gray-100 px-4 text-sm font-semibold hover:-translate-y-0.5 hover:bg-brand-primary/10 dark:bg-background">
-                Continue with Google
-              </GoogleSignInButton>
-            </div>
             <label className="text-xs font-bold" htmlFor="name">
               Full name
               <input

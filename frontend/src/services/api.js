@@ -1,4 +1,32 @@
 const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const authChangeEvent = "am-security-auth-change";
+let authChannel;
+
+function channel() {
+  if (typeof window === "undefined" || !("BroadcastChannel" in window)) return null;
+  authChannel ??= new BroadcastChannel(authChangeEvent);
+  return authChannel;
+}
+
+function announceAuthChange() {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event(authChangeEvent));
+  channel()?.postMessage("changed");
+}
+
+function requestAuthRecheck() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(authChangeEvent));
+}
+
+export function subscribeToAuthChanges(listener) {
+  window.addEventListener(authChangeEvent, listener);
+  const auth = channel();
+  auth?.addEventListener("message", listener);
+  return () => {
+    window.removeEventListener(authChangeEvent, listener);
+    auth?.removeEventListener("message", listener);
+  };
+}
 
 export async function api(path, { method = "GET", data, ...options } = {}) {
   const result = await fetch(`${baseUrl}/api${path}`, {
@@ -10,16 +38,20 @@ export async function api(path, { method = "GET", data, ...options } = {}) {
     cache: "no-store",
   });
   const payload = await result.json().catch(() => ({}));
-  if (!result.ok) throw new Error(payload.error || `Request failed (${result.status}).`);
+  if (!result.ok) {
+    const error = new Error(payload.error || `Request failed (${result.status}).`);
+    error.status = result.status;
+    if ((result.status === 401 || result.status === 403) && !path.startsWith("/auth/")) requestAuthRecheck();
+    throw error;
+  }
   return payload;
 }
 
 export const authApi = {
   me: () => api("/auth/me"),
-  google: () => api("/auth/google/start"),
-  login: (data) => api("/auth/login", { method: "POST", data }),
-  signup: (data) => api("/auth/signup", { method: "POST", data }),
-  logout: () => api("/auth/logout", { method: "POST" }),
+  login: async (data) => { const result = await api("/auth/login", { method: "POST", data }); announceAuthChange(); return result; },
+  signup: async (data) => { const result = await api("/auth/signup", { method: "POST", data }); announceAuthChange(); return result; },
+  logout: async () => { const result = await api("/auth/logout", { method: "POST" }); announceAuthChange(); return result; },
   changePassword: (data) => api("/auth/password", { method: "POST", data }),
   requestReset: (data) => api("/auth/request-reset", { method: "POST", data }),
   reset: (data) => api("/auth/reset", { method: "POST", data }),

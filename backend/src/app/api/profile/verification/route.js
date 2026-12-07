@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { newToken, requireUser, tokenHash } from "@/lib/auth";
 import { checkOrigin, failure, options, response } from "@/lib/http";
-import { sendVerificationLink } from "@/lib/mail";
+import { assertMailConfigured, MailConfigurationError, MailDeliveryError, sendVerificationLink } from "@/lib/mail";
 
 export const OPTIONS = options;
 
@@ -11,13 +11,18 @@ export async function POST(request) {
   try {
     const auth = await requireUser(request);
     if (auth.error) return auth.error;
+    assertMailConfigured();
     const email = auth.user.pendingEmail || auth.user.email;
     const token = newToken();
     const verification = await prisma.emailVerification.create({ data: { tokenHash: tokenHash(token), userId: auth.user.id, email, expiresAt: new Date(Date.now() + 60 * 60 * 1000) } });
     try { await sendVerificationLink(email, token); }
     catch (error) { await prisma.emailVerification.delete({ where: { id: verification.id } }); throw error; }
     return response({ sent: true }, 200, request);
-  } catch (error) { return failure(error, request); }
+  } catch (error) {
+    if (error instanceof MailConfigurationError) return response({ error: error.message }, 503, request);
+    if (error instanceof MailDeliveryError) return response({ error: error.message }, 502, request);
+    return failure(error, request);
+  }
 }
 
 export async function GET(request) {

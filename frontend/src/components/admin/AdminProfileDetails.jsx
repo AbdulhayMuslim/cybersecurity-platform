@@ -4,11 +4,11 @@ import Image from "next/image";
 import { toast } from "sonner";
 import { useRef, useState } from "react";
 import useUnsavedChanges from "@/hooks/useUnsavedChanges";
-import { EmailVerificationStatus, UnsavedChangesDialog } from "@/components/shared/ProfileDialogs";
+import { EmailVerificationPrompt, EmailVerificationStatus, UnsavedChangesDialog } from "@/components/shared/ProfileDialogs";
 import { BookOpen, Camera, ClipboardCheck, FileText, Save, ShieldCheck, Trash2, UserRound, Users } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/AdminUI";
 import { useAdminRecords } from "@/components/admin/records/useAdminRecords";
-import { saveProfileDetails, useProfileDetails } from "@/data/profileDetails";
+import { accountRoleLabel, saveProfileDetails, useProfileDetails } from "@/data/profileDetails";
 import { applyAdminProfileAvatar, useAdminProfileAvatar } from "@/data/adminProfileAvatar";
 import { useAdminStats } from "@/hooks/useAdminStats";
 
@@ -83,8 +83,8 @@ export default function AdminProfileDetails() {
         <div className="px-4 pb-4 pt-1 sm:px-7 sm:pb-7">
           <div className="flex items-center gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-primary/10 text-brand-primary"><UserRound size={21} /></span><h2 className="font-display text-xl font-bold">Profile details</h2></div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <label className="text-sm font-semibold">Full name<input value={profile.name} onChange={(event) => update("name", event.target.value)} required className="mt-2 min-h-11 w-full rounded-xl border border-border bg-gray-100 px-4 font-normal outline-none transition-colors focus:border-brand-primary/70 focus:shadow-[0_0_0_1px_rgb(243_128_34_/.12)] dark:bg-background" /></label>
-            <label className="text-sm font-semibold">Email address<input type="email" value={profile.email} onChange={(event) => update("email", event.target.value)} required className="mt-2 min-h-11 w-full rounded-xl border border-border bg-gray-100 px-4 font-normal outline-none transition-colors focus:border-brand-primary/70 focus:shadow-[0_0_0_1px_rgb(243_128_34_/.12)] dark:bg-background" /></label>
+            <div><label className="block text-sm font-semibold">Full name<input value={profile.name} onChange={(event) => update("name", event.target.value)} required className="mt-2 block min-h-11 w-full rounded-xl border border-border bg-gray-100 px-4 font-normal outline-none transition-colors focus:border-brand-primary/70 focus:shadow-[0_0_0_1px_rgb(243_128_34_/.12)] dark:bg-background" /></label></div>
+            <div><label className="block text-sm font-semibold">Email address<input type="email" value={profile.email} onChange={(event) => update("email", event.target.value)} required className="mt-2 block min-h-11 w-full rounded-xl border border-border bg-gray-100 px-4 font-normal outline-none transition-colors focus:border-brand-primary/70 focus:shadow-[0_0_0_1px_rgb(243_128_34_/.12)] dark:bg-background" /></label><EmailVerificationPrompt profile={savedProfile} dirty={dirty} /></div>
           </div>
           <div className="mt-6 flex flex-col items-stretch gap-3 min-[400px]:flex-row min-[400px]:items-center"><button type="submit" disabled={!dirty || saving} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-bold text-white hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:opacity-50"><Save size={17} /> Save changes</button></div>
         </div>
@@ -96,7 +96,7 @@ export default function AdminProfileDetails() {
         </section>
         <section className="rounded-2xl border border-border bg-surface p-5 shadow-[0_10px_30px_rgb(20_20_20_/.04)] sm:p-6">
           <div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-xl bg-amber-500/10 text-amber-500"><ShieldCheck size={21} /></span><h2 className="font-display text-xl font-bold">Account information</h2></div>
-          <div className="mt-5 divide-y divide-border"><EmailVerificationStatus profile={savedProfile} dirty={dirty} /><Row icon={ShieldCheck} label="Account role" value="Administrator" /></div>
+          <div className="mt-5 divide-y divide-border"><EmailVerificationStatus profile={savedProfile} /><Row icon={ShieldCheck} label="Account role" value={accountRoleLabel(savedProfile.role)} /></div>
         </section>
       </div>
     </div>
