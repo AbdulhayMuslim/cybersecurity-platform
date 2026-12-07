@@ -31,7 +31,7 @@ export async function currentUser(request) {
 export async function requireUser(request, role) {
   const user = await currentUser(request);
   if (!user) return { error: response({ error: "Sign in required." }, 401, request) };
-  if (role && user.role !== role) return { error: response({ error: "Access denied." }, 403, request) };
+  if (role && user.role !== role && !(role === "ADMIN" && user.role === "SUPER_ADMIN")) return { error: response({ error: "Access denied." }, 403, request) };
   return { user };
 }
 
@@ -44,7 +44,7 @@ export async function createSession(user, request, redirectTo) {
 }
 
 export function publicUser(user) {
-  return { id: user.id, name: user.name, email: user.email, role: user.role, status: user.status, avatarUrl: user.avatarUrl };
+  return { id: user.id, name: user.name, email: user.email, pendingEmail: user.pendingEmail, emailVerifiedAt: user.emailVerifiedAt, role: user.role, status: user.status, avatarUrl: user.avatarUrl };
 }
 
 export function validEmail(email) { return typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 320; }

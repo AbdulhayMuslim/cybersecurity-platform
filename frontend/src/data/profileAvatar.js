@@ -15,6 +15,7 @@ function subscribe(listener) {
   return () => listeners.delete(listener);
 }
 export function useProfileAvatar() { return useSyncExternalStore(subscribe, () => avatar, () => null); }
+export function applyProfileAvatar(nextAvatar) { avatar = nextAvatar; notify(); }
 export async function setProfileAvatar(nextAvatar) {
   try { const { profile } = await profileApi.update({ avatarUrl: nextAvatar }); avatar = profile.avatarUrl; notify(); return true; }
   catch { return false; }

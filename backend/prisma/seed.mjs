@@ -40,5 +40,11 @@ try {
   if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
     await prisma.user.upsert({ where: { email: process.env.ADMIN_EMAIL.toLowerCase() }, create: { email: process.env.ADMIN_EMAIL.toLowerCase(), name: process.env.ADMIN_NAME || "AM Security Admin", role: "ADMIN", passwordHash: hashPassword(process.env.ADMIN_PASSWORD) }, update: {} });
   }
+  if (process.env.SUPER_ADMIN_EMAIL && process.env.SUPER_ADMIN_PASSWORD) {
+    const email = process.env.SUPER_ADMIN_EMAIL.toLowerCase();
+    const existing = await prisma.user.findUnique({ where: { email } });
+    if (existing && existing.role !== "SUPER_ADMIN") throw new Error("Super admin email belongs to another account.");
+    if (!existing) await prisma.user.create({ data: { email, name: process.env.SUPER_ADMIN_NAME || "AM Security Super Admin", role: "SUPER_ADMIN", passwordHash: hashPassword(process.env.SUPER_ADMIN_PASSWORD) } });
+  }
   console.info("Dashboard catalog seeded.");
 } finally { await prisma.$disconnect(); }

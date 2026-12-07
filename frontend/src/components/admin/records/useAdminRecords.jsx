@@ -70,6 +70,6 @@ export function useAdminRecords(kind, fields, Editor = RecordEditor) {
     create: () => setEditor({ record: null }),
     edit: (record) => setEditor({ record }),
     remove: (record) => setDeleting(record),
-    dialogs: <>{editor && <Editor key={editingRecord ? recordId(editingRecord) : "new"} record={editingRecord} fields={fields} kind={kind} onClose={() => setEditor(null)} onSave={(values) => save(editingRecord, values)} />}{deleting && <DeleteDialog title={kind === "students" ? `Delete ${deleting.name}?` : undefined} description={kind === "students" ? "This permanently removes the student account and learning history." : undefined} onClose={() => setDeleting(null)} onConfirm={confirmDelete} />}</>,
+    dialogs: <>{editor && <Editor key={editingRecord ? recordId(editingRecord) : "new"} record={editingRecord} fields={fields} kind={kind} onClose={() => setEditor(null)} onSave={(values) => save(editingRecord, values)} />}{deleting && <DeleteDialog title={kind === "students" || kind === "admins" ? `Delete ${deleting.name}?` : undefined} description={kind === "students" ? "This permanently removes the student account and learning history." : kind === "admins" ? "This permanently removes the admin account." : undefined} onClose={() => setDeleting(null)} onConfirm={confirmDelete} />}</>,
   };
 }

@@ -15,6 +15,7 @@ import {
   UserRound,
 } from "lucide-react";
 import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
+import DashboardToaster from "@/components/shared/DashboardToaster";
 import { useProfileAvatar } from "@/data/profileAvatar";
 import { useDashboardAuth } from "@/hooks/useDashboardAuth";
 import { loadStudentCatalog } from "@/data/studentLearning";
@@ -60,7 +61,7 @@ const NavItem = forwardRef(function NavItem(
 export default function DashboardShell({ children }) {
   const router = useRouter();
   const avatar = useProfileAvatar();
-  const ready = useDashboardAuth("STUDENT");
+  const { ready } = useDashboardAuth("STUDENT");
   const [catalogReady, setCatalogReady] = useState(false);
   useLayoutEffect(() => {
     if (!ready) return;
@@ -125,6 +126,7 @@ export default function DashboardShell({ children }) {
 
   return (
     <div className="student-dashboard-shell min-h-svh bg-background text-foreground">
+      <DashboardToaster />
       <div className="fixed bottom-2 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center sm:bottom-auto sm:left-4 sm:top-1/2 sm:translate-x-0 sm:-translate-y-1/2">
         <aside className="w-[95vw] max-w-[95vw] rounded-full border border-border bg-surface/95 p-1.5 shadow-[0_12px_40px_rgba(15,23,42,.14)] backdrop-blur-xl dark:shadow-[0_12px_40px_rgba(0,0,0,.4)] sm:w-max sm:max-w-[calc(100vw-2rem)] lg:p-2">
           <nav

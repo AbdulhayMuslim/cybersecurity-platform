@@ -7,6 +7,7 @@ const courseView = (row) => ({ id: row.slug, _recordId: row.id, title: row.title
 const lessonView = (row) => ({ id: `${row.course.slug}/${row.slug}`, _recordId: row.id, title: row.title, course: row.course.title, courseId: row.course.slug, order: row.sortOrder + 1, status: displayStatus(row.status), image: row.imageUrl || "", contentSteps: row.steps.map((step) => ({ title: step.title, body: step.body })), steps: row.steps.length, quizzes: row._count?.quizzes ?? 0 });
 const quizView = (row) => ({ id: `${row.lesson.course.slug}/${row.lesson.slug}/${row.slug}`, _recordId: row.id, title: row.title, course: row.lesson.course.title, courseId: row.lesson.course.slug, lesson: row.lesson.title, lessonId: row.lesson.slug, passingScore: row.passingScore, status: displayStatus(row.status), questions: row.questions.length, questionsData: row.questions.map((question) => ({ id: question.id, type: question.type, prompt: question.prompt, options: question.options.map((option) => option.text), answer: question.options.findIndex((option) => option.isCorrect), explanation: question.explanation })) });
 const studentView = (row) => ({ id: row.id, _recordId: row.id, name: row.name, email: row.email, status: row.status === "ACTIVE" ? "Active" : "Suspended", lastActive: row.lastActiveAt?.toISOString() || "—", completedLessons: row.progress.length, averageScore: row.attempts.length ? Math.round(row.attempts.reduce((sum, attempt) => sum + attempt.score, 0) / row.attempts.length) : null, avatarUrl: row.avatarUrl });
+const adminView = (row) => ({ id: row.id, _recordId: row.id, name: row.name, email: row.email, status: row.status === "ACTIVE" ? "Active" : "Suspended", lastActive: row.lastActiveAt?.toISOString() || "—", avatarUrl: row.avatarUrl });
 const quizInclude = { questions: { orderBy: { sortOrder: "asc" }, include: { options: { orderBy: { sortOrder: "asc" } } } }, lesson: { include: { course: true } } };
 const lessonInclude = { course: true, steps: { orderBy: { sortOrder: "asc" } }, _count: { select: { quizzes: true } } };
 
@@ -15,6 +16,7 @@ export async function listRecords(kind) {
   if (kind === "content") return (await prisma.lesson.findMany({ orderBy: [{ course: { title: "asc" } }, { sortOrder: "asc" }], include: lessonInclude })).map(lessonView);
   if (kind === "quizzes") return (await prisma.quiz.findMany({ include: quizInclude })).map(quizView);
   if (kind === "students") return (await prisma.user.findMany({ where: { role: "STUDENT" }, include: { progress: { where: { completedAt: { not: null } } }, attempts: { select: { score: true } } }, orderBy: { createdAt: "desc" } })).map(studentView);
+  if (kind === "admins") return (await prisma.user.findMany({ where: { role: "ADMIN" }, orderBy: { createdAt: "desc" } })).map(adminView);
   return null;
 }
 
@@ -33,6 +35,9 @@ export async function createRecord(kind, values) {
   if (kind === "students") {
     const row = await prisma.user.create({ data: { name: values.name.trim(), email: values.email.trim().toLowerCase(), status: values.status === "Suspended" ? "SUSPENDED" : "ACTIVE", profile: { create: {} } }, include: { progress: true, attempts: true } }); return studentView(row);
   }
+  if (kind === "admins") {
+    const row = await prisma.user.create({ data: { name: values.name.trim(), email: values.email.trim().toLowerCase(), role: "ADMIN", status: values.status === "Suspended" ? "SUSPENDED" : "ACTIVE" } }); return adminView(row);
+  }
   throw new Error("Unsupported record type.");
 }
 
@@ -46,6 +51,7 @@ export async function updateRecord(kind, id, values) {
     }); return lessonView(row);
   }
   if (kind === "students") return studentView(await prisma.user.update({ where: { id }, data: { name: values.name?.trim(), email: values.email?.trim().toLowerCase(), status: values.status ? values.status === "Suspended" ? "SUSPENDED" : "ACTIVE" : undefined }, include: { progress: { where: { completedAt: { not: null } } }, attempts: true } }));
+  if (kind === "admins") return adminView(await prisma.user.update({ where: { id, role: "ADMIN" }, data: { name: values.name?.trim(), email: values.email?.trim().toLowerCase(), status: values.status ? values.status === "Suspended" ? "SUSPENDED" : "ACTIVE" : undefined } }));
   throw new Error("Unsupported record type.");
 }
 
@@ -53,6 +59,7 @@ export async function deleteRecord(kind, id) {
   if (kind === "courses") { if (await prisma.lesson.count({ where: { courseId: id } })) throw new Error("Move or delete this course's lessons first."); await prisma.course.delete({ where: { id } }); }
   else if (kind === "content") await prisma.lesson.delete({ where: { id } });
   else if (kind === "students") await prisma.user.delete({ where: { id, role: "STUDENT" } });
+  else if (kind === "admins") await prisma.user.delete({ where: { id, role: "ADMIN" } });
   else throw new Error("Unsupported record type.");
 }
 

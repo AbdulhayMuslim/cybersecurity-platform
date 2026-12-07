@@ -22,7 +22,7 @@ export default function AuthForm({ kind, className, children }) {
     try {
       if (kind === "login") {
         const { user } = await authApi.login({ email: fields.email, password: fields.password });
-        router.push(user.role === "ADMIN" ? "/admin" : "/dashboard");
+        router.push(user.role === "ADMIN" || user.role === "SUPER_ADMIN" ? "/admin" : "/dashboard");
       } else if (kind === "signup") {
         await authApi.signup({ name: fields.name, email: fields.email, password: fields.password });
         router.push("/dashboard");

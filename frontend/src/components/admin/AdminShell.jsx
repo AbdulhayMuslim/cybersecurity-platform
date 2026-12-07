@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { BookOpen, FileText, Images, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, Users, X } from "lucide-react";
 import ThemeSwitcher, { headerIconButton } from "@/components/shared/ThemeSwitcher";
-import AdminToaster from "@/components/admin/records/AdminToaster";
+import DashboardToaster from "@/components/shared/DashboardToaster";
 import { lockPageScroll } from "@/components/shared/lockPageScroll";
 import { useAdminProfileAvatar } from "@/data/adminProfileAvatar";
 import { signOut, useDashboardAuth } from "@/hooks/useDashboardAuth";
@@ -16,6 +16,7 @@ const navigation = [
   { href: "/admin/courses", label: "Courses", icon: BookOpen },
   { href: "/admin/content", label: "Lessons", icon: FileText },
   { href: "/admin/students", label: "Students", icon: Users },
+  { href: "/admin/admins", label: "Admins", icon: Users, superAdminOnly: true },
   { href: "/admin/media", label: "Media library", icon: Images },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
@@ -38,7 +39,8 @@ function getSidebarCollapsed() {
 
 export default function AdminShell({ children }) {
   const avatar = useAdminProfileAvatar();
-  const ready = useDashboardAuth("ADMIN");
+  const { ready, user } = useDashboardAuth("ADMIN");
+  const router = useRouter();
   const pathname = usePathname();
   const normalized = pathname.replace(/\/+$/, "") || "/";
   const [menuOpen, setMenuOpen] = useState(false);
@@ -48,6 +50,7 @@ export default function AdminShell({ children }) {
     window.dispatchEvent(new Event(sidebarChangeEvent));
   };
   useEffect(() => { window.scrollTo({ top: 0, behavior: "auto" }); }, [normalized]);
+  useEffect(() => { if (ready && normalized.startsWith("/admin/admins") && user?.role !== "SUPER_ADMIN") router.replace("/admin"); }, [ready, normalized, user?.role, router]);
   useEffect(() => { if (menuOpen) return lockPageScroll(); }, [menuOpen]);
 
   const sidebar = <div className="flex h-full flex-col">
@@ -58,7 +61,7 @@ export default function AdminShell({ children }) {
     </div>
     <nav className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-5" aria-label="Admin navigation">
       <p className={`mb-3 px-3 text-xs font-semibold uppercase tracking-[.18em] text-muted ${sidebarCollapsed ? "lg:invisible" : ""}`}>Management</p>
-      <div className="space-y-1.5">{navigation.map(({ href, label, icon: Icon }) => {
+      <div className="space-y-1.5">{navigation.filter((item) => !item.superAdminOnly || user?.role === "SUPER_ADMIN").map(({ href, label, icon: Icon }) => {
         const active = href === "/admin" ? normalized === href : normalized.startsWith(href);
         return <Link key={href} href={href} onClick={() => setMenuOpen(false)} aria-current={active ? "page" : undefined} title={sidebarCollapsed ? label : undefined} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${sidebarCollapsed ? "lg:justify-center lg:px-0" : ""} ${active ? "bg-brand-primary text-white shadow-[0_8px_24px_rgb(243_128_34_/.2)]" : "text-muted hover:bg-brand-primary/10 hover:text-foreground"}`}><Icon size={19} className="shrink-0" /><span className={sidebarCollapsed ? "lg:sr-only" : ""}>{label}</span></Link>;
       })}</div>
@@ -66,9 +69,9 @@ export default function AdminShell({ children }) {
     <div className="border-t border-border p-3"><Link href="/login" onClick={signOut} title={sidebarCollapsed ? "Sign out" : undefined} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted hover:bg-red-500/10 hover:text-red-500 dark:hover:bg-red-400/20 dark:hover:text-red-300 ${sidebarCollapsed ? "lg:justify-center lg:px-0" : ""}`}><LogOut size={19} className="shrink-0" /><span className={sidebarCollapsed ? "lg:sr-only" : ""}>Sign out</span></Link></div>
   </div>;
 
-  if (!ready) return null;
+  if (!ready || normalized.startsWith("/admin/admins") && user?.role !== "SUPER_ADMIN") return null;
   return <div className="min-h-svh bg-background text-foreground">
-    <AdminToaster />
+    <DashboardToaster />
     <aside className={`fixed inset-y-0 left-0 z-40 hidden w-64 overflow-hidden border-r border-border bg-gray-100 transition-[width] duration-300 dark:bg-gray-800 lg:block ${sidebarCollapsed ? "lg:w-16" : ""}`}>{sidebar}</aside>
     <button type="button" aria-label="Close admin menu" onClick={() => setMenuOpen(false)} className={`fixed inset-0 z-40 bg-black/45 backdrop-blur-sm transition lg:hidden ${menuOpen ? "opacity-100" : "pointer-events-none opacity-0"}`} />
     <aside className={`fixed inset-y-0 left-0 z-50 w-[min(19rem,85vw)] border-r border-border bg-gray-100 shadow-2xl transition-transform dark:bg-gray-800 lg:hidden ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}>{sidebar}</aside>

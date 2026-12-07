@@ -31,6 +31,7 @@ export const recordsApi = {
   remove: (kind, id) => api(`/admin/records/${kind}/${id}`, { method: "DELETE" }),
   studentProgress: (id) => api(`/admin/students/${id}/progress`),
   setStudentPassword: (id, password) => api(`/admin/students/${id}/password`, { method: "PUT", data: { password } }),
+  setAdminPassword: (id, password) => api(`/admin/admins/${id}/password`, { method: "PUT", data: { password } }),
   quizzes: (id, quizzes) => api(`/admin/lessons/${id}/quizzes`, { method: "PUT", data: { quizzes } }),
 };
 export const studentApi = {
@@ -42,6 +43,7 @@ export const studentApi = {
 export const profileApi = {
   get: () => api("/profile"),
   update: (data) => api("/profile", { method: "PUT", data }),
+  requestVerification: () => api("/profile/verification", { method: "POST" }),
 };
 export const mediaApi = {
   list: () => api("/admin/media"),
