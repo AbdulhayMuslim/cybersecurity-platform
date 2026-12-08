@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { publicUser, requireUser, validEmail } from "@/lib/auth";
+import { cookieName, publicUser, requireUser, validEmail, verifyPassword } from "@/lib/auth";
 import { body, checkOrigin, failure, options, response } from "@/lib/http";
 export const OPTIONS = options;
 export async function GET(request) {
@@ -33,4 +33,20 @@ export async function PUT(request) {
     if (error.code === "P2002") return response({ error: "This email is already linked to another account. Choose a different address." }, 409, request);
     return failure(error, request);
   }
+}
+
+export async function DELETE(request) {
+  if (!checkOrigin(request)) return response({ error: "Invalid origin." }, 403, request);
+  try {
+    const auth = await requireUser(request, "STUDENT");
+    if (auth.error) return auth.error;
+    const data = await body(request);
+    if (data?.userId !== auth.user.id) return response({ error: "The signed-in account changed. Reload this page before deleting." }, 409, request);
+    if (!verifyPassword(data?.password, auth.user.passwordHash)) return response({ error: "Incorrect password." }, 400, request);
+    const deleted = await prisma.user.deleteMany({ where: { id: auth.user.id, role: "STUDENT" } });
+    if (!deleted.count) return response({ error: "Account not found." }, 404, request);
+    const result = response({ ok: true }, 200, request);
+    result.cookies.delete(cookieName);
+    return result;
+  } catch (error) { return failure(error, request); }
 }

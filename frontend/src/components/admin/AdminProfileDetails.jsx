@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { useRef, useState } from "react";
 import useUnsavedChanges from "@/hooks/useUnsavedChanges";
 import { EmailVerificationPrompt, EmailVerificationStatus, UnsavedChangesDialog } from "@/components/shared/ProfileDialogs";
-import { BookOpen, Camera, ClipboardCheck, FileText, Save, ShieldCheck, Trash2, UserRound, Users } from "lucide-react";
+import { BookOpen, ClipboardCheck, FileText, Save, ShieldCheck, UserRound, Users } from "lucide-react";
+import ProfilePhotoAction from "@/components/shared/ProfilePhotoAction";
 import { AdminPageHeader } from "@/components/admin/AdminUI";
 import { useAdminRecords } from "@/components/admin/records/useAdminRecords";
 import { accountRoleLabel, saveProfileDetails, useProfileDetails } from "@/data/profileDetails";
@@ -68,8 +69,8 @@ export default function AdminProfileDetails() {
             <div className="relative shrink-0">
               <Image src={avatar || "/assets/images/avatar.png"} alt="" width={72} height={72} unoptimized={Boolean(avatar)} className="size-32 rounded-full object-cover sm:size-[72px]" />
               <input ref={avatarInput} type="file" accept="image/*" onChange={chooseAvatar} className="sr-only" />
-              <button type="button" onClick={() => avatarInput.current?.click()} aria-label="Edit profile photo" title="Edit profile photo" className="absolute -bottom-3 -right-3 grid size-11 place-items-center rounded-full border-2 border-surface bg-brand-primary text-white shadow-md transition hover:bg-brand-primary-hover sm:size-7"><Camera className="size-5 sm:size-[13px]" /></button>
-              {avatar && <button type="button" onClick={() => { setAvatarDraft(null); setAvatarError(""); }} aria-label="Delete profile photo" title="Delete profile photo" className="absolute -bottom-3 -left-3 grid size-11 place-items-center rounded-full border-2 border-surface bg-red-500 text-white shadow-md transition hover:bg-red-600 sm:size-7"><Trash2 className="size-5 sm:size-3" /></button>}
+              <ProfilePhotoAction action="edit" onClick={() => avatarInput.current?.click()} />
+              {avatar && <ProfilePhotoAction action="delete" onClick={() => { setAvatarDraft(null); setAvatarError(""); }} />}
             </div>
             <div className="min-w-0"><h2 className="truncate font-display text-lg font-bold sm:text-xl">{profile.name}</h2><p className="mt-1 truncate text-sm text-muted">{profile.email}</p></div>
           </div>

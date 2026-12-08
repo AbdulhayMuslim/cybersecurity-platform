@@ -1,7 +1,17 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
 import { studentApi } from "@/services/api";
 
 export const courses = [];
 export const levels = [];
+const listeners = new Set();
+const emptySnapshot = [];
+let courseSnapshot = [];
+
+export function useStudentCatalog() {
+  return useSyncExternalStore((listener) => { listeners.add(listener); return () => listeners.delete(listener); }, () => courseSnapshot, () => emptySnapshot);
+}
 
 let catalogPromise;
 let catalogSignature;
@@ -20,6 +30,8 @@ export function loadStudentCatalog(force = false) {
       lessons: course.lessons.map((lesson) => ({ status: "available", ...lesson })),
     })));
     levels.splice(0, levels.length, ...data.levels);
+    courseSnapshot = [...courses];
+    listeners.forEach((listener) => listener());
     return { ...data, changed };
   }).catch((error) => { catalogPromise = null; throw error; });
   return catalogPromise;

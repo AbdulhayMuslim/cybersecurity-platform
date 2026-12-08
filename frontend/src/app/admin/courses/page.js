@@ -10,6 +10,8 @@ import { useAdminRecords } from "@/components/admin/records/useAdminRecords";
 import RecordStatusBadge from "@/components/admin/records/RecordStatusBadge";
 import RecordOverview from "@/components/admin/records/RecordOverview";
 import { courseImages } from "@/data/courseImages";
+import DashboardPagination from "@/components/shared/DashboardPagination";
+import useResponsivePagination from "@/hooks/useResponsivePagination";
 
 const fields = [
   { name: "title", label: "Course title" },
@@ -50,7 +52,8 @@ export default function CoursesPage() {
     course.title.toLowerCase().includes(query.trim().toLowerCase()) &&
     (status === "All statuses" || course.status === status)
   );
-  const courseRows = visibleCourses.map((course) => ({
+  const { page, totalPages, pageItems, setCurrentPage, resetPage } = useResponsivePagination(visibleCourses);
+  const courseRows = pageItems.map((course) => ({
     course,
     lessonCount: lessons.filter((lesson) => lesson.courseId === course.id || lesson.course === course.title).length,
     quizCount: quizzes.filter((quiz) => quiz.courseId === course.id || quiz.course === course.title).length,
@@ -59,8 +62,8 @@ export default function CoursesPage() {
   return <div className="space-y-4 lg:space-y-6">
     <AdminPageHeader title="Courses" />
     <AdminToolbar action={<PrimaryButton icon={Plus} onClick={manager.create}>Create course</PrimaryButton>}>
-      <AdminSearch placeholder="Search courses" value={query} onChange={setQuery} />
-      <CustomSelect subtleFocus ariaLabel="Filter courses by status" value={status} onChange={setStatus} options={["All statuses", "Published", "Draft"]} className="sm:w-44" />
+      <AdminSearch placeholder="Search courses" value={query} onChange={(value) => { setQuery(value); resetPage(); }} />
+      <CustomSelect subtleFocus ariaLabel="Filter courses by status" value={status} onChange={(value) => { setStatus(value); resetPage(); }} options={["All statuses", "Published", "Draft"]} className="sm:w-44" />
     </AdminToolbar>
     <section aria-label="Course records" className="grid gap-3 md:grid-cols-2 lg:hidden">
       {courseRows.length ? courseRows.map((row) => <article key={row.course._recordId} className="group relative flex min-h-36 min-w-0 items-start gap-3 rounded-2xl border border-border bg-surface p-3 shadow-[0_8px_24px_rgb(20_20_20_/.04)] transition-colors hover:border-brand-primary/50 sm:p-4">
@@ -80,6 +83,7 @@ export default function CoursesPage() {
       const { course, lessonCount, quizCount } = row;
       return <tr key={course._recordId} onClick={() => setOverview(row)} className="cursor-pointer hover:bg-foreground/[.06] dark:hover:bg-background/50"><td className="px-5 py-2 font-semibold"><button type="button" onClick={(event) => { event.stopPropagation(); setOverview(row); }} aria-label={`View ${course.title} overview`} className="flex items-center gap-3 rounded-xl text-left focus-visible:shadow-[0_0_0_2px_rgb(243_128_34_/.35)]"><CourseThumbnail course={course} className="size-14" /><span className="min-w-0 break-words">{course.title}</span></button></td><td className="px-5 py-2">{lessonCount}</td><td className="px-5 py-2">{quizCount}</td><td className="px-5 py-2"><RecordStatusBadge status={course.status} label={course.title} onToggle={() => manager.toggleStatus(course)} /></td><td className="px-5 py-2"><div className="flex justify-end" onClick={(event) => event.stopPropagation()}><RecordActions record={course} label={course.title} onEdit={manager.edit} onDelete={manager.remove} /></div></td></tr>;
     }} /></div>
+    <DashboardPagination currentPage={page} totalPages={totalPages} onPageChange={setCurrentPage} label="Course pages" />
     {activeOverview && <CourseOverviewDialog row={activeOverview} onClose={() => setOverview(null)} onEdit={manager.edit} onDelete={manager.remove} />}
     {manager.dialogs}
   </div>;

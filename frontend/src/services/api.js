@@ -62,8 +62,8 @@ export const recordsApi = {
   update: (kind, id, data) => api(`/admin/records/${kind}/${id}`, { method: "PUT", data }),
   remove: (kind, id) => api(`/admin/records/${kind}/${id}`, { method: "DELETE" }),
   studentProgress: (id) => api(`/admin/students/${id}/progress`),
-  setStudentPassword: (id, password) => api(`/admin/students/${id}/password`, { method: "PUT", data: { password } }),
-  setAdminPassword: (id, password) => api(`/admin/admins/${id}/password`, { method: "PUT", data: { password } }),
+  setStudentPassword: (id, password, currentPassword) => api(`/admin/students/${id}/password`, { method: "PUT", data: { password, currentPassword } }),
+  setAdminPassword: (id, password, currentPassword) => api(`/admin/admins/${id}/password`, { method: "PUT", data: { password, currentPassword } }),
   quizzes: (id, quizzes) => api(`/admin/lessons/${id}/quizzes`, { method: "PUT", data: { quizzes } }),
 };
 export const studentApi = {
@@ -75,6 +75,7 @@ export const studentApi = {
 export const profileApi = {
   get: () => api("/profile"),
   update: (data) => api("/profile", { method: "PUT", data }),
+  remove: async (userId, password) => { const result = await api("/profile", { method: "DELETE", data: { userId, password } }); announceAuthChange(); return result; },
   requestVerification: () => api("/profile/verification", { method: "POST" }),
 };
 export const mediaApi = {

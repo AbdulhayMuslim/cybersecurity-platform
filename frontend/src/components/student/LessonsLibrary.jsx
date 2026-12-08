@@ -1,15 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { LockKeyhole } from "lucide-react";
 import { courseProgress, lessonComplete, lessonUnlocked, useLearningProgress } from "@/data/learningProgress";
 import { courseImages } from "@/data/courseImages";
 import { iconMap, PageHeading } from "./LearningUI";
+import SearchField from "@/components/shared/SearchField";
+import CustomSelect from "@/components/shared/CustomSelect";
 
 export default function LessonsLibrary({ courses }) {
   const progress = useLearningProgress();
+  const [query, setQuery] = useState("");
+  const [selectedCourse, setSelectedCourse] = useState("All courses");
 
   useEffect(() => {
     const scrollToCourse = () => {
@@ -20,18 +24,26 @@ export default function LessonsLibrary({ courses }) {
     window.addEventListener("hashchange", scrollToCourse);
     return () => window.removeEventListener("hashchange", scrollToCourse);
   }, []);
-  const visibleCourses = courses.map((course) => {
+  const search = query.trim().toLowerCase();
+  const visibleCourses = courses.filter((course) => selectedCourse === "All courses" || course.id === selectedCourse).map((course) => {
     const lessons = course.lessons.map((lesson, index) => {
       const complete = lessonComplete(course.id, lesson, progress);
       const available = lessonUnlocked(course, lesson.id, progress);
       return { ...lesson, complete, available, number: index + 1 };
     });
-    return lessons.length ? { course, lessons } : null;
+    const matchingLessons = search && !course.title.toLowerCase().includes(search)
+      ? lessons.filter((lesson) => lesson.title.toLowerCase().includes(search))
+      : lessons;
+    return matchingLessons.length ? { course, lessons: matchingLessons } : null;
   }).filter(Boolean);
 
   return (
     <div className="space-y-5 lg:space-y-7">
       <PageHeading title="My courses" />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <SearchField placeholder="Search lessons" value={query} onChange={setQuery} />
+        <CustomSelect subtleFocus ariaLabel="Filter lessons by course" value={selectedCourse} onChange={setSelectedCourse} options={[{ value: "All courses", label: "All courses" }, ...courses.map((course) => ({ value: course.id, label: course.title }))]} className="sm:w-56" />
+      </div>
 
       {visibleCourses.length ? visibleCourses.map(({ course, lessons }, courseIndex) => {
         const percent = courseProgress(course, progress);
@@ -78,7 +90,7 @@ export default function LessonsLibrary({ courses }) {
             </div>
           </section>
         );
-      }) : null}
+      }) : <p className="rounded-2xl border border-border bg-surface px-5 py-12 text-center text-sm text-muted">No lessons found.</p>}
     </div>
   );
 }

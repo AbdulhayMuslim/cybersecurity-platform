@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { Menu, UserRound, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
+import ThemeSwitcher, { headerActionTooltip } from "@/components/shared/ThemeSwitcher";
 import { lockPageScroll } from "@/components/shared/lockPageScroll";
 import NavMenu from "./NavMenu";
 
@@ -37,9 +37,9 @@ export default function Header() {
         <NavMenu />
 
         <div className="flex items-center gap-2">
-          <ThemeSwitcher />
+          <ThemeSwitcher tooltip />
           <a href="/login" className="hidden h-10 items-center rounded-full bg-foreground px-5 text-sm font-medium text-background shadow-lg transition hover:-translate-y-0.5 xl:inline-flex">Start training</a>
-          <a href="/login" aria-label="Open profile" title="Profile" className="grid size-10 place-items-center rounded-full border border-border bg-surface text-foreground transition hover:bg-brand-primary/10 hover:text-brand-primary dark:border-white/20 dark:bg-white/10"><UserRound size={17} /></a>
+          <a href="/login" aria-label="Open profile" className="group relative grid size-10 place-items-center rounded-full border border-border bg-surface text-foreground transition hover:bg-brand-primary/10 hover:text-brand-primary dark:border-white/20 dark:bg-white/10"><UserRound size={17} /><span className={headerActionTooltip} aria-hidden="true">Profile</span></a>
           <button ref={menuButtonRef} type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} aria-controls="responsive-navigation" onClick={() => setMenuOpen((open) => !open)} className="relative grid size-10 place-items-center rounded-full border border-border bg-surface text-foreground transition hover:bg-brand-primary/10 hover:text-brand-primary dark:border-white/20 dark:bg-white/10 lg:hidden">
             <Menu size={19} aria-hidden="true" className={`absolute transition-all duration-300 ease-out motion-reduce:transition-none ${menuOpen ? "rotate-90 scale-50 opacity-0" : "rotate-0 scale-100 opacity-100"}`} />
             <X size={19} aria-hidden="true" className={`absolute transition-all duration-300 ease-out motion-reduce:transition-none ${menuOpen ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-50 opacity-0"}`} />

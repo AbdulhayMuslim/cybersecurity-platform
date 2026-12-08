@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireUser, validEmail, validPassword } from "@/lib/auth";
 import { createRecord, listRecords } from "@/lib/records";
 import { body, checkOrigin, failure, options, response } from "@/lib/http";
 export const OPTIONS = options;
@@ -7,6 +7,6 @@ export async function GET(request, { params }) {
 }
 export async function POST(request, { params }) {
   if (!checkOrigin(request)) return response({ error: "Invalid origin." }, 403, request);
-  try { const kind = (await params).kind; const auth = await requireUser(request, kind === "admins" ? "SUPER_ADMIN" : "ADMIN"); if (auth.error) return auth.error; const data = await body(request); if (!data || typeof data.title !== "string" && typeof data.name !== "string") return response({ error: "Invalid record." }, 400, request); return response({ record: await createRecord(kind, data) }, 201, request); }
+  try { const kind = (await params).kind; const auth = await requireUser(request, kind === "admins" ? "SUPER_ADMIN" : "ADMIN"); if (auth.error) return auth.error; const data = await body(request); if (!data || typeof data.title !== "string" && typeof data.name !== "string") return response({ error: "Invalid record." }, 400, request); if (kind === "students" || kind === "admins") { if (!data.name.trim() || data.name.length > 160 || !validEmail(data.email) || !validPassword(data.password) || data.password !== data.confirmPassword) return response({ error: "Enter a name, valid email, matching passwords of 8 to 128 characters." }, 400, request); } return response({ record: await createRecord(kind, data) }, 201, request); }
   catch (error) { if (error.code === "P2002") return response({ error: "This record already exists." }, 409, request); if (error.message === "Choose a course.") return response({ error: error.message }, 400, request); return failure(error, request); }
 }

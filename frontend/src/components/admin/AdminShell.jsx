@@ -5,10 +5,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { BookOpen, FileText, Images, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, Users, X } from "lucide-react";
-import ThemeSwitcher, { headerIconButton } from "@/components/shared/ThemeSwitcher";
+import ThemeSwitcher, { headerActionTooltip, headerIconButton } from "@/components/shared/ThemeSwitcher";
 import DashboardToaster from "@/components/shared/DashboardToaster";
 import { lockPageScroll } from "@/components/shared/lockPageScroll";
 import { useAdminProfileAvatar } from "@/data/adminProfileAvatar";
+import { useProfileDetails } from "@/data/profileDetails";
 import { signOut, useDashboardAuth } from "@/hooks/useDashboardAuth";
 
 const navigation = [
@@ -39,6 +40,7 @@ function getSidebarCollapsed() {
 
 export default function AdminShell({ children }) {
   const avatar = useAdminProfileAvatar();
+  const profile = useProfileDetails(true);
   const { ready, user } = useDashboardAuth("ADMIN");
   const router = useRouter();
   const pathname = usePathname();
@@ -78,7 +80,7 @@ export default function AdminShell({ children }) {
     <div className={`pt-16 transition-[padding] duration-300 ${sidebarCollapsed ? "lg:pl-16" : "lg:pl-64"}`}>
       <header className={`fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-border bg-gray-100 px-3 py-2 backdrop-blur-xl transition-[left] duration-300 dark:border-white/10 dark:bg-gray-800 sm:px-6 lg:px-8 ${sidebarCollapsed ? "lg:left-16" : "lg:left-64"}`}>
         <div className="flex min-w-0 items-center gap-2 sm:gap-3"><button type="button" onClick={() => setMenuOpen(true)} className="grid size-10 place-items-center rounded-xl border border-border bg-surface text-foreground lg:hidden" aria-label="Open admin menu"><Menu size={20} /></button><p className="truncate font-display text-sm font-bold uppercase tracking-[.06em] sm:text-lg sm:tracking-[.08em]">Admin dashboard</p></div>
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3"><ThemeSwitcher /><Link href="/admin/profile" aria-label="Open administrator profile" className={`${headerIconButton} group relative`}><Image src={avatar || "/assets/images/avatar.png"} alt="" width={24} height={24} unoptimized={Boolean(avatar)} className="size-6 scale-[1.5] rounded-full object-cover" /><span className="pointer-events-none absolute right-0 top-[calc(100%+0.6rem)] z-50 translate-y-1 whitespace-nowrap rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-foreground opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">Administrator</span></Link></div>
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3"><ThemeSwitcher tooltip /><Link href="/admin/profile" aria-label="Open administrator profile" className={`${headerIconButton} group relative`}><Image src={avatar || "/assets/images/avatar.png"} alt="" width={24} height={24} unoptimized={Boolean(avatar)} className="size-6 scale-[1.5] rounded-full object-cover" /><span className={headerActionTooltip} aria-hidden="true">{profile.name || user?.name}</span></Link></div>
       </header>
       <main className="mx-auto w-full min-w-0 max-w-[90rem] px-3 pb-5 pt-5 sm:px-6 sm:pb-6 sm:pt-6 lg:px-8 lg:pb-8 lg:pt-4">{children}</main>
     </div>

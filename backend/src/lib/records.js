@@ -1,4 +1,5 @@
 import { prisma } from "./db";
+import { hashPassword } from "./auth";
 
 const status = (value) => value === "Published" ? "PUBLISHED" : "DRAFT";
 const displayStatus = (value) => value === "PUBLISHED" ? "Published" : "Draft";
@@ -33,10 +34,10 @@ export async function createRecord(kind, values) {
     const row = await prisma.lesson.create({ data: { courseId: parent, slug: uniqueSlug(values.id?.split("/").at(-1) || values.title), title: values.title.trim(), imageUrl: values.image || null, status: status(values.status), sortOrder: (await prisma.lesson.count({ where: { courseId: parent } })), steps: { create: (values.contentSteps || []).map((step, sortOrder) => ({ title: step.title, body: step.body || "", sortOrder })) } }, include: lessonInclude }); return lessonView(row);
   }
   if (kind === "students") {
-    const row = await prisma.user.create({ data: { name: values.name.trim(), email: values.email.trim().toLowerCase(), role: "STUDENT", status: values.status === "Suspended" ? "SUSPENDED" : "ACTIVE", profile: { create: {} } }, include: { progress: true, attempts: true } }); return studentView(row);
+    const row = await prisma.user.create({ data: { name: values.name.trim(), email: values.email.trim().toLowerCase(), passwordHash: hashPassword(values.password), role: "STUDENT", status: values.status === "Suspended" ? "SUSPENDED" : "ACTIVE", profile: { create: {} } }, include: { progress: true, attempts: true } }); return studentView(row);
   }
   if (kind === "admins") {
-    const row = await prisma.user.create({ data: { name: values.name.trim(), email: values.email.trim().toLowerCase(), role: "ADMIN", status: values.status === "Suspended" ? "SUSPENDED" : "ACTIVE" } }); return adminView(row);
+    const row = await prisma.user.create({ data: { name: values.name.trim(), email: values.email.trim().toLowerCase(), passwordHash: hashPassword(values.password), role: "ADMIN", status: values.status === "Suspended" ? "SUSPENDED" : "ACTIVE" } }); return adminView(row);
   }
   throw new Error("Unsupported record type.");
 }
