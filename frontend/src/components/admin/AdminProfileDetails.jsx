@@ -1,10 +1,13 @@
 "use client";
 
+import AppButton from "@/components/shared/AppButton";
+
 import Image from "next/image";
 import { toast } from "sonner";
 import { useRef, useState } from "react";
 import useUnsavedChanges from "@/hooks/useUnsavedChanges";
-import { EmailVerificationPrompt, EmailVerificationStatus, UnsavedChangesDialog } from "@/components/shared/ProfileDialogs";
+import { EmailVerificationPrompt, EmailVerificationStatus } from "@/components/shared/ProfileDialogs";
+import UnsavedChangesDialog from "@/components/shared/UnsavedChangesDialog";
 import { BookOpen, ClipboardCheck, FileText, Save, ShieldCheck, UserRound, Users } from "lucide-react";
 import ProfilePhotoAction from "@/components/shared/ProfilePhotoAction";
 import { AdminPageHeader } from "@/components/admin/AdminUI";
@@ -87,7 +90,7 @@ export default function AdminProfileDetails() {
             <div><label className="block text-sm font-semibold">Full name<input value={profile.name} onChange={(event) => update("name", event.target.value)} required className="mt-2 block min-h-11 w-full rounded-xl border border-border bg-gray-100 px-4 font-normal outline-none transition-colors focus:border-brand-primary/70 focus:shadow-[0_0_0_1px_rgb(243_128_34_/.12)] dark:bg-background" /></label></div>
             <div><label className="block text-sm font-semibold">Email address<input type="email" value={profile.email} onChange={(event) => update("email", event.target.value)} required className="mt-2 block min-h-11 w-full rounded-xl border border-border bg-gray-100 px-4 font-normal outline-none transition-colors focus:border-brand-primary/70 focus:shadow-[0_0_0_1px_rgb(243_128_34_/.12)] dark:bg-background" /></label><EmailVerificationPrompt profile={savedProfile} dirty={dirty} /></div>
           </div>
-          <div className="mt-6 flex flex-col items-stretch gap-3 min-[400px]:flex-row min-[400px]:items-center"><button type="submit" disabled={!dirty || saving} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-bold text-white hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:opacity-50"><Save size={17} /> Save changes</button></div>
+          <div className="mt-6 flex flex-col items-stretch gap-3 min-[400px]:flex-row min-[400px]:items-center"><AppButton type="submit" disabled={!dirty || saving} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-bold text-white hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:opacity-50"><Save size={17} /> Save changes</AppButton></div>
         </div>
       </form>
       <div className="space-y-4">

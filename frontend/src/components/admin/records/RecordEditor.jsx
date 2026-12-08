@@ -10,11 +10,13 @@ const singular = { content: "lesson" };
 // Only the fields vary by record type; the surrounding popup is RecordModal.
 export default function RecordEditor({ record, fields, kind, onClose, onSave }) {
   const [values, setValues] = useState(() => Object.fromEntries(fields.map((field) => [field.name, record?.[field.name] ?? (field.type === "image" ? field.preview?.(record) : undefined) ?? field.options?.[0] ?? ""])));
+  const [initialValues] = useState(values);
+  const dirty = JSON.stringify(values) !== JSON.stringify(initialValues);
   const [processingImage, setProcessingImage] = useState(false);
   const update = (name, value) => setValues((current) => ({ ...current, [name]: value }));
   const title = `${record ? "Edit" : "New"} ${singular[kind] || kind.slice(0, -1)}`;
 
-  return <RecordModal title={title} onClose={onClose} onSave={() => onSave(values)} saveDisabled={processingImage}>{(firstFieldRef) =>
+  return <RecordModal title={title} onClose={onClose} onSave={() => onSave(values)} dirty={dirty} saveDisabled={processingImage}>{(firstFieldRef) =>
     <div data-student-editor={kind === "students" ? "" : undefined} className="grid grid-cols-1 gap-4 sm:grid-cols-2">{fields.filter((field) => !["students", "admins"].includes(kind) || record || field.name !== "status").map((field, index) => field.type === "image" ?
       <CourseImageField key={field.name} field={field} value={values[field.name]} onChange={(value) => update(field.name, value)} onProcessingChange={setProcessingImage} /> : field.options ?
       <div key={field.name} className="block text-xs font-semibold text-foreground">

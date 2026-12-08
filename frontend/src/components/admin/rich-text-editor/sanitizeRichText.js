@@ -36,6 +36,9 @@ function sanitizeMediaItems(value) {
     if (!Array.isArray(items)) return '[]'
     return JSON.stringify(items.slice(0, 12).map((item) => {
       if (!item || typeof item !== 'object') return null
+      if (item.kind === 'text') return item.html === undefined
+        ? { kind: 'text', text: String(item.text || '').slice(0, 10000) }
+        : { kind: 'text', html: String(item.html || '').slice(0, 100000) }
       const clean = { ...item }
       for (const key of ['src', 'avatar', 'poster']) {
         if (!isSafeContentUrl(clean[key], { image: true })) clean[key] = ''

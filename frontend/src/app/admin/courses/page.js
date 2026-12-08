@@ -1,9 +1,12 @@
 "use client";
 
+import AppButton from "@/components/shared/AppButton";
+
 import { useState } from "react";
 import Image from "next/image";
 import { ImageIcon, Plus } from "lucide-react";
-import { AdminPageHeader, AdminSearch, AdminTable, AdminToolbar, PrimaryButton } from "@/components/admin/AdminUI";
+import { AdminPageHeader, AdminTable, AdminToolbar, PrimaryButton } from "@/components/admin/AdminUI";
+import SearchField from "@/components/shared/SearchField";
 import CustomSelect from "@/components/shared/CustomSelect";
 import RecordActions from "@/components/admin/records/RecordActions";
 import { useAdminRecords } from "@/components/admin/records/useAdminRecords";
@@ -62,12 +65,12 @@ export default function CoursesPage() {
   return <div className="space-y-4 lg:space-y-6">
     <AdminPageHeader title="Courses" />
     <AdminToolbar action={<PrimaryButton icon={Plus} onClick={manager.create}>Create course</PrimaryButton>}>
-      <AdminSearch placeholder="Search courses" value={query} onChange={(value) => { setQuery(value); resetPage(); }} />
+      <SearchField placeholder="Search courses" value={query} onChange={(value) => { setQuery(value); resetPage(); }} />
       <CustomSelect subtleFocus ariaLabel="Filter courses by status" value={status} onChange={(value) => { setStatus(value); resetPage(); }} options={["All statuses", "Published", "Draft"]} className="sm:w-44" />
     </AdminToolbar>
     <section aria-label="Course records" className="grid gap-3 md:grid-cols-2 lg:hidden">
       {courseRows.length ? courseRows.map((row) => <article key={row.course._recordId} className="group relative flex min-h-36 min-w-0 items-start gap-3 rounded-2xl border border-border bg-surface p-3 shadow-[0_8px_24px_rgb(20_20_20_/.04)] transition-colors hover:border-brand-primary/50 sm:p-4">
-        <button type="button" onClick={() => setOverview(row)} aria-label={`View ${row.course.title} overview`} className="absolute inset-0 z-10 rounded-2xl focus-visible:shadow-[inset_0_0_0_2px_rgb(243_128_34_/.5)]" />
+        <AppButton type="button" onClick={() => setOverview(row)} aria-label={`View ${row.course.title} overview`} className="absolute inset-0 z-10 rounded-2xl focus-visible:shadow-[inset_0_0_0_2px_rgb(243_128_34_/.5)]" />
         <div className="pointer-events-none relative z-20 flex min-w-0 flex-1 flex-col items-start justify-center gap-2.5 self-stretch">
           <h2 title={row.course.title} className="line-clamp-2 w-full break-words font-display text-base font-semibold leading-snug text-foreground sm:text-lg md:text-base min-[880px]:text-lg">{row.course.title}</h2>
           <div className="pointer-events-auto"><RecordStatusBadge large status={row.course.status} label={row.course.title} onToggle={() => manager.toggleStatus(row.course)} /></div>
@@ -81,7 +84,7 @@ export default function CoursesPage() {
     </section>
     <div className="hidden lg:block"><AdminTable columns={["Course", "Lessons", "Quizzes", "Status", "Actions"]} columnWidths={["36%", "14%", "14%", "18%", "18%"]} centerLastColumn rows={courseRows} renderRow={(row) => {
       const { course, lessonCount, quizCount } = row;
-      return <tr key={course._recordId} onClick={() => setOverview(row)} className="cursor-pointer hover:bg-foreground/[.06] dark:hover:bg-background/50"><td className="px-5 py-2 font-semibold"><button type="button" onClick={(event) => { event.stopPropagation(); setOverview(row); }} aria-label={`View ${course.title} overview`} className="flex items-center gap-3 rounded-xl text-left focus-visible:shadow-[0_0_0_2px_rgb(243_128_34_/.35)]"><CourseThumbnail course={course} className="size-14" /><span className="min-w-0 break-words">{course.title}</span></button></td><td className="px-5 py-2">{lessonCount}</td><td className="px-5 py-2">{quizCount}</td><td className="px-5 py-2"><RecordStatusBadge status={course.status} label={course.title} onToggle={() => manager.toggleStatus(course)} /></td><td className="px-5 py-2"><div className="flex justify-end" onClick={(event) => event.stopPropagation()}><RecordActions record={course} label={course.title} onEdit={manager.edit} onDelete={manager.remove} /></div></td></tr>;
+      return <tr key={course._recordId} onClick={() => setOverview(row)} className="cursor-pointer hover:bg-foreground/[.06] dark:hover:bg-background/50"><td className="px-5 py-2 font-semibold"><AppButton type="button" onClick={(event) => { event.stopPropagation(); setOverview(row); }} aria-label={`View ${course.title} overview`} className="flex items-center gap-3 rounded-xl text-left focus-visible:shadow-[0_0_0_2px_rgb(243_128_34_/.35)]"><CourseThumbnail course={course} className="size-14" /><span className="min-w-0 break-words">{course.title}</span></AppButton></td><td className="px-5 py-2">{lessonCount}</td><td className="px-5 py-2">{quizCount}</td><td className="px-5 py-2"><RecordStatusBadge status={course.status} label={course.title} onToggle={() => manager.toggleStatus(course)} /></td><td className="px-5 py-2"><div className="flex justify-end" onClick={(event) => event.stopPropagation()}><RecordActions record={course} label={course.title} onEdit={manager.edit} onDelete={manager.remove} /></div></td></tr>;
     }} /></div>
     <DashboardPagination currentPage={page} totalPages={totalPages} onPageChange={setCurrentPage} label="Course pages" />
     {activeOverview && <CourseOverviewDialog row={activeOverview} onClose={() => setOverview(null)} onEdit={manager.edit} onDelete={manager.remove} />}

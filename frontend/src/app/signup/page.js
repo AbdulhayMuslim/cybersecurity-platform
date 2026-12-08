@@ -1,3 +1,4 @@
+import AppButton from "@/components/shared/AppButton";
 import AuthForm from "@/components/shared/AuthForm";
 import Link from "next/link";
 import { ArrowLeft, UserPlus } from "lucide-react";
@@ -66,12 +67,12 @@ export default function SignupPage() {
                 required
               />
             </label>
-            <button
+            <AppButton
               className="min-h-11 w-full rounded-xl bg-brand-primary px-4 text-sm font-semibold text-brand-contrast dark:text-[#f5f5f5] hover:-translate-y-0.5 hover:bg-brand-primary-hover md:col-span-2"
               type="submit"
             >
               Create account
-            </button>
+            </AppButton>
           </AuthForm>
           <p className="mt-5 text-xs text-muted">
             Already have an account?{" "}

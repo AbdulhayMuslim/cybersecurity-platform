@@ -1,5 +1,7 @@
 "use client";
 
+import AppButton from "@/components/shared/AppButton";
+
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -27,7 +29,7 @@ export function PasswordSettings({ breadcrumbHref = "/dashboard", breadcrumbLabe
 }
 
 function PasswordAction({ icon: Icon, title, description, action, onClick }) {
-  return <article className="flex min-h-52 flex-col rounded-2xl border border-border bg-foreground/[.025] p-5"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-orange-500/15 text-orange-500"><Icon size={21} /></span><h2 className="mt-5 font-display text-lg font-bold">{title}</h2><p className="mt-2 text-sm leading-6 text-muted">{description}</p><button type="button" onClick={onClick} className="mt-5 inline-flex min-h-10 self-start items-center justify-center rounded-xl border border-border bg-foreground/[.04] px-6 text-sm font-semibold text-muted transition hover:border-brand-primary hover:bg-brand-primary/10 hover:text-brand-primary">{action}</button></article>;
+  return <article className="flex min-h-52 flex-col rounded-2xl border border-border bg-foreground/[.025] p-5"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-orange-500/15 text-orange-500"><Icon size={21} /></span><h2 className="mt-5 font-display text-lg font-bold">{title}</h2><p className="mt-2 text-sm leading-6 text-muted">{description}</p><AppButton type="button" onClick={onClick} className="mt-5 inline-flex min-h-10 self-start items-center justify-center rounded-xl border border-border bg-foreground/[.04] px-6 text-sm font-semibold text-muted transition hover:border-brand-primary hover:bg-brand-primary/10 hover:text-brand-primary">{action}</AppButton></article>;
 }
 
 function PasswordModal({ type, email, onClose }) {
@@ -41,7 +43,7 @@ function PasswordModal({ type, email, onClose }) {
   }, [closeWithTransition]);
   return createPortal(<div className={`fixed inset-0 z-[9999] grid place-items-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-sm motion-reduce:![animation-duration:1ms] sm:p-4 ${closing ? "animate-[admin-backdrop-out_.2s_ease-in_both]" : "animate-[admin-backdrop-in_.22s_cubic-bezier(.22,1,.36,1)_both]"}`} role="presentation" onMouseDown={(event) => event.target === event.currentTarget && close()}>
     <section className={`my-auto max-h-[calc(100svh-1.5rem)] w-full max-w-xl overflow-y-auto rounded-2xl border border-border bg-surface shadow-2xl motion-reduce:![animation-duration:1ms] sm:rounded-2xl ${closing ? "animate-[admin-panel-out_.2s_ease-in_both]" : "animate-[admin-panel-in_.22s_cubic-bezier(.22,1,.36,1)_both]"}`} role="dialog" aria-modal="true" aria-labelledby="password-modal-title">
-      <header className="flex items-center gap-3 border-b border-border px-5 py-4 sm:px-7"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-orange-500/15 text-orange-500">{change ? <ShieldCheck size={22} /> : <KeyRound size={22} />}</span><h2 id="password-modal-title" className="min-w-0 flex-1 font-display text-lg font-bold sm:text-xl">{change ? "Change password" : "Reset password"}</h2><button type="button" onClick={close} aria-label="Close dialog" className="grid size-10 shrink-0 place-items-center rounded-xl border border-border text-muted transition hover:border-brand-primary hover:text-brand-primary"><X size={20} /></button></header>
+      <header className="flex items-center gap-3 border-b border-border px-5 py-4 sm:px-7"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-orange-500/15 text-orange-500">{change ? <ShieldCheck size={22} /> : <KeyRound size={22} />}</span><h2 id="password-modal-title" className="min-w-0 flex-1 font-display text-lg font-bold sm:text-xl">{change ? "Change password" : "Reset password"}</h2><AppButton type="button" onClick={close} aria-label="Close dialog" className="grid size-10 shrink-0 place-items-center rounded-xl border border-border text-muted transition hover:border-brand-primary hover:text-brand-primary"><X size={20} /></AppButton></header>
       {change ? <ChangePasswordForm onClose={close} /> : <ResetPasswordForm email={email} onClose={close} />}
     </section>
   </div>, document.body);
@@ -67,5 +69,5 @@ function ResetPasswordForm({ email, onClose }) {
 }
 
 function PasswordField({ id, label, ...props }) { return <label className="grid gap-2 text-sm font-bold" htmlFor={id}>{label}<PasswordInput id={id} name={id} {...props} required /></label>; }
-function ModalActions({ onClose, submit }) { return <div className="flex flex-col-reverse gap-3 border-t border-border pt-4 min-[400px]:flex-row min-[400px]:justify-end"><button type="button" onClick={onClose} className="min-h-11 rounded-xl border border-border bg-foreground/[.04] px-4 text-sm font-semibold text-muted transition hover:border-brand-primary hover:text-brand-primary">Cancel</button><button type="submit" className="min-h-11 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-brand-contrast dark:text-[#f5f5f5] transition hover:-translate-y-0.5 hover:bg-brand-primary-hover">{submit}</button></div>; }
+function ModalActions({ onClose, submit }) { return <div className="flex flex-col-reverse gap-3 border-t border-border pt-4 min-[400px]:flex-row min-[400px]:justify-end"><AppButton type="button" onClick={onClose} className="min-h-11 rounded-xl border border-border bg-foreground/[.04] px-4 text-sm font-semibold text-muted transition hover:border-brand-primary hover:text-brand-primary">Cancel</AppButton><AppButton type="submit" className="min-h-11 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-brand-contrast dark:text-[#f5f5f5] transition hover:-translate-y-0.5 hover:bg-brand-primary-hover">{submit}</AppButton></div>; }
 export default PasswordSettings;

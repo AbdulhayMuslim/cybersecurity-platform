@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import RecordEditor from "./RecordEditor";
-import DeleteDialog from "./DeleteDialog";
+import DeleteDialog from "@/components/shared/DeleteDialog";
 import { toast } from "sonner";
 import { nextRecordStatus } from "./recordStatus";
 import { recordsApi } from "@/services/api";

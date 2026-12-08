@@ -2,8 +2,8 @@
 
 import { useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
-import Modal from "./Modal";
-import { ModalButton, ModalCloseButton } from "./ModalControls";
+import Modal from "@/components/shared/Modal";
+import { ModalButton, ModalCloseButton } from "@/components/shared/ModalControls";
 
 export default function DeleteDialog({ onClose, onConfirm, title = "Delete this item?", description = "This action cannot be undone.", requirePassword = false }) {
   const cancelRef = useRef(null);

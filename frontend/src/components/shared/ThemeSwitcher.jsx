@@ -1,5 +1,7 @@
 "use client";
 
+import AppButton from "@/components/shared/AppButton";
+
 
 import { Moon, Sun } from "lucide-react";
 import { learningRailTooltip } from "@/components/student/learningStyles";
@@ -21,7 +23,7 @@ export default function ThemeSwitcher({ bare = false, lesson = false, tooltip = 
   };
 
   return (
-    <button
+    <AppButton
       type="button"
       suppressHydrationWarning
       onClick={toggleTheme}
@@ -33,6 +35,6 @@ export default function ThemeSwitcher({ bare = false, lesson = false, tooltip = 
       <span className="hidden dark:inline-flex" aria-hidden="true"><Sun size={18} className={bare ? "lg:size-6" : undefined} /></span>
       {lesson && <span className={learningRailTooltip} aria-hidden="true">Toggle theme</span>}
       {tooltip && <span className={headerActionTooltip} aria-hidden="true">Theme Toggle</span>}
-    </button>
+    </AppButton>
   );
 }

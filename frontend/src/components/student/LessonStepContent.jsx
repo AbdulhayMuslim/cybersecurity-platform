@@ -51,12 +51,12 @@ function LessonMedia({ item, fill = false }) {
 }
 
 function LessonMediaGrid({ layout, items }) {
-  const columns = layout === "two" ? "sm:grid-cols-2 sm:auto-rows-[15rem]" : layout === "three" ? "sm:grid-cols-3 sm:auto-rows-[13rem]" : layout === "four" ? "sm:grid-cols-2 sm:auto-rows-[12rem]" : "sm:grid-cols-3 sm:auto-rows-[10rem]";
+  const columns = layout === "two" ? "sm:grid-cols-2 sm:auto-rows-[minmax(15rem,auto)]" : layout === "three" ? "sm:grid-cols-3 sm:auto-rows-[minmax(13rem,auto)]" : layout === "four" ? "sm:grid-cols-2 sm:auto-rows-[minmax(12rem,auto)]" : "sm:grid-cols-3 sm:auto-rows-[minmax(10rem,auto)]";
   const featured = layout === "featured-left" || layout === "featured-right";
   return <div className={`grid gap-3 ${columns}`}>{items.map((item, index) => {
-    if (!item?.src && !item?.youtubeId) return null;
+    if (item?.kind !== "text" && !item?.src && !item?.youtubeId) return null;
     const position = !featured ? "" : index === 0 ? (layout === "featured-left" ? "sm:col-start-1 sm:col-span-2 sm:row-start-1 sm:row-span-2" : "sm:col-start-2 sm:col-span-2 sm:row-start-1 sm:row-span-2") : `${layout === "featured-left" ? "sm:col-start-3" : "sm:col-start-1"} ${index === 1 ? "sm:row-start-1" : "sm:row-start-2"}`;
-    return <div key={index} className={`min-h-40 min-w-0 overflow-hidden rounded-2xl bg-surface ${position}`}><LessonMedia item={item} fill /></div>;
+    return <div key={index} className={`min-h-40 min-w-0 overflow-hidden rounded-2xl bg-surface ${position}`}>{item.kind === "text" ? <div className="p-5 text-foreground sm:p-6"><LessonBody value={item.html ?? item.text ?? ""} /></div> : <LessonMedia item={item} fill />}</div>;
   })}</div>;
 }
 

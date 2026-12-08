@@ -1,3 +1,4 @@
+import AppButton from "@/components/shared/AppButton";
 import AuthForm from "@/components/shared/AuthForm";
 import Image from "next/image";
 import Link from "next/link";
@@ -74,12 +75,12 @@ export default function LoginPage() {
                 Forgot password?
               </Link>
             </div>
-            <button
+            <AppButton
               className="mt-4 min-h-11 w-full rounded-xl bg-brand-primary px-4 text-sm font-semibold text-brand-contrast dark:text-[#f5f5f5] hover:-translate-y-0.5 hover:bg-brand-primary-hover"
               type="submit"
             >
               Sign in
-            </button>
+            </AppButton>
             <p className="mt-4 text-center text-xs">
               <Link
                 className="font-semibold text-brand-primary hover:underline"

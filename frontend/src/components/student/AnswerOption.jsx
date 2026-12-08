@@ -1,5 +1,7 @@
 "use client";
 
+import AppButton from "@/components/shared/AppButton";
+
 import { CheckCircle2, XCircle } from "lucide-react";
 
 export default function AnswerOption({ option, index, selected, submitted, correctAnswer, onSelect, variant = "quiz" }) {
@@ -16,7 +18,7 @@ export default function AnswerOption({ option, index, selected, submitted, corre
         : "border-border bg-background hover:border-brand-primary";
 
   return (
-    <button
+    <AppButton
       type="button"
       aria-pressed={chosen}
       disabled={submitted}
@@ -29,6 +31,6 @@ export default function AnswerOption({ option, index, selected, submitted, corre
       <span className="flex-1">{option}</span>
       {!isLesson && correct && <CheckCircle2 size={18} aria-hidden="true" />}
       {!isLesson && wrong && <XCircle size={18} aria-hidden="true" />}
-    </button>
+    </AppButton>
   );
 }

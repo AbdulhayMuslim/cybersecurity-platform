@@ -2,8 +2,8 @@
 
 import { useRef } from "react";
 import { LogOut } from "lucide-react";
-import Modal from "@/components/admin/records/Modal";
-import { ModalButton, ModalCloseButton } from "@/components/admin/records/ModalControls";
+import Modal from "@/components/shared/Modal";
+import { ModalButton, ModalCloseButton } from "@/components/shared/ModalControls";
 
 export default function LessonExitDialog({ quiz = false, quizFinished = false, onClose, onConfirm }) {
   const stayRef = useRef(null);

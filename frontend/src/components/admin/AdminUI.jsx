@@ -1,5 +1,5 @@
+import AppButton from "@/components/shared/AppButton";
 import Link from "next/link";
-import SearchField from "@/components/shared/SearchField";
 
 export function AdminPageHeader({ title, action }) {
   return (
@@ -11,10 +11,6 @@ export function AdminPageHeader({ title, action }) {
       {action ? <div className="admin-page-action mt-4 flex justify-end">{action}</div> : null}
     </header>
   );
-}
-
-export function AdminSearch({ placeholder = "Search...", value, onChange }) {
-  return <SearchField placeholder={placeholder} value={value} onChange={onChange} />;
 }
 
 export function AdminToolbar({ children, action }) {
@@ -46,5 +42,5 @@ export function AdminTable({ columns, rows, renderRow, empty = "No records found
 }
 
 export function PrimaryButton({ children, icon: Icon, className = "", ...props }) {
-  return <button type="button" className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 text-sm font-bold text-white shadow-[0_8px_22px_rgb(243_128_34_/.2)] transition hover:bg-brand-primary-hover ${className}`} {...props}>{Icon && <Icon size={17} />}{children}</button>;
+  return <AppButton type="button" variant="primary" className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold shadow-[0_8px_22px_rgb(243_128_34_/.2)] ${className}`} {...props}>{Icon && <Icon size={17} />}{children}</AppButton>;
 }
