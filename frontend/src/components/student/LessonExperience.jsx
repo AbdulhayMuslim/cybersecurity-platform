@@ -21,7 +21,8 @@ export default function LessonExperience({ course, lesson }) {
   const currentStep = lesson.contentSteps?.[step - 1];
   const content = currentStep ? { idea: currentStep.title, example: currentStep.body, cue: "" } : null;
   const courseHref = `/dashboard/lessons#course-${course.id}`;
-  const quizHref = `/dashboard/lessons/${course.id}/${lesson.id}/quiz/${lesson.quizzes[0].id}`;
+  const firstQuiz = lesson.quizzes[0];
+  const quizHref = firstQuiz ? `/dashboard/lessons/${course.id}/${lesson.id}/quiz/${firstQuiz.id}` : null;
   const completed = lessonComplete(course.id, lesson, progress);
 
   function closeLesson() {
@@ -31,7 +32,7 @@ export default function LessonExperience({ course, lesson }) {
 
   async function advance() {
     if (step === totalSteps - 1) {
-      try { await recordLessonStepsComplete(course.id, lesson.id); router.push(quizHref); }
+      try { await recordLessonStepsComplete(course.id, lesson.id); router.push(quizHref || courseHref); }
       catch (error) { window.alert(error.message); }
       return;
     }
@@ -56,13 +57,13 @@ export default function LessonExperience({ course, lesson }) {
       </header>
 
       <main className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 items-center justify-center px-4 pb-2 sm:px-8 lg:col-start-2 lg:row-start-1 lg:h-full lg:max-w-[1200px] lg:p-[clamp(12px,2vw,28px)]">
-        <section key={step} className={`${learningPanelEnter} grid max-h-full w-full overflow-y-auto overflow-x-hidden rounded-2xl border border-border bg-surface shadow-[0_16px_48px_rgba(0,0,0,.08)] dark:shadow-[0_16px_48px_rgba(0,0,0,.16)]`}>
+        <section key={step} className={`${learningPanelEnter} grid max-h-full w-full overflow-y-auto overflow-x-hidden rounded-2xl border border-border bg-surface [scrollbar-color:var(--brand-primary)_#f3f5f9] [scrollbar-width:thin] dark:[scrollbar-color:var(--brand-primary)_#223044] [&::-webkit-scrollbar]:w-[9px] [&::-webkit-scrollbar-track]:my-[.35rem] [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#f3f5f9] dark:[&::-webkit-scrollbar-track]:bg-[#223044] [&::-webkit-scrollbar-thumb]:min-h-12 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-[#f3f5f9] [&::-webkit-scrollbar-thumb]:bg-brand-primary dark:[&::-webkit-scrollbar-thumb]:border-[#223044] hover:[&::-webkit-scrollbar-thumb]:bg-brand-primary-hover shadow-[0_16px_48px_rgba(0,0,0,.08)] dark:shadow-[0_16px_48px_rgba(0,0,0,.16)]`}>
           {step === 0 && <LessonIntro course={course} lesson={lesson} />}
           {step > 0 && <LessonIdea content={content} />}
         </section>
       </main>
 
-      <footer className="shrink-0 border-t border-border bg-surface px-4 py-1.5 sm:px-8 sm:py-2 lg:col-start-3 lg:row-start-1 lg:flex lg:h-[85svh] lg:w-full lg:self-center lg:items-center lg:border-l lg:border-t-0 lg:bg-transparent lg:p-2"><div className="mx-auto flex max-w-5xl items-center justify-between gap-3 lg:w-full lg:max-w-none lg:flex-col lg:items-stretch lg:justify-center">{step > 0 ? <button type="button" onClick={() => setStep((current) => current - 1)} className="group/rail relative inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border px-3 text-xs font-bold text-muted hover:text-foreground sm:min-h-11 sm:gap-2 sm:px-4 sm:text-sm lg:mx-auto lg:size-12 lg:min-h-12 lg:justify-center lg:rounded-full lg:p-0"><ArrowLeft size={19} aria-hidden="true" className="size-4 sm:size-[19px]" /><span className="lg:sr-only">Back</span><span className={learningActionTooltip} aria-hidden="true">Back</span></button> : <span className="text-xs font-medium text-muted sm:text-sm lg:hidden">Take it one step at a time</span>}<button type="button" onClick={advance} className={`group/rail relative inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand-primary px-4 text-xs font-bold text-[#f5f5f5] sm:min-h-11 sm:gap-2 sm:px-5 sm:text-sm lg:mx-auto lg:flex lg:size-12 lg:min-h-12 lg:items-center lg:justify-center lg:rounded-full lg:p-0 ${actionHover}`}><span className="lg:sr-only">{step === totalSteps - 1 ? "Start quiz" : "Continue"}</span><ArrowRight size={19} aria-hidden="true" className="size-4 sm:size-[19px]" /><span className={learningActionTooltip} aria-hidden="true">{step === totalSteps - 1 ? "Start quiz" : "Continue"}</span></button></div></footer>
+      <footer className="shrink-0 border-t border-border bg-surface px-4 py-1.5 sm:px-8 sm:py-2 lg:col-start-3 lg:row-start-1 lg:flex lg:h-[85svh] lg:w-full lg:self-center lg:items-center lg:border-l lg:border-t-0 lg:bg-transparent lg:p-2"><div className="mx-auto flex max-w-5xl items-center justify-between gap-3 lg:w-full lg:max-w-none lg:flex-col lg:items-stretch lg:justify-center">{step > 0 ? <button type="button" onClick={() => setStep((current) => current - 1)} className="group/rail relative inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border px-3 text-xs font-bold text-muted hover:text-foreground sm:min-h-11 sm:gap-2 sm:px-4 sm:text-sm lg:mx-auto lg:size-12 lg:min-h-12 lg:justify-center lg:rounded-full lg:p-0"><ArrowLeft size={19} aria-hidden="true" className="size-4 sm:size-[19px]" /><span className="lg:sr-only">Back</span><span className={learningActionTooltip} aria-hidden="true">Back</span></button> : <span className="text-xs font-medium text-muted sm:text-sm lg:hidden">Take it one step at a time</span>}<button type="button" onClick={advance} className={`group/rail relative inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand-primary px-4 text-xs font-bold text-[#f5f5f5] sm:min-h-11 sm:gap-2 sm:px-5 sm:text-sm lg:mx-auto lg:flex lg:size-12 lg:min-h-12 lg:items-center lg:justify-center lg:rounded-full lg:p-0 ${actionHover}`}><span className="lg:sr-only">{step === totalSteps - 1 ? firstQuiz ? "Start quiz" : "Finish lesson" : "Continue"}</span><ArrowRight size={19} aria-hidden="true" className="size-4 sm:size-[19px]" /><span className={learningActionTooltip} aria-hidden="true">{step === totalSteps - 1 ? firstQuiz ? "Start quiz" : "Finish lesson" : "Continue"}</span></button></div></footer>
       {exitOpen && <LessonExitDialog onClose={() => setExitOpen(false)} onConfirm={() => router.push(courseHref)} />}
     </div>
   );

@@ -9,7 +9,7 @@ export function LessonIntro({ course, lesson }) {
   return (
     <div className="grid md:grid-cols-[.95fr_1.05fr]">
       <div className="relative h-[clamp(120px,23svh,270px)] overflow-hidden md:h-[min(60svh,420px)] lg:h-[min(76svh,620px)]">
-        <Image src={course.image || courseImages[course.id] || "/course-art/browsing.jpg"} alt="" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" priority />
+        <Image src={lesson.image || course.image || courseImages[course.id] || "/course-art/browsing.jpg"} alt="" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" priority />
         <div className="absolute inset-0 bg-gradient-to-t from-black/35 to-transparent md:bg-gradient-to-r" />
       </div>
       <div className="flex flex-col justify-center p-5 sm:p-8 md:p-10">

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { LockKeyhole } from "lucide-react";
+import { BookOpen, LockKeyhole } from "lucide-react";
 import { courseProgress, lessonComplete, lessonUnlocked, useLearningProgress } from "@/data/learningProgress";
 import { courseImages } from "@/data/courseImages";
 import { iconMap, PageHeading } from "./LearningUI";
@@ -48,7 +48,7 @@ export default function LessonsLibrary({ courses }) {
       {visibleCourses.length ? visibleCourses.map(({ course, lessons }, courseIndex) => {
         const percent = courseProgress(course, progress);
         const status = percent === 100 ? "Completed" : percent === 0 ? "Not started" : "In progress";
-        const CourseIcon = iconMap[course.icon];
+        const CourseIcon = iconMap[course.icon] ?? BookOpen;
         return (
           <section key={course.id} id={`course-${course.id}`} className="scroll-mt-6 space-y-4" aria-labelledby={`course-title-${course.id}`}>
             <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(125deg,#008ed8,#006ca8_55%,#18496a)] p-6 text-white shadow-[0_22px_60px_rgb(0_109_168_/.22)] sm:p-8">
@@ -73,7 +73,7 @@ export default function LessonsLibrary({ courses }) {
                 const content = (
                   <>
                     <div className="relative aspect-[1.55] overflow-hidden bg-background">
-                      <Image src={course.image || courseImages[course.id] || "/course-art/browsing.jpg"} alt="" width={1600} height={960} className="size-full object-cover transition-transform duration-[600ms] ease-out group-hover:scale-[1.04]" />
+                      <Image src={lesson.image || course.image || courseImages[course.id] || "/course-art/browsing.jpg"} alt="" width={1600} height={960} className="size-full object-cover transition-transform duration-[600ms] ease-out group-hover:scale-[1.04]" />
                       <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-full translate-y-full bg-[#80027f]/65 transition-transform duration-[600ms] ease-out group-hover:translate-y-0" />
                       {!lesson.available && <span aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center bg-black/35"><span className="grid size-12 place-items-center rounded-full border border-white/50 bg-black/50 text-white shadow-lg backdrop-blur-sm"><LockKeyhole size={22} strokeWidth={2.2} /></span></span>}
                     </div>

@@ -15,13 +15,16 @@ export async function POST(request) {
     const previous = await prisma.lesson.findMany({
       where: { courseId: lesson.courseId, sortOrder: { lt: lesson.sortOrder }, status: "PUBLISHED" },
       include: {
+        progress: { where: { userId: auth.user.id } },
         quizzes: {
           where: { status: "PUBLISHED" },
           include: { attempts: { where: { userId: auth.user.id, passed: true }, take: 1 } },
         },
       },
     });
-    if (previous.some((item) => item.quizzes.some((quiz) => !quiz.attempts.length))) return response({ error: "Complete earlier lessons first." }, 403, request);
+    if (previous.some((item) => item.quizzes.length
+      ? item.quizzes.some((quiz) => !quiz.attempts.length)
+      : !item.progress.some((entry) => entry.stepsCompletedAt))) return response({ error: "Complete earlier lessons first." }, 403, request);
     await prisma.lessonProgress.upsert({ where: { userId_lessonId: { userId: auth.user.id, lessonId: lesson.id } }, create: { userId: auth.user.id, lessonId: lesson.id, stepsCompletedAt: new Date() }, update: { stepsCompletedAt: new Date() } });
     return response({ ok: true }, 200, request);
   } catch (error) { return failure(error, request); }

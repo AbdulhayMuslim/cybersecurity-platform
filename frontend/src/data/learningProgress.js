@@ -61,7 +61,9 @@ export function quizSummary(progress) {
 }
 
 export function lessonComplete(courseId, lesson, progress) {
-  return lesson.quizzes.length > 0 && lesson.quizzes.every((quiz) => (progress[`${courseId}/${lesson.id}/${quiz.id}`] || 0) >= quiz.passingScore);
+  return lesson.quizzes.length
+    ? lesson.quizzes.every((quiz) => (progress[`${courseId}/${lesson.id}/${quiz.id}`] || 0) >= quiz.passingScore)
+    : progress[`${courseId}/${lesson.id}/steps`] === true;
 }
 
 export function courseProgress(course, progress) {
