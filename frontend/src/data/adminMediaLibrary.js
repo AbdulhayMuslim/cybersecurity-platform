@@ -13,6 +13,15 @@ export function mediaType(file) {
   return null;
 }
 
+export function mediaSizeLimitMb(type) { return type === "image" ? 2 : type === "video" ? 500 : 8; }
+
+export function mediaSizeError(file) {
+  const type = mediaType(file);
+  if (!type) return null;
+  const limitMb = mediaSizeLimitMb(type);
+  return file.size > limitMb * 1024 * 1024 ? { name: file.name, size: file.size, type, limitMb } : null;
+}
+
 function asDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -43,9 +52,10 @@ async function optimizeImage(file) {
 export async function addMedia(file, { preserveOriginal = false } = {}) {
   const type = mediaType(file);
   if (!type) throw new Error("Choose an image, video, audio, or PDF file.");
-  if (file.size > 8 * 1024 * 1024) throw new Error("Choose a file smaller than 8 MB.");
-  const url = type === "image" && !preserveOriginal ? await optimizeImage(file) : await asDataUrl(file);
-  const { item } = await mediaApi.add({ name: file.name, url, type, size: file.size });
+  if (!file.size) throw new Error("Choose a nonempty file.");
+  const sizeError = mediaSizeError(file);
+  if (sizeError) throw new Error(`${type === "image" ? "Images" : type === "video" ? "Videos" : "Files"} must be ${sizeError.limitMb} MB or smaller.`);
+  const { item } = type === "video" ? await mediaApi.upload(file) : await mediaApi.add({ name: file.name, url: type === "image" && !preserveOriginal ? await optimizeImage(file) : await asDataUrl(file), type, size: file.size });
   media = [item, ...media]; notify();
   return item;
 }

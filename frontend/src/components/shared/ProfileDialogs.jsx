@@ -6,24 +6,28 @@ import { AlertTriangle, ArrowRight, CircleCheck, CircleX, Clock3, Mail, RotateCc
 import Modal from "@/components/admin/records/Modal";
 import { requestProfileVerification } from "@/data/profileDetails";
 import { lockPageScroll } from "@/components/shared/lockPageScroll";
+import usePopupTransition from "@/components/shared/usePopupTransition";
+import { popupBackdropMotion, popupPanelMotion } from "@/components/shared/dashboardMotion";
 
 export function UnsavedChangesDialog({ open, stay, leave, save, saving = false }) {
+  return open ? <UnsavedChangesDialogContent stay={stay} leave={leave} save={save} saving={saving} /> : null;
+}
+
+function UnsavedChangesDialogContent({ stay, leave, save, saving }) {
   const stayButton = useRef(null);
   const [saveError, setSaveError] = useState("");
+  const { closing, close } = usePopupTransition(() => {});
   const handleSave = async () => {
     setSaveError("");
-    try { const result = await save(); if (result === true) leave(); else setSaveError(typeof result === "string" ? result : "Changes could not be saved."); }
+    try { const result = await save(); if (result === true) close(leave); else setSaveError(typeof result === "string" ? result : "Changes could not be saved."); }
     catch (error) { setSaveError(error.message || "Changes could not be saved."); }
   };
-  const stayRef = useRef(stay);
-  useEffect(() => { stayRef.current = stay; }, [stay]);
   useEffect(() => {
-    if (!open) return undefined;
     const previousFocus = document.activeElement;
     const unlock = lockPageScroll();
     stayButton.current?.focus();
     const onKeyDown = (event) => {
-      if (event.key === "Escape") { event.preventDefault(); stayRef.current(); }
+      if (event.key === "Escape") { event.preventDefault(); close(stay); }
       if (event.key !== "Tab") return;
       const buttons = stayButton.current?.parentElement?.querySelectorAll("button");
       if (!buttons?.length) return;
@@ -32,18 +36,17 @@ export function UnsavedChangesDialog({ open, stay, leave, save, saving = false }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => { document.removeEventListener("keydown", onKeyDown); unlock(); previousFocus?.focus?.(); };
-  }, [open]);
-  if (!open) return null;
-  return createPortal(<div className="fixed inset-0 z-[150] isolate grid place-items-center bg-[rgb(9_15_24_/.72)] p-4 backdrop-blur-[10px]" onMouseDown={(event) => { if (event.target === event.currentTarget) stay(); }}>
-    <section role="alertdialog" aria-modal="true" aria-labelledby="unsaved-profile-title" aria-describedby="unsaved-profile-description" className="relative z-10 grid w-full max-w-[36rem] justify-items-center rounded-2xl border border-slate-200 bg-white px-6 py-8 text-center text-slate-900 shadow-2xl [font-family:var(--font-poppins)] sm:px-9 sm:py-9 dark:border-[#39465b] dark:bg-[#1d2a3a] dark:text-[#f7f9fd]">
+  }, [close, stay]);
+  return createPortal(<div className={`fixed inset-0 z-[150] isolate grid place-items-center bg-[rgb(9_15_24_/.72)] p-4 backdrop-blur-[10px] ${popupBackdropMotion(closing)}`} onMouseDown={(event) => { if (event.target === event.currentTarget) close(stay); }}>
+    <section role="alertdialog" aria-modal="true" aria-labelledby="unsaved-profile-title" aria-describedby="unsaved-profile-description" className={`relative z-10 grid w-full max-w-[36rem] justify-items-center rounded-2xl border border-slate-200 bg-white px-6 py-8 text-center text-slate-900 shadow-2xl [font-family:var(--font-poppins)] sm:px-9 sm:py-9 dark:border-[#39465b] dark:bg-[#1d2a3a] dark:text-[#f7f9fd] ${popupPanelMotion(closing)}`}>
       <span className="grid size-16 place-items-center rounded-xl bg-orange-500/10 text-orange-600 dark:bg-[rgb(217_119_6/.12)] dark:text-[#d97706]"><AlertTriangle size={28} /></span>
       <h2 id="unsaved-profile-title" className="mb-2 mt-5 text-xl font-bold text-[#333333] sm:text-2xl dark:text-[#f7f9fd]">Leave without saving?</h2>
       <p id="unsaved-profile-description" className="m-0 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-[#b4bfd1]">Your changes have not been saved yet.</p>
       {saveError && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{saveError}</p>}
       <div className="mt-7 grid w-full gap-3 sm:grid-cols-3">
-        <button ref={stayButton} type="button" disabled={saving} onClick={stay} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-slate-100 px-4 text-sm font-semibold text-slate-700 transition-colors duration-300 hover:border-brand-primary hover:bg-slate-200 focus:border-brand-primary disabled:opacity-50 dark:border-[#39465b] dark:bg-[#29384d] dark:text-[#b4bfd1] dark:hover:bg-[#223044] dark:hover:text-[#f7f9fd]"><CircleX size={17} />Cancel</button>
-        <button type="button" disabled={saving} onClick={leave} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-red-500/50 bg-red-50 px-4 text-sm font-semibold text-red-700 transition-colors duration-300 hover:border-red-600 hover:bg-red-600 hover:text-white focus:border-red-600 disabled:opacity-50 dark:bg-red-600/20 dark:text-red-400"><RotateCcw size={17} />Discard</button>
-        <button type="button" disabled={saving} onClick={handleSave} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-primary px-4 text-sm font-semibold text-white transition-colors duration-300 hover:bg-brand-primary-hover focus:bg-brand-primary-hover disabled:opacity-50"><Save size={17} />{saving ? "Saving…" : "Save"}</button>
+        <button ref={stayButton} type="button" disabled={saving || closing} onClick={() => close(stay)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-slate-100 px-4 text-sm font-semibold text-slate-700 transition-colors duration-300 hover:border-brand-primary hover:bg-slate-200 focus:border-brand-primary disabled:opacity-50 dark:border-[#39465b] dark:bg-[#29384d] dark:text-[#b4bfd1] dark:hover:bg-[#223044] dark:hover:text-[#f7f9fd]"><CircleX size={17} />Cancel</button>
+        <button type="button" disabled={saving || closing} onClick={() => close(leave)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-red-500/50 bg-red-50 px-4 text-sm font-semibold text-red-700 transition-colors duration-300 hover:border-red-600 hover:bg-red-600 hover:text-white focus:border-red-600 disabled:opacity-50 dark:bg-red-600/20 dark:text-red-400"><RotateCcw size={17} />Discard</button>
+        <button type="button" disabled={saving || closing} onClick={handleSave} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-primary px-4 text-sm font-semibold text-white transition-colors duration-300 hover:bg-brand-primary-hover focus:bg-brand-primary-hover disabled:opacity-50"><Save size={17} />{saving ? "Saving…" : "Save"}</button>
       </div>
     </section>
   </div>, document.body);

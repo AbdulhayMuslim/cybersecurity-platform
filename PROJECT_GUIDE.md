@@ -82,6 +82,8 @@ One PostgreSQL database is the system of record for student and admin data: user
 
 The Prisma schema and migrations define the database structure. `backend/prisma/seed.mjs` loads the bundled dashboard catalog into PostgreSQL and can provision an administrator from environment variables. Dashboard account, catalog, media, and learning state are read and written through authenticated backend routes. Browser storage is reserved for local interface preferences such as theme and sidebar state.
 
+Uploaded video bytes are streamed to `backend/.local/media/` by default, or to `MEDIA_STORAGE_DIR` when configured. PostgreSQL stores their media records and URLs. Deployments must provide persistent storage at that directory so uploaded videos remain available across restarts.
+
 ## Frontend design conventions
 
 - Preserve the existing public website design and AM Security brand colors: blue `#0091DE` and green `#6EB102`.

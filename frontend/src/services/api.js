@@ -34,7 +34,7 @@ export async function api(path, { method = "GET", data, ...options } = {}) {
     method,
     credentials: "include",
     headers: { ...(data === undefined ? {} : { "Content-Type": "application/json" }), ...options.headers },
-    body: data === undefined ? undefined : JSON.stringify(data),
+    body: data === undefined ? options.body : JSON.stringify(data),
     cache: "no-store",
   });
   const payload = await result.json().catch(() => ({}));
@@ -81,5 +81,6 @@ export const profileApi = {
 export const mediaApi = {
   list: () => api("/admin/media"),
   add: (data) => api("/admin/media", { method: "POST", data }),
+  upload: (file) => api(`/admin/media/upload?name=${encodeURIComponent(file.name)}`, { method: "POST", body: file, headers: { "Content-Type": file.type } }),
   remove: (ids) => api("/admin/media", { method: "DELETE", data: { ids } }),
 };
