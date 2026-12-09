@@ -3,7 +3,8 @@ const authChangeEvent = "am-security-auth-change";
 let authChannel;
 
 function channel() {
-  if (typeof window === "undefined" || !("BroadcastChannel" in window)) return null;
+  if (typeof window === "undefined" || !("BroadcastChannel" in window))
+    return null;
   authChannel ??= new BroadcastChannel(authChangeEvent);
   return authChannel;
 }
@@ -15,7 +16,8 @@ function announceAuthChange() {
 }
 
 function requestAuthRecheck() {
-  if (typeof window !== "undefined") window.dispatchEvent(new Event(authChangeEvent));
+  if (typeof window !== "undefined")
+    window.dispatchEvent(new Event(authChangeEvent));
 }
 
 export function subscribeToAuthChanges(listener) {
@@ -33,15 +35,24 @@ export async function api(path, { method = "GET", data, ...options } = {}) {
     ...options,
     method,
     credentials: "include",
-    headers: { ...(data === undefined ? {} : { "Content-Type": "application/json" }), ...options.headers },
+    headers: {
+      ...(data === undefined ? {} : { "Content-Type": "application/json" }),
+      ...options.headers,
+    },
     body: data === undefined ? options.body : JSON.stringify(data),
     cache: "no-store",
   });
   const payload = await result.json().catch(() => ({}));
   if (!result.ok) {
-    const error = new Error(payload.error || `Request failed (${result.status}).`);
+    const error = new Error(
+      payload.error || `Request failed (${result.status}).`,
+    );
     error.status = result.status;
-    if ((result.status === 401 || result.status === 403) && !path.startsWith("/auth/")) requestAuthRecheck();
+    if (
+      (result.status === 401 || result.status === 403) &&
+      !path.startsWith("/auth/")
+    )
+      requestAuthRecheck();
     throw error;
   }
   return payload;
@@ -49,22 +60,46 @@ export async function api(path, { method = "GET", data, ...options } = {}) {
 
 export const authApi = {
   me: () => api("/auth/me"),
-  login: async (data) => { const result = await api("/auth/login", { method: "POST", data }); announceAuthChange(); return result; },
-  signup: async (data) => { const result = await api("/auth/signup", { method: "POST", data }); announceAuthChange(); return result; },
-  logout: async () => { const result = await api("/auth/logout", { method: "POST" }); announceAuthChange(); return result; },
+  login: async (data) => {
+    const result = await api("/auth/login", { method: "POST", data });
+    announceAuthChange();
+    return result;
+  },
+  signup: async (data) => {
+    const result = await api("/auth/signup", { method: "POST", data });
+    announceAuthChange();
+    return result;
+  },
+  logout: async () => {
+    const result = await api("/auth/logout", { method: "POST" });
+    announceAuthChange();
+    return result;
+  },
   changePassword: (data) => api("/auth/password", { method: "POST", data }),
   requestReset: (data) => api("/auth/request-reset", { method: "POST", data }),
   reset: (data) => api("/auth/reset", { method: "POST", data }),
 };
 export const recordsApi = {
   list: (kind) => api(`/admin/records/${kind}`),
-  create: (kind, data) => api(`/admin/records/${kind}`, { method: "POST", data }),
-  update: (kind, id, data) => api(`/admin/records/${kind}/${id}`, { method: "PUT", data }),
-  remove: (kind, id) => api(`/admin/records/${kind}/${id}`, { method: "DELETE" }),
+  create: (kind, data) =>
+    api(`/admin/records/${kind}`, { method: "POST", data }),
+  update: (kind, id, data) =>
+    api(`/admin/records/${kind}/${id}`, { method: "PUT", data }),
+  remove: (kind, id) =>
+    api(`/admin/records/${kind}/${id}`, { method: "DELETE" }),
   studentProgress: (id) => api(`/admin/students/${id}/progress`),
-  setStudentPassword: (id, password, currentPassword) => api(`/admin/students/${id}/password`, { method: "PUT", data: { password, currentPassword } }),
-  setAdminPassword: (id, password, currentPassword) => api(`/admin/admins/${id}/password`, { method: "PUT", data: { password, currentPassword } }),
-  quizzes: (id, quizzes) => api(`/admin/lessons/${id}/quizzes`, { method: "PUT", data: { quizzes } }),
+  setStudentPassword: (id, password, currentPassword) =>
+    api(`/admin/students/${id}/password`, {
+      method: "PUT",
+      data: { password, currentPassword },
+    }),
+  setAdminPassword: (id, password, currentPassword) =>
+    api(`/admin/admins/${id}/password`, {
+      method: "PUT",
+      data: { password, currentPassword },
+    }),
+  quizzes: (id, quizzes) =>
+    api(`/admin/lessons/${id}/quizzes`, { method: "PUT", data: { quizzes } }),
 };
 export const studentApi = {
   catalog: () => api("/student/catalog"),
@@ -75,12 +110,24 @@ export const studentApi = {
 export const profileApi = {
   get: () => api("/profile"),
   update: (data) => api("/profile", { method: "PUT", data }),
-  remove: async (userId, password) => { const result = await api("/profile", { method: "DELETE", data: { userId, password } }); announceAuthChange(); return result; },
+  remove: async (userId, password) => {
+    const result = await api("/profile", {
+      method: "DELETE",
+      data: { userId, password },
+    });
+    announceAuthChange();
+    return result;
+  },
   requestVerification: () => api("/profile/verification", { method: "POST" }),
 };
 export const mediaApi = {
   list: () => api("/admin/media"),
   add: (data) => api("/admin/media", { method: "POST", data }),
-  upload: (file) => api(`/admin/media/upload?name=${encodeURIComponent(file.name)}`, { method: "POST", body: file, headers: { "Content-Type": file.type } }),
+  upload: (file) =>
+    api(`/admin/media/upload?name=${encodeURIComponent(file.name)}`, {
+      method: "POST",
+      body: file,
+      headers: { "Content-Type": file.type },
+    }),
   remove: (ids) => api("/admin/media", { method: "DELETE", data: { ids } }),
 };

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import CustomSelect from "@/components/shared/CustomSelect";
+import PasswordInput from "@/components/shared/PasswordInput";
 import CourseImageField from "./CourseImageField";
 import RecordModal from "./RecordModal";
 
@@ -27,6 +28,6 @@ export default function RecordEditor({ record, fields, kind, onClose, onSave }) 
         <span>{field.label}</span>
         <input ref={index === 0 ? firstFieldRef : undefined} required={field.required !== false} type={field.type || "text"} min={field.type === "number" ? 0 : undefined} value={values[field.name] ?? ""} onChange={(event) => update(field.name, field.type === "number" ? Number(event.target.value) : event.target.value)} className="mt-2 block min-h-11 w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-brand-primary/70 focus:shadow-[0_0_0_1px_rgb(243_128_34_/.12)]" />
       </label>
-    )}{["students", "admins"].includes(kind) && !record && <><label className="block text-xs font-semibold text-foreground"><span>Password</span><input required minLength={8} maxLength={128} type="password" autoComplete="new-password" value={values.password ?? ""} onChange={(event) => update("password", event.target.value)} className="mt-2 block min-h-11 w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-brand-primary/70" /></label><label className="block text-xs font-semibold text-foreground"><span>Confirm password</span><input required minLength={8} maxLength={128} type="password" autoComplete="new-password" value={values.confirmPassword ?? ""} onChange={(event) => update("confirmPassword", event.target.value)} className="mt-2 block min-h-11 w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-brand-primary/70" /></label>{values.confirmPassword && values.password !== values.confirmPassword && <p role="alert" className="text-xs text-red-600 sm:col-span-2">Passwords do not match.</p>}</>}</div>
+    )}{["students", "admins"].includes(kind) && !record && <><label className="block text-xs font-semibold text-foreground"><span>Password</span><PasswordInput required minLength={8} maxLength={128} autoComplete="new-password" value={values.password ?? ""} onChange={(event) => update("password", event.target.value)} className="min-h-11 bg-background pl-3.5 py-2 focus:border-brand-primary/70" /></label><label className="block text-xs font-semibold text-foreground"><span>Confirm password</span><PasswordInput required minLength={8} maxLength={128} autoComplete="new-password" value={values.confirmPassword ?? ""} onChange={(event) => update("confirmPassword", event.target.value)} className="min-h-11 bg-background pl-3.5 py-2 focus:border-brand-primary/70" /></label>{values.confirmPassword && values.password !== values.confirmPassword && <p role="alert" className="text-xs text-red-600 sm:col-span-2">Passwords do not match.</p>}</>}</div>
   }</RecordModal>;
 }

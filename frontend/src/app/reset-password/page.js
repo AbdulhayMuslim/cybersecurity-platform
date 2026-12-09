@@ -1,5 +1,4 @@
-import AppButton from "@/components/shared/AppButton";
-import AuthForm from "@/components/shared/AuthForm";
+import AuthForm, { AuthSubmitButton } from "@/components/shared/AuthForm";
 import Link from "next/link";
 import { ArrowLeft, LockKeyhole } from "lucide-react";
 import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
@@ -46,12 +45,12 @@ export default function ResetPasswordPage() {
                 required
               />
             </label>
-            <AppButton
+            <AuthSubmitButton busyLabel="Resetting password..."
               className="min-h-11 w-full rounded-xl bg-brand-primary px-4 text-sm font-semibold text-brand-contrast dark:text-[#f5f5f5] hover:-translate-y-0.5 hover:bg-brand-primary-hover"
               type="submit"
             >
               Reset password
-            </AppButton>
+            </AuthSubmitButton>
           </AuthForm>
           <Link
             className="mt-5 inline-flex items-center gap-1.5 text-xs text-brand-primary hover:underline"

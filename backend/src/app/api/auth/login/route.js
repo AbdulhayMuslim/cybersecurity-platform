@@ -8,7 +8,9 @@ export async function POST(request) {
   if (typeof data?.email !== "string" || typeof data?.password !== "string") return response({ error: "Enter your email and password." }, 400, request);
   try {
     const user = await prisma.user.findUnique({ where: { email: data.email.trim().toLowerCase() } });
-    if (!user || !verifyPassword(data.password, user.passwordHash) || user.status !== "ACTIVE") return response({ error: "Invalid email or password." }, 401, request);
+    if (!user) return response({ error: "Account does not exist." }, 401, request);
+    if (user.status === "SUSPENDED") return response({ error: "Your account is suspended." }, 403, request);
+    if (!verifyPassword(data.password, user.passwordHash)) return response({ error: "Invalid email or password." }, 401, request);
     await prisma.user.update({ where: { id: user.id }, data: { lastActiveAt: new Date() } });
     return createSession(user, request);
   } catch (error) { return failure(error, request); }

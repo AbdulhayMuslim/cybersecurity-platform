@@ -1,8 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authApi } from "@/services/api";
+import AppButton from "@/components/shared/AppButton";
+
+const AuthBusyContext = createContext(false);
+
+export function AuthSubmitButton({ busyLabel, children, ...props }) {
+  const busy = useContext(AuthBusyContext);
+  return (
+    <AppButton {...props} type="submit" disabled={busy || props.disabled}>
+      {busy ? busyLabel : children}
+    </AppButton>
+  );
+}
 
 export default function AuthForm({ kind, className, children }) {
   const router = useRouter();
@@ -17,14 +29,33 @@ export default function AuthForm({ kind, className, children }) {
     event.preventDefault();
     if (busy) return;
     const fields = Object.fromEntries(new FormData(event.currentTarget));
-    if ((kind === "signup" || kind === "reset") && fields.password !== fields["confirm-password"]) { setError("Passwords do not match."); return; }
-    setBusy(true); setError(""); setMessage("");
+    if (
+      (kind === "signup" || kind === "reset") &&
+      fields.password !== fields["confirm-password"]
+    ) {
+      setError("Passwords do not match.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setMessage("");
     try {
       if (kind === "login") {
-        const { user } = await authApi.login({ email: fields.email, password: fields.password });
-        router.push(user.role === "ADMIN" || user.role === "SUPER_ADMIN" ? "/admin" : "/dashboard");
+        const { user } = await authApi.login({
+          email: fields.email,
+          password: fields.password,
+        });
+        router.push(
+          user.role === "ADMIN" || user.role === "SUPER_ADMIN"
+            ? "/admin"
+            : "/dashboard",
+        );
       } else if (kind === "signup") {
-        await authApi.signup({ name: fields.name, email: fields.email, password: fields.password });
+        await authApi.signup({
+          name: fields.name,
+          email: fields.email,
+          password: fields.password,
+        });
         router.push("/dashboard");
       } else if (kind === "forgot") {
         await authApi.requestReset({ email: fields.email });
@@ -35,11 +66,33 @@ export default function AuthForm({ kind, className, children }) {
         await authApi.reset({ token, password: fields.password });
         router.push("/login");
       }
-    } catch (caught) { setError(caught.message); } finally { setBusy(false); }
+    } catch (caught) {
+      setError(caught.message);
+    } finally {
+      setBusy(false);
+    }
   }
-  return <form onSubmit={submit} className={className} aria-busy={busy}>
-    {children}
-    {error && <p role="alert" className="mx-5 mt-3 text-sm font-medium text-red-600 dark:text-red-400">{error}</p>}
-    {message && <p role="status" className="mx-5 mt-3 text-sm font-medium text-brand-secondary">{message}</p>}
-  </form>;
+  return (
+    <form onSubmit={submit} className={className} aria-busy={busy}>
+      <AuthBusyContext.Provider value={busy}>
+        {children}
+      </AuthBusyContext.Provider>
+      {error && (
+        <p
+          role="alert"
+          className="mx-5 mt-3 text-center text-sm font-medium text-red-600 dark:text-red-400"
+        >
+          {error}
+        </p>
+      )}
+      {message && (
+        <p
+          role="status"
+          className="mx-5 mt-3 text-center text-sm font-medium text-brand-secondary"
+        >
+          {message}
+        </p>
+      )}
+    </form>
+  );
 }

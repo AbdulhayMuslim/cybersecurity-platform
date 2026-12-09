@@ -1,5 +1,4 @@
-import AppButton from "@/components/shared/AppButton";
-import AuthForm from "@/components/shared/AuthForm";
+import AuthForm, { AuthSubmitButton } from "@/components/shared/AuthForm";
 import Link from "next/link";
 import { ArrowLeft, UserPlus } from "lucide-react";
 import PasswordInput from "@/components/shared/PasswordInput";
@@ -24,7 +23,10 @@ export default function SignupPage() {
           <h1 className="mt-4 font-display text-2xl font-bold">
             Create your account
           </h1>
-          <AuthForm kind="signup" className="mt-6 grid gap-4 text-left md:grid-cols-2">
+          <AuthForm
+            kind="signup"
+            className="mt-6 grid gap-4 text-left md:grid-cols-2"
+          >
             <label className="text-xs font-bold" htmlFor="name">
               Full name
               <input
@@ -67,12 +69,13 @@ export default function SignupPage() {
                 required
               />
             </label>
-            <AppButton
+            <AuthSubmitButton
+              busyLabel="Creating account..."
               className="min-h-11 w-full rounded-xl bg-brand-primary px-4 text-sm font-semibold text-brand-contrast dark:text-[#f5f5f5] hover:-translate-y-0.5 hover:bg-brand-primary-hover md:col-span-2"
               type="submit"
             >
               Create account
-            </AppButton>
+            </AuthSubmitButton>
           </AuthForm>
           <p className="mt-5 text-xs text-muted">
             Already have an account?{" "}
