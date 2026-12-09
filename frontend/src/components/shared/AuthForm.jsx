@@ -80,7 +80,7 @@ export default function AuthForm({ kind, className, children }) {
       {error && (
         <p
           role="alert"
-          className="mx-5 mt-3 text-center text-sm font-medium text-red-600 dark:text-red-400"
+          className="col-span-full mx-5 mt-3 text-center text-sm font-medium text-red-600 dark:text-red-400"
         >
           {error}
         </p>
@@ -88,7 +88,7 @@ export default function AuthForm({ kind, className, children }) {
       {message && (
         <p
           role="status"
-          className="mx-5 mt-3 text-center text-sm font-medium text-brand-secondary"
+          className="col-span-full mx-5 mt-3 text-center text-sm font-medium text-brand-secondary"
         >
           {message}
         </p>

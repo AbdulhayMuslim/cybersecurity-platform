@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import CourseImageField from "./CourseImageField";
 import DeleteDialog from "@/components/shared/DeleteDialog";
 import RecordModal from "./RecordModal";
-import LessonQuizSection, { newQuestion } from "./LessonQuizSection";
+import LessonQuizSection, { newQuestion, newQuiz } from "./LessonQuizSection";
 import RichTextEditor from "../rich-text-editor/RichTextEditor";
 
 const fieldClass = "mt-2 block min-h-11 w-full rounded-xl border border-border px-3.5 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-brand-primary/70 focus:shadow-[0_0_0_1px_rgb(243_128_34_/.12)]";
@@ -97,9 +97,20 @@ export default function LessonRecordEditor({ record, fields, onClose, onSave }) 
     await courseField?.saveQuizzes?.({ ...lesson, _recordId: saved._recordId }, quizzes);
   };
 
+  const selectTab = (tab) => {
+    if (tab === "quizzes") {
+      setQuizzes((current) => {
+        if (!current.length) return [newQuiz()];
+        if (current[0].questions?.length) return current;
+        return current.map((quiz, index) => index === 0 ? { ...quiz, questions: [newQuestion()] } : quiz);
+      });
+    }
+    setActiveTab(tab);
+  };
+
   const switcher = <div role="tablist" aria-label="Lesson editor sections" className="relative isolate flex w-full min-w-0 overflow-hidden rounded-xl border border-admin-border bg-admin-card p-1 sm:w-auto">
     <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-1 top-1 z-0 rounded-lg bg-admin-brand shadow-sm transition-transform duration-300 ease-out motion-reduce:transition-none" style={{ width: "calc((100% - .5rem) / 2)", transform: activeTab === "quizzes" ? "translateX(100%)" : "translateX(0)" }} />
-    {[{ id: "lesson", label: "Lesson" }, { id: "quizzes", label: `Questions${quizzes[0]?.questions.length ? ` (${quizzes[0].questions.length})` : ""}` }].map((tab) => <AppButton key={tab.id} type="button" role="tab" aria-selected={activeTab === tab.id} onClick={() => setActiveTab(tab.id)} className={`relative z-10 min-h-7 min-w-0 flex-1 whitespace-nowrap rounded-lg px-2 text-xs font-semibold transition-colors duration-300 ease-out sm:min-w-[7.5rem] sm:px-3 ${activeTab === tab.id ? "!text-white" : "text-admin-muted hover:text-admin-heading"}`}>{tab.label}</AppButton>)}
+    {[{ id: "lesson", label: "Lesson" }, { id: "quizzes", label: `Questions${quizzes[0]?.questions?.length ? ` (${quizzes[0].questions.length})` : ""}` }].map((tab) => <AppButton key={tab.id} type="button" role="tab" aria-selected={activeTab === tab.id} onClick={() => selectTab(tab.id)} className={`relative z-10 min-h-7 min-w-0 flex-1 whitespace-nowrap rounded-lg px-2 text-xs font-semibold transition-colors duration-300 ease-out sm:min-w-[7.5rem] sm:px-3 ${activeTab === tab.id ? "!text-white" : "text-admin-muted hover:text-admin-heading"}`}>{tab.label}</AppButton>)}
   </div>;
   return <><RecordModal title={record ? "Edit lesson" : "New lesson"} headerActions={switcher} scrollKey={activeTab} onClose={onClose} onSave={save} dirty={dirty} saveDisabled={processingImage || !courses.length} wide>{(firstFieldRef) =>
     <div key={activeTab} className="motion-safe:animate-[admin-editor-tab-in_.24s_ease-out_both]">{activeTab === "quizzes" ? <LessonQuizSection quizzes={quizzes} onChange={setQuizzes} /> : <div className="space-y-5">

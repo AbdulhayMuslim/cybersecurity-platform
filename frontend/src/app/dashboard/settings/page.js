@@ -68,10 +68,11 @@ function ChangePasswordForm({ onClose }) {
 }
 
 function ResetPasswordForm({ email, onClose }) {
-  const [message, setMessage] = useState("");
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const submit = async (event) => { event.preventDefault(); if (busy || !email) return; setBusy(true); try { await authApi.requestReset({ email }); setMessage("If this account exists, a reset link has been requested."); } catch (caught) { setMessage(caught.message); } finally { setBusy(false); } };
-  return <form onSubmit={submit} aria-busy={busy} className="p-5 sm:p-7"><div className="rounded-2xl border border-border bg-foreground/[.035] p-5"><p className="text-sm leading-6 text-muted">Send a secure password reset link to your email.</p><p className="mt-4 font-bold">{email || "Loading your email..."}</p></div>{message && <p role="status" className="mt-3 text-sm">{message}</p>}<div className="mt-5"><ModalActions onClose={onClose} submit="Reset password" busy={busy} disabled={!email} busyLabel="Sending reset link..." /></div></form>;
+  const submit = async (event) => { event.preventDefault(); if (busy || sent || !email) return; setBusy(true); setError(""); try { await authApi.requestReset({ email }); setSent(true); } catch (caught) { setError(caught.message); } finally { setBusy(false); } };
+  return <form onSubmit={submit} aria-busy={busy} className="p-5 sm:p-7"><div className="rounded-2xl border border-border bg-foreground/[.035] p-5"><p className="text-sm leading-6 text-muted">Send a secure password reset link to your email.</p><p className="mt-4 font-bold">{email || "Loading your email..."}</p></div>{sent && <p role="status" className="mt-4 rounded-xl bg-[#25D366]/10 px-3.5 py-3 text-center text-sm font-semibold text-[#168e40] dark:text-[#25D366]">If this account exists, a reset link has been requested.</p>}{error && <p role="alert" className="mt-4 text-sm text-red-600 dark:text-red-400">{error}</p>}<div className="mt-5">{sent ? <div className="flex justify-end border-t border-border pt-4"><AppButton type="button" onClick={onClose} className="min-h-11 rounded-xl border border-border bg-foreground/[.04] px-4 text-sm font-semibold text-muted transition hover:border-brand-primary hover:text-brand-primary">Done</AppButton></div> : <ModalActions onClose={onClose} submit="Reset password" busy={busy} disabled={!email} busyLabel="Sending reset link..." />}</div></form>;
 }
 
 function PasswordField({ id, label, ...props }) { return <label className="grid gap-2 text-sm font-bold" htmlFor={id}>{label}<PasswordInput id={id} name={id} {...props} required /></label>; }

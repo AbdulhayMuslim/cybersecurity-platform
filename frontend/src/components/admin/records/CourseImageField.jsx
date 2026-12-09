@@ -5,10 +5,7 @@ import AppButton from "@/components/shared/AppButton";
 import Image from "next/image";
 import { useState } from "react";
 import { ImagePlus, Replace, Trash2 } from "lucide-react";
-import { courseImages } from "@/data/courseImages";
 import MediaPickerModal from "@/components/admin/MediaPickerModal";
-
-const builtInImages = Object.entries(courseImages).map(([id, url]) => ({ id: `built-in-${id}`, url, name: id.replaceAll("-", " "), type: "image" }));
 
 export default function CourseImageField({ field, value, onChange, onProcessingChange, surfaceClassName = "bg-background", fillHeight = false }) {
   const [picking, setPicking] = useState(false);
@@ -22,6 +19,6 @@ export default function CourseImageField({ field, value, onChange, onProcessingC
         <AppButton type="button" onClick={() => onChange("")} className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-red-300/50 bg-red-600/75 px-3 text-[.65rem] font-semibold text-white transition hover:bg-red-600"><Trash2 size={13} /> Remove</AppButton>
       </div>
     </div> : <AppButton type="button" onClick={() => setPicking(true)} className={`mt-2 grid w-full place-items-center content-center gap-1.5 rounded-xl border-2 border-dashed border-border p-4 text-center text-brand-primary transition-[border-color,background-color] duration-200 hover:border-brand-primary hover:bg-brand-primary/10 ${fillHeight ? "h-48 lg:h-auto lg:min-h-0 lg:flex-1" : "min-h-28"} ${surfaceClassName}`}><ImagePlus size={24} /><strong className="text-xs text-foreground">Choose from media library</strong></AppButton>}
-    {picking && <MediaPickerModal acceptedKinds={["image"]} additionalItems={builtInImages} onClose={() => setPicking(false)} onSelect={(item) => { onChange(item.url); setPicking(false); }} onProcessingChange={onProcessingChange} />}
+    {picking && <MediaPickerModal acceptedKinds={["image"]} onClose={() => setPicking(false)} onSelect={(item) => { onChange(item.url); setPicking(false); }} onProcessingChange={onProcessingChange} />}
   </div>;
 }

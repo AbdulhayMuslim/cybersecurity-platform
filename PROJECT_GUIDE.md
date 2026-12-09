@@ -6,7 +6,7 @@ This document is the architecture source of truth for the repository. Update it 
 
 The project is a single Git repository and pnpm workspace with two independently runnable Next.js applications. The frontend uses server rendering for dynamic learning routes; the public website routes remain statically rendered.
 
-The root `pnpm dev` script starts the initialized local PostgreSQL instance before running both applications. It stops both applications and the local PostgreSQL instance on exit, including Ctrl+C and terminal kill. A detached watchdog cleans up if the launcher is killed abruptly. The database stays under ignored `backend/.local/postgres/`.
+The root `pnpm dev` script starts the initialized local PostgreSQL instance and applies migrations before running both applications. It does not seed data. It stops both applications and the local PostgreSQL instance on exit, including Ctrl+C and terminal kill. A detached watchdog cleans up if the launcher is killed abruptly. The database stays under ignored `backend/.local/postgres/`.
 
 ```text
 cybersecurity-platform/
@@ -80,7 +80,7 @@ The admin interface does not grant authority by itself. Every protected backend 
 
 One PostgreSQL database is the system of record for student and admin data: users, roles, learning content, quiz attempts, scores, progress, achievements, and admin media. Prisma schema and migrations live in `backend/prisma/`. The public website remains static. The frontend may use temporary fixture data while a feature is under development, but persistent state and permission checks belong to the backend.
 
-The Prisma schema and migrations define the database structure. `backend/prisma/seed.mjs` loads the bundled dashboard catalog into PostgreSQL and can provision an administrator from environment variables. Dashboard account, catalog, media, and learning state are read and written through authenticated backend routes. Browser storage is reserved for local interface preferences such as theme and sidebar state.
+The Prisma schema and migrations define the database structure. `backend/prisma/seed.mjs` loads the bundled dashboard catalog only when `db:seed` is invoked explicitly and never creates user accounts. Initial administrators can be provisioned only through the explicit `db:bootstrap-admin` command. Dashboard account, catalog, media, and learning state are read and written through authenticated backend routes. Browser storage is reserved for local interface preferences such as theme and sidebar state.
 
 Uploaded video bytes are streamed to `backend/.local/media/` by default, or to `MEDIA_STORAGE_DIR` when configured. PostgreSQL stores their media records and URLs. Deployments must provide persistent storage at that directory so uploaded videos remain available across restarts.
 

@@ -54,7 +54,7 @@ function stopDatabase() {
   if (stop.status !== 0) console.error("Could not stop local PostgreSQL. Check backend/.local/postgres/server.log.");
 }
 
-for (const [label, args] of [["Prisma client", ["--filter", "./backend", "db:generate"]], ["Database migrations", ["--filter", "./backend", "db:migrate"]], ["Dashboard seed", ["--filter", "./backend", "db:seed"]]]) {
+for (const [label, args] of [["Prisma client", ["--filter", "./backend", "db:generate"]], ["Database migrations", ["--filter", "./backend", "db:migrate"]]]) {
   const run = spawnSync("pnpm", args, { cwd: root, stdio: "inherit" });
   if (run.status !== 0) {
     console.error(`${label} failed.`);

@@ -1,9 +1,12 @@
 import { mediaApi } from "@/services/api";
 export const mediaChangeEvent = "admin-media-library-change";
 let media = [];
+const pendingMediaIds = new Set();
 function notify() { window.dispatchEvent(new Event(mediaChangeEvent)); }
-export function readMedia() { return media; }
-export async function loadMedia() { const result = await mediaApi.list(); media = result.items; notify(); return media; }
+export function readMedia() { return media.filter((item) => !pendingMediaIds.has(item.id)); }
+export async function loadMedia() { const result = await mediaApi.list(); media = result.items; notify(); return readMedia(); }
+export function hideMedia(ids) { ids.forEach((id) => pendingMediaIds.add(id)); notify(); }
+export function restoreMedia(ids) { ids.forEach((id) => pendingMediaIds.delete(id)); notify(); }
 
 export function mediaType(file) {
   if (file.type.startsWith("image/")) return "image";
@@ -61,7 +64,7 @@ export async function addMedia(file, { preserveOriginal = false } = {}) {
 }
 
 export async function removeMedia(ids) {
-  await mediaApi.remove(ids); media = media.filter((item) => !ids.includes(item.id)); notify();
+  await mediaApi.remove(ids); media = media.filter((item) => !ids.includes(item.id)); ids.forEach((id) => pendingMediaIds.delete(id)); notify();
 }
 
 export function formatMediaSize(size) {

@@ -4,7 +4,7 @@ import { hashPassword } from "./auth";
 const status = (value) => value === "Published" ? "PUBLISHED" : "DRAFT";
 const displayStatus = (value) => value === "PUBLISHED" ? "Published" : "Draft";
 const uniqueSlug = (value) => String(value || crypto.randomUUID()).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "").slice(0, 150) || crypto.randomUUID();
-const courseView = (row) => ({ id: row.slug, _recordId: row.id, title: row.title, status: displayStatus(row.status), image: row.imageUrl || "", lessons: row._count?.lessons ?? 0 });
+const courseView = (row) => ({ id: row.slug, _recordId: row.id, title: row.title, order: row.sortOrder + 1, status: displayStatus(row.status), image: row.imageUrl || "", lessons: row._count?.lessons ?? 0 });
 const lessonView = (row) => ({ id: `${row.course.slug}/${row.slug}`, _recordId: row.id, title: row.title, course: row.course.title, courseId: row.course.slug, order: row.sortOrder + 1, status: displayStatus(row.status), image: row.imageUrl || "", contentSteps: row.steps.map((step) => ({ title: step.title, body: step.body })), steps: row.steps.length, quizzes: row._count?.quizzes ?? 0 });
 const quizView = (row) => ({ id: `${row.lesson.course.slug}/${row.lesson.slug}/${row.slug}`, _recordId: row.id, title: row.title, course: row.lesson.course.title, courseId: row.lesson.course.slug, lesson: row.lesson.title, lessonId: row.lesson.slug, passingScore: row.passingScore, status: displayStatus(row.status), questions: row.questions.length, questionsData: row.questions.map((question) => ({ id: question.id, type: question.type, prompt: question.prompt, options: question.options.map((option) => option.text), answer: question.options.findIndex((option) => option.isCorrect), explanation: question.explanation })) });
 const studentView = (row) => ({ id: row.id, _recordId: row.id, name: row.name, email: row.email, status: row.status === "ACTIVE" ? "Active" : "Suspended", lastActive: row.lastActiveAt?.toISOString() || "—", completedLessons: row.progress.length, averageScore: row.attempts.length ? Math.round(row.attempts.reduce((sum, attempt) => sum + attempt.score, 0) / row.attempts.length) : null, avatarUrl: row.avatarUrl });
@@ -13,8 +13,8 @@ const quizInclude = { questions: { orderBy: { sortOrder: "asc" }, include: { opt
 const lessonInclude = { course: true, steps: { orderBy: { sortOrder: "asc" } }, _count: { select: { quizzes: true } } };
 
 export async function listRecords(kind) {
-  if (kind === "courses") return (await prisma.course.findMany({ orderBy: { sortOrder: "asc" }, include: { _count: { select: { lessons: true } } } })).map(courseView);
-  if (kind === "content") return (await prisma.lesson.findMany({ orderBy: [{ course: { title: "asc" } }, { sortOrder: "asc" }], include: lessonInclude })).map(lessonView);
+  if (kind === "courses") return (await prisma.course.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], include: { _count: { select: { lessons: true } } } })).map(courseView);
+  if (kind === "content") return (await prisma.lesson.findMany({ orderBy: [{ course: { sortOrder: "asc" } }, { sortOrder: "asc" }, { createdAt: "desc" }], include: lessonInclude })).map(lessonView);
   if (kind === "quizzes") return (await prisma.quiz.findMany({ include: quizInclude })).map(quizView);
   if (kind === "students") return (await prisma.user.findMany({ where: { role: "STUDENT" }, include: { progress: { where: { completedAt: { not: null } } }, attempts: { select: { score: true } } }, orderBy: { createdAt: "desc" } })).map(studentView);
   if (kind === "admins") return (await prisma.user.findMany({ where: { role: "ADMIN" }, orderBy: { createdAt: "desc" } })).map(adminView);
@@ -26,12 +26,18 @@ async function lessonId(value) { return (await prisma.lesson.findUnique({ where:
 
 export async function createRecord(kind, values) {
   if (kind === "courses") {
-    const row = await prisma.course.create({ data: { slug: uniqueSlug(values.id || values.title), title: values.title.trim(), description: values.description || "", imageUrl: values.image || null, status: status(values.status), sortOrder: await prisma.course.count() }, include: { _count: { select: { lessons: true } } } }); return courseView(row);
+    const row = await prisma.$transaction(async (tx) => {
+      await tx.course.updateMany({ data: { sortOrder: { increment: 1 } } });
+      return tx.course.create({ data: { slug: uniqueSlug(values.id || values.title), title: values.title.trim(), description: values.description || "", imageUrl: values.image || null, status: status(values.status), sortOrder: 0 }, include: { _count: { select: { lessons: true } } } });
+    }); return courseView(row);
   }
   if (kind === "content") {
     const parent = await courseId(values.courseId);
     if (!parent) throw new Error("Choose a course.");
-    const row = await prisma.lesson.create({ data: { courseId: parent, slug: uniqueSlug(values.id?.split("/").at(-1) || values.title), title: values.title.trim(), imageUrl: values.image || null, status: status(values.status), sortOrder: (await prisma.lesson.count({ where: { courseId: parent } })), steps: { create: (values.contentSteps || []).map((step, sortOrder) => ({ title: step.title, body: step.body || "", sortOrder })) } }, include: lessonInclude }); return lessonView(row);
+    const row = await prisma.$transaction(async (tx) => {
+      await tx.lesson.updateMany({ where: { courseId: parent }, data: { sortOrder: { increment: 1 } } });
+      return tx.lesson.create({ data: { courseId: parent, slug: uniqueSlug(values.id?.split("/").at(-1) || values.title), title: values.title.trim(), imageUrl: values.image || null, status: status(values.status), sortOrder: 0, steps: { create: (values.contentSteps || []).map((step, sortOrder) => ({ title: step.title, body: step.body || "", sortOrder })) } }, include: lessonInclude });
+    }); return lessonView(row);
   }
   if (kind === "students") {
     const row = await prisma.user.create({ data: { name: values.name.trim(), email: values.email.trim().toLowerCase(), passwordHash: hashPassword(values.password), role: "STUDENT", status: values.status === "Suspended" ? "SUSPENDED" : "ACTIVE", profile: { create: {} } }, include: { progress: true, attempts: true } }); return studentView(row);
@@ -43,7 +49,7 @@ export async function createRecord(kind, values) {
 }
 
 export async function updateRecord(kind, id, values) {
-  if (kind === "courses") return courseView(await prisma.course.update({ where: { id }, data: { title: values.title?.trim(), description: values.description, imageUrl: values.image, status: values.status ? status(values.status) : undefined }, include: { _count: { select: { lessons: true } } } }));
+  if (kind === "courses") return courseView(await prisma.course.update({ where: { id }, data: { title: values.title?.trim(), description: values.description, imageUrl: values.image, status: values.status ? status(values.status) : undefined, sortOrder: values.order ? values.order - 1 : undefined }, include: { _count: { select: { lessons: true } } } }));
   if (kind === "content") {
     const parent = values.courseId ? await courseId(values.courseId) : undefined;
     const row = await prisma.$transaction(async (tx) => {

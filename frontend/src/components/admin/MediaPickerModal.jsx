@@ -4,9 +4,9 @@ import AppButton from "@/components/shared/AppButton";
 
 
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, UploadCloud, X } from "lucide-react";
+import { Check, FileText, Music2, UploadCloud, X } from "lucide-react";
 import { addMedia, formatMediaSize, mediaChangeEvent, mediaSizeError, mediaSizeLimitMb, mediaType, readMedia, loadMedia } from "@/data/adminMediaLibrary";
 import MediaSizeErrorDialog from "@/components/admin/MediaSizeErrorDialog";
 import englishMedia from "@/components/admin/rich-text-editor/locales/en-media.json";
@@ -18,13 +18,12 @@ const accepts = {
   image: ["image/jpeg", "image/png", "image/webp", "image/gif"],
   video: ["video/mp4", "video/webm", "video/ogg", "video/quicktime"],
 };
-const noAdditionalItems = [];
 
 function formatOf(item) {
   return item.name?.split(".").at(-1)?.toUpperCase() || item.type?.toUpperCase() || "—";
 }
 
-export default function MediaPickerModal({ content = englishMedia, acceptedKinds = ["image"], additionalItems = noAdditionalItems, onClose, onSelect, onProcessingChange }) {
+export default function MediaPickerModal({ content = englishMedia, acceptedKinds = ["image"], onClose, onSelect, onProcessingChange }) {
   const { closing, close } = usePopupTransition(onClose);
   const [items, setItems] = useState([]);
   const [dimensions, setDimensions] = useState({});
@@ -35,12 +34,11 @@ export default function MediaPickerModal({ content = englishMedia, acceptedKinds
   const inputRef = useRef(null);
   const dialogRef = useModalFocus({ onClose: close });
   const allowedTypes = acceptedKinds.flatMap((kind) => accepts[kind] || []);
-  const acceptedKindsKey = acceptedKinds.join(",");
-  const visible = useMemo(() => [...items, ...additionalItems].filter((item) => acceptedKindsKey.split(",").includes(item.type || "image")), [items, additionalItems, acceptedKindsKey]);
+  const visible = items;
 
   useEffect(() => {
     const refresh = () => setItems(readMedia());
-    loadMedia().catch(console.error);
+    loadMedia().catch((caught) => setError(caught.message || "Could not load media library."));
     window.addEventListener(mediaChangeEvent, refresh);
     window.addEventListener("storage", refresh);
     return () => { window.removeEventListener(mediaChangeEvent, refresh); window.removeEventListener("storage", refresh); };
@@ -55,7 +53,7 @@ export default function MediaPickerModal({ content = englishMedia, acceptedKinds
         video.preload = "metadata";
         video.onloadedmetadata = () => { if (active) setDimensions((current) => ({ ...current, [item.id]: `${video.videoWidth} × ${video.videoHeight}` })); };
         video.src = item.url;
-      } else {
+      } else if (item.type === "image") {
         const image = new Image();
         image.onload = () => { if (active) setDimensions((current) => ({ ...current, [item.id]: `${image.naturalWidth} × ${image.naturalHeight}` })); };
         image.src = item.url;
@@ -92,9 +90,9 @@ export default function MediaPickerModal({ content = englishMedia, acceptedKinds
         <input ref={inputRef} type="file" accept={allowedTypes.join(",")} className="sr-only" disabled={uploading} onChange={(event) => upload(event.target.files?.[0])} />
         <UploadCloud size={25} className="shrink-0 text-admin-brand" /><div className="min-w-0 flex-1"><strong className="block text-xs text-admin-heading">{uploading ? content.picker.uploading : content.picker.drop}</strong><span className="text-[.65rem] text-admin-muted">{acceptedKinds.includes("video") ? acceptedKinds.includes("image") ? content.picker.formatsMedia : content.picker.formatsVideo : content.picker.formatsImage}</span></div><AppButton type="button" disabled={uploading} onClick={() => inputRef.current?.click()} className="min-h-9 rounded-xl bg-admin-brand px-4 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50">{uploading ? content.picker.uploadingButton : content.picker.browse}</AppButton>
       </div>
-      <h3 className="px-4 text-xs font-semibold text-admin-heading sm:px-5">{additionalItems.length ? "Available media" : content.picker.uploaded}</h3>
-      <div className="min-h-0 flex-1 overflow-y-auto p-4 pt-3 sm:px-5">{visible.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{visible.map((item) => <AppButton key={item.id} type="button" disabled={uploading} onClick={() => select(item)} className="group relative min-w-0 overflow-hidden rounded-xl border border-admin-border bg-(--editor-field) text-start text-admin-heading transition hover:border-admin-brand hover:shadow-[0_10px_24px_rgb(15_23_42_/.1)] disabled:opacity-50">
-        {item.type === "video" ? <video src={item.url} muted preload="metadata" className="block aspect-[4/3] w-full object-cover" /> : <img src={item.url} alt="" className="block aspect-[4/3] w-full object-cover" />}
+      <h3 className="px-4 text-xs font-semibold text-admin-heading sm:px-5">{content.picker.uploaded}</h3>
+      <div className="min-h-0 flex-1 overflow-y-auto p-4 pt-3 sm:px-5">{visible.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{visible.map((item) => <AppButton key={item.id} type="button" disabled={uploading || !acceptedKinds.includes(item.type)} onClick={() => select(item)} aria-label={`${acceptedKinds.includes(item.type) ? "Select" : "Unavailable for this field:"} ${item.name}`} className="group relative min-w-0 overflow-hidden rounded-xl border border-admin-border bg-(--editor-field) text-start text-admin-heading transition hover:border-admin-brand hover:shadow-[0_10px_24px_rgb(15_23_42_/.1)] disabled:cursor-not-allowed disabled:opacity-50">
+        {item.type === "video" ? <video src={item.url} muted preload="metadata" className="block aspect-[4/3] w-full object-cover" /> : item.type === "image" ? <img src={item.url} alt="" className="block aspect-[4/3] w-full object-cover" /> : <span className="grid aspect-[4/3] w-full place-items-center text-admin-brand">{item.type === "audio" ? <Music2 size={36} /> : <FileText size={36} />}</span>}
         <span className="absolute inset-x-2 bottom-2 rounded-lg bg-slate-950/80 px-2 py-1.5 text-white opacity-100 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none lg:translate-y-1 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-visible:translate-y-0 lg:group-focus-visible:opacity-100"><strong className="block truncate text-[.6875rem]">{item.name}</strong><small className="block truncate text-[.6rem] text-white/80">{formatMediaSize(item.size)} · {formatOf(item)} · {dimensions[item.id] || "—"}</small></span><Check className="absolute right-2 top-2 text-white opacity-0 transition-opacity duration-200 ease-out motion-reduce:transition-none group-hover:opacity-100 group-focus-visible:opacity-100" size={15} />
       </AppButton>)}</div> : <p className="py-6 text-center text-xs text-admin-muted">{content.picker.empty}</p>}</div>
       {error && <p role="alert" className="border-t border-admin-border px-4 py-3 text-xs text-red-600 dark:text-red-300">{error}</p>}

@@ -6,9 +6,11 @@ import DeleteDialog from "@/components/shared/DeleteDialog";
 import { toast } from "sonner";
 import { nextRecordStatus } from "./recordStatus";
 import { recordsApi } from "@/services/api";
+import { showUndoDeleteToast, undoWindowMs } from "@/components/shared/undoDeleteToast";
 
 const recordId = (record) => record._recordId || String(record.id ?? record.email ?? record.title);
 const catalogEvent = "admin-records-catalog-change";
+const pendingDeletes = new Map();
 
 export function useAdminRecords(kind, fields, Editor = RecordEditor) {
   const [records, setRecords] = useState([]);
@@ -19,7 +21,7 @@ export function useAdminRecords(kind, fields, Editor = RecordEditor) {
   const refresh = useCallback(() => {
     const current = ++requestId.current;
     return recordsApi.list(kind).then(({ records: next }) => {
-      if (current === requestId.current) { setRecords(next); setLoaded(true); }
+      if (current === requestId.current) { setRecords(next.filter((record) => !pendingDeletes.has(`${kind}:${recordId(record)}`))); setLoaded(true); }
     }).catch((error) => { if (current === requestId.current && error.status !== 401 && error.status !== 403) toast.error(error.message); });
   }, [kind]);
   useEffect(() => {
@@ -40,11 +42,31 @@ export function useAdminRecords(kind, fields, Editor = RecordEditor) {
       return result.record;
     } catch (error) { toast.error(error.message); return false; }
   };
-  const confirmDelete = async () => {
-    try {
-      await recordsApi.remove(kind, recordId(deleting));
-      setDeleting(null); await refresh(); announce(); toast.success("Record deleted.");
-    } catch (error) { setDeleting(null); toast.error(error.message); }
+  const confirmDelete = () => {
+    if (!deleting) return;
+    const id = recordId(deleting);
+    const key = `${kind}:${id}`;
+    const label = deleting.name || deleting.title || "Record";
+    setDeleting(null);
+    setRecords((current) => current.filter((record) => recordId(record) !== id));
+    const undo = () => {
+      const pending = pendingDeletes.get(key);
+      if (!pending) return;
+      window.clearTimeout(pending.timer);
+      pendingDeletes.delete(key);
+      pending.dismiss();
+      refresh(); announce();
+      toast.success("Deletion undone.");
+    };
+    const { dismiss } = showUndoDeleteToast(`${label} deleted.`, undo);
+    const timer = window.setTimeout(async () => {
+      dismiss();
+      try { await recordsApi.remove(kind, id); }
+      catch (error) { toast.error(error.message); }
+      finally { pendingDeletes.delete(key); refresh(); announce(); }
+    }, undoWindowMs);
+    pendingDeletes.set(key, { timer, dismiss });
+    announce();
   };
   const replaceForLesson = async (lesson, quizzes) => {
     if (kind !== "quizzes") return;
@@ -52,8 +74,8 @@ export function useAdminRecords(kind, fields, Editor = RecordEditor) {
     catch (error) { toast.error(error.message); }
   };
   const reorder = async (source, target) => {
-    if (kind !== "content" || source.course !== target.course || recordId(source) === recordId(target)) return;
-    const siblings = records.filter((item) => item.course === source.course).sort((a, b) => a.order - b.order);
+    if (!["content", "courses"].includes(kind) || (kind === "content" && source.course !== target.course) || recordId(source) === recordId(target)) return;
+    const siblings = records.filter((item) => kind === "courses" || item.course === source.course).sort((a, b) => a.order - b.order);
     const from = siblings.findIndex((item) => recordId(item) === recordId(source));
     const to = siblings.findIndex((item) => recordId(item) === recordId(target));
     const [moved] = siblings.splice(from, 1); siblings.splice(to, 0, moved);
@@ -70,6 +92,6 @@ export function useAdminRecords(kind, fields, Editor = RecordEditor) {
     create: () => setEditor({ record: null }),
     edit: (record) => setEditor({ record }),
     remove: (record) => setDeleting(record),
-    dialogs: <>{editor && <Editor key={editingRecord ? recordId(editingRecord) : "new"} record={editingRecord} fields={fields} kind={kind} onClose={() => setEditor(null)} onSave={(values) => save(editingRecord, values)} />}{deleting && <DeleteDialog title={kind === "students" || kind === "admins" ? `Delete ${deleting.name}?` : undefined} description={kind === "students" ? "This permanently removes the student account and learning history." : kind === "admins" ? "This permanently removes the admin account." : undefined} onClose={() => setDeleting(null)} onConfirm={confirmDelete} />}</>,
+    dialogs: <>{editor && <Editor key={editingRecord ? recordId(editingRecord) : "new"} record={editingRecord} fields={fields} kind={kind} onClose={() => setEditor(null)} onSave={(values) => save(editingRecord, values)} />}{deleting && <DeleteDialog title={kind === "students" || kind === "admins" ? `Delete ${deleting.name}?` : undefined} description="You can undo this deletion for five seconds." onClose={() => setDeleting(null)} onConfirm={confirmDelete} />}</>,
   };
 }

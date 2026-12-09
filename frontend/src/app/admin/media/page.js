@@ -7,11 +7,13 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import { CheckCircle2, Eye, FileImage, ImagePlus, LoaderCircle, Music2, Trash2, UploadCloud, Video, X } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/AdminUI";
-import { addMedia, formatMediaSize, mediaChangeEvent, mediaSizeError, mediaSizeLimitMb, mediaType, readMedia, loadMedia, removeMedia } from "@/data/adminMediaLibrary";
+import { addMedia, formatMediaSize, hideMedia, mediaChangeEvent, mediaSizeError, mediaSizeLimitMb, mediaType, readMedia, loadMedia, removeMedia, restoreMedia } from "@/data/adminMediaLibrary";
 import usePopupTransition from "@/components/shared/usePopupTransition";
 import DeleteDialog from "@/components/shared/DeleteDialog";
 import SearchField from "@/components/shared/SearchField";
 import MediaSizeErrorDialog from "@/components/admin/MediaSizeErrorDialog";
+import { toast } from "sonner";
+import { showUndoDeleteToast, undoWindowMs } from "@/components/shared/undoDeleteToast";
 
 const filters = [["all", "All"], ["image", "Images"], ["video", "Videos"], ["file", "Files"]];
 
@@ -63,7 +65,7 @@ export default function MediaLibraryPage() {
   const [sizeError, setSizeError] = useState(null);
   useEffect(() => {
     const refresh = () => setItems(readMedia().map((item) => ({ ...item, type: item.type || "image" })));
-    loadMedia().catch(console.error);
+    loadMedia().catch((caught) => setError(caught.message || "Could not load media library."));
     window.addEventListener(mediaChangeEvent, refresh);
     window.addEventListener("storage", refresh);
     return () => { window.removeEventListener(mediaChangeEvent, refresh); window.removeEventListener("storage", refresh); };
@@ -89,10 +91,21 @@ export default function MediaLibraryPage() {
     setUploading(false);
     if (inputRef.current) inputRef.current.value = "";
   };
-  const remove = async (ids) => {
+  const remove = (ids) => {
     if (!ids.length) return;
-    try { await removeMedia(ids); setSelected((current) => { const next = new Set(current); ids.forEach((id) => next.delete(id)); return next; }); if (preview && ids.includes(preview.id)) setPreview(null); setError(""); }
-    catch { setError("Could not delete media. Try again."); }
+    hideMedia(ids);
+    setSelected((current) => { const next = new Set(current); ids.forEach((id) => next.delete(id)); return next; });
+    if (preview && ids.includes(preview.id)) setPreview(null);
+    setError("");
+    let timer;
+    const undo = () => { window.clearTimeout(timer); restoreMedia(ids); dismiss(); toast.success("Deletion undone."); };
+    const label = ids.length === 1 ? "Media file" : `${ids.length} media files`;
+    const { dismiss } = showUndoDeleteToast(`${label} deleted.`, undo);
+    timer = window.setTimeout(async () => {
+      dismiss();
+      try { await removeMedia(ids); }
+      catch { restoreMedia(ids); setError("Could not delete media. Try again."); }
+    }, undoWindowMs);
   };
   return <div className="space-y-4 lg:space-y-6">
     <AdminPageHeader title="Media library" />
@@ -103,6 +116,6 @@ export default function MediaLibraryPage() {
     {visible.length ? <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">{visible.map((item) => <article key={item.id} className={`relative overflow-hidden rounded-2xl border bg-surface shadow-[0_8px_24px_rgb(15_23_42_/.05)] transition duration-300 hover:border-brand-primary hover:shadow-[0_16px_38px_rgb(15_23_42_/.1)] ${selected.has(item.id) ? "border-brand-primary" : "border-border"}`}><label className="absolute left-2.5 top-2.5 z-10 cursor-pointer"><input type="checkbox" checked={selected.has(item.id)} onChange={() => toggle(item.id)} className="peer sr-only" /><span className="grid size-5 place-items-center rounded-lg bg-black/60 text-white peer-checked:text-brand-primary"><CheckCircle2 size={15} /></span><span className="sr-only">Select {item.name}</span></label><AppButton type="button" onClick={() => setPreview(item)} aria-label={`Preview ${item.name}`} className="group relative grid aspect-[4/3] w-full place-items-center overflow-hidden bg-background"><MediaThumbnail item={item} /><span className="absolute inset-0 grid place-items-center bg-black/50 text-xs font-semibold text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100"><span className="inline-flex items-center gap-2"><Eye size={18} />Preview</span></span></AppButton><div className="flex items-center gap-1.5 px-2 py-2"><strong className="min-w-0 flex-1 truncate text-xs" title={item.name}>{item.name}</strong><AppButton type="button" onClick={() => setPendingDeletion([item.id])} aria-label={`Delete ${item.name}`} className="grid size-7 shrink-0 place-items-center rounded-lg border border-red-500/30 text-red-500 transition hover:bg-red-500/10"><Trash2 size={14} /></AppButton></div></article>)}</div> : <div className="grid min-h-56 place-items-center rounded-2xl border border-dashed border-border bg-surface p-6 text-center"><div><UploadCloud size={32} className="mx-auto text-brand-primary" /><h2 className="mt-3 text-sm font-bold">No media found</h2><p className="mt-1 text-xs text-muted">{items.length ? "Try another search or filter." : "Upload media to add it to your library."}</p></div></div>}
     {preview && <MediaPreview item={preview} onClose={() => setPreview(null)} />}
     {sizeError && <MediaSizeErrorDialog error={sizeError} onClose={() => setSizeError(null)} />}
-    {pendingDeletion && <DeleteDialog onClose={() => setPendingDeletion(null)} onConfirm={() => remove(pendingDeletion)} description={`Delete ${pendingDeletion.length === 1 ? "this file" : `${pendingDeletion.length} files`} from the media library? This action cannot be undone.`} />}
+    {pendingDeletion && <DeleteDialog onClose={() => setPendingDeletion(null)} onConfirm={() => remove(pendingDeletion)} description={`Delete ${pendingDeletion.length === 1 ? "this file" : `${pendingDeletion.length} files`} from the media library? You can undo this for five seconds.`} />}
   </div>;
 }
