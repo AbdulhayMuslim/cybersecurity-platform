@@ -12,6 +12,7 @@ export async function POST(request) {
       include: { course: true },
     });
     if (!lesson) return response({ error: "Lesson not found." }, 404, request);
+    if (!Number.isInteger(data?.stepIndex) || data.stepIndex < 0) return response({ error: "Invalid lesson step." }, 400, request);
     const previous = await prisma.lesson.findMany({
       where: { courseId: lesson.courseId, sortOrder: { lt: lesson.sortOrder }, status: "PUBLISHED" },
       include: {
@@ -25,7 +26,15 @@ export async function POST(request) {
     if (previous.some((item) => item.quizzes.length
       ? item.quizzes.some((quiz) => !quiz.attempts.length)
       : !item.progress.some((entry) => entry.stepsCompletedAt))) return response({ error: "Complete earlier lessons first." }, 403, request);
-    await prisma.lessonProgress.upsert({ where: { userId_lessonId: { userId: auth.user.id, lessonId: lesson.id } }, create: { userId: auth.user.id, lessonId: lesson.id, stepsCompletedAt: new Date() }, update: { stepsCompletedAt: new Date() } });
-    return response({ ok: true }, 200, request);
+    const stepCount = await prisma.lessonStep.count({ where: { lessonId: lesson.id } });
+    const quizCount = await prisma.quiz.count({ where: { lessonId: lesson.id, status: "PUBLISHED" } });
+    if (data.stepIndex > stepCount) return response({ error: "Invalid lesson step." }, 400, request);
+    const visited = await prisma.lessonStepVisit.count({ where: { userId: auth.user.id, lessonId: lesson.id } });
+    if (data.stepIndex > visited) return response({ error: "Complete the earlier steps first." }, 403, request);
+    await prisma.$transaction(async (tx) => {
+      await tx.lessonStepVisit.upsert({ where: { userId_lessonId_stepIndex: { userId: auth.user.id, lessonId: lesson.id, stepIndex: data.stepIndex } }, create: { userId: auth.user.id, lessonId: lesson.id, stepIndex: data.stepIndex }, update: {} });
+      if (data.stepIndex === stepCount) await tx.lessonProgress.upsert({ where: { userId_lessonId: { userId: auth.user.id, lessonId: lesson.id } }, create: { userId: auth.user.id, lessonId: lesson.id, stepsCompletedAt: new Date(), completedAt: quizCount === 0 ? new Date() : undefined }, update: { stepsCompletedAt: new Date(), ...(quizCount === 0 ? { completedAt: new Date() } : {}) } });
+    });
+    return response({ ok: true, complete: data.stepIndex === stepCount }, 200, request);
   } catch (error) { return failure(error, request); }
 }

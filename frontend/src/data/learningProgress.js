@@ -24,12 +24,12 @@ export function lessonStepsComplete(courseId, lessonId, progress) {
   const lesson = courses.find((item) => item.id === courseId)?.lessons.find((item) => item.id === lessonId);
   return progress[`${courseId}/${lessonId}/steps`] === true || (lesson && lessonComplete(courseId, lesson, progress));
 }
-export function recordLessonStepsComplete(courseId, lessonId) {
-  return studentApi.steps({ courseId, lessonId }).then(refreshProgress);
+export function recordLessonStepsComplete(courseId, lessonId, stepIndex) {
+  return studentApi.steps({ courseId, lessonId, stepIndex }).then((result) => refreshProgress().then(() => result));
 }
-export function recordQuizAttempt(courseId, lessonId, quizId, score, answers) {
+export function recordQuizAttempt(courseId, lessonId, quizId, answers) {
   if (!Array.isArray(answers)) return Promise.reject(new Error("Quiz answers are required."));
-  return studentApi.attempt({ courseId, lessonId, quizId, answers }).then(refreshProgress);
+  return studentApi.attempt({ courseId, lessonId, quizId, answers }).then((result) => refreshProgress().then(() => result));
 }
 
 export function quizResults(progress) {
@@ -44,7 +44,7 @@ export function quizResults(progress) {
   // Include passes saved before attempt history was introduced.
   for (const course of courses) for (const lesson of course.lessons) for (const quiz of lesson.quizzes) {
     const key = `${course.id}/${lesson.id}/${quiz.id}`;
-    if ((progress[key] || 0) >= quiz.passingScore && !results.some((item) => item.key === key)) {
+    if (Object.hasOwn(progress, key) && progress[key] >= quiz.passingScore && !results.some((item) => item.key === key)) {
       results.push({ courseId: course.id, lessonId: lesson.id, quizId: quiz.id, score: progress[key], title: lesson.title, course: course.shortTitle || course.title, passingScore: quiz.passingScore, key, date: null, index: -1 });
     }
   }
@@ -62,7 +62,7 @@ export function quizSummary(progress) {
 
 export function lessonComplete(courseId, lesson, progress) {
   return lesson.quizzes.length
-    ? lesson.quizzes.every((quiz) => (progress[`${courseId}/${lesson.id}/${quiz.id}`] || 0) >= quiz.passingScore)
+    ? lesson.quizzes.every((quiz) => { const key = `${courseId}/${lesson.id}/${quiz.id}`; return Object.hasOwn(progress, key) && progress[key] >= quiz.passingScore; })
     : progress[`${courseId}/${lesson.id}/steps`] === true;
 }
 

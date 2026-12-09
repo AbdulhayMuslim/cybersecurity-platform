@@ -11,13 +11,21 @@ export async function POST(request) {
     if (!quiz) return response({ error: "Quiz not found." }, 404, request);
     const progress = await prisma.lessonProgress.findUnique({ where: { userId_lessonId: { userId: auth.user.id, lessonId: quiz.lessonId } } });
     if (!progress?.stepsCompletedAt) return response({ error: "Complete the lesson first." }, 403, request);
-    if (!Array.isArray(data.answers) || data.answers.length !== quiz.questions.length || !quiz.questions.length) return response({ error: "Answer every question." }, 400, request);
+    if (!Array.isArray(data.answers) || data.answers.length !== quiz.questions.length || !quiz.questions.length || data.answers.some((answer, index) => !Number.isInteger(answer) || answer < 0 || answer >= quiz.questions[index].options.length)) return response({ error: "Answer every question." }, 400, request);
     const correct = quiz.questions.filter((question, index) => Number.isInteger(data.answers[index]) && question.options[data.answers[index]]?.isCorrect).length;
     const score = Math.round(correct / quiz.questions.length * 100);
     const passed = score >= quiz.passingScore;
-    const firstPass = passed && !(await prisma.quizAttempt.count({ where: { userId: auth.user.id, quizId: quiz.id, passed: true } }));
-    await prisma.quizAttempt.create({ data: { userId: auth.user.id, quizId: quiz.id, score, passed, answers: data.answers } });
-    if (firstPass) await prisma.studentProfile.upsert({ where: { userId: auth.user.id }, create: { userId: auth.user.id, xp: quiz.lesson.xp }, update: { xp: { increment: quiz.lesson.xp } } });
+    let saved = false;
+    for (let attempt = 0; attempt < 3 && !saved; attempt++) {
+      try {
+        await prisma.$transaction(async (tx) => {
+          const firstPass = passed && !(await tx.quizAttempt.count({ where: { userId: auth.user.id, quizId: quiz.id, passed: true } }));
+          await tx.quizAttempt.create({ data: { userId: auth.user.id, quizId: quiz.id, score, passed, answers: data.answers } });
+          if (firstPass) await tx.studentProfile.upsert({ where: { userId: auth.user.id }, create: { userId: auth.user.id, xp: quiz.lesson.xp }, update: { xp: { increment: quiz.lesson.xp } } });
+        }, { isolationLevel: "Serializable" });
+        saved = true;
+      } catch (error) { if (error.code !== "P2034" || attempt === 2) throw error; }
+    }
     if (passed) {
       const lessonQuizzes = await prisma.quiz.findMany({ where: { lessonId: quiz.lessonId, status: "PUBLISHED" }, include: { attempts: { where: { userId: auth.user.id, passed: true }, take: 1 } } });
       if (lessonQuizzes.every((item) => item.attempts.length)) {
@@ -44,6 +52,6 @@ export async function POST(request) {
         }
       }
     }
-    return response({ score, passed }, 200, request);
+    return response({ score, passed, correct }, 200, request);
   } catch (error) { return failure(error, request); }
 }

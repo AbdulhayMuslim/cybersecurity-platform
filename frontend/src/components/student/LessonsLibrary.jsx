@@ -69,7 +69,7 @@ export default function LessonsLibrary({ courses }) {
               {lessons.map((lesson) => {
                 const current = lesson.available && !lesson.complete;
                 const href = `/dashboard/lessons/${course.id}/${lesson.id}`;
-                const cardClass = `group block h-full overflow-hidden rounded-2xl border border-border bg-surface text-center shadow-[0_8px_24px_rgba(54,69,77,0.07)] transition-shadow duration-300 hover:shadow-[0_14px_30px_rgba(54,69,77,0.13)] focus-visible:border-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary dark:bg-[#343840] ${lesson.available ? "cursor-pointer" : "cursor-default"}`;
+                const cardClass = `group block h-full overflow-hidden rounded-2xl border border-border bg-surface text-center shadow-[0_8px_24px_rgba(54,69,77,0.07)] transition-shadow duration-300 hover:shadow-[0_14px_30px_rgba(54,69,77,0.13)] focus-visible:border-brand-primary focus-visible:shadow-[0_0_0_2px_#0091DE] dark:bg-[#343840] ${lesson.available ? "cursor-pointer" : "cursor-default"}`;
                 const content = (
                   <>
                     <div className="relative aspect-[1.55] overflow-hidden bg-background">

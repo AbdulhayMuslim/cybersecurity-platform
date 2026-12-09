@@ -2,7 +2,7 @@
 
 import AppButton from "@/components/shared/AppButton";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
 import { LessonIdea, LessonIntro } from "./LessonStepContent";
@@ -12,13 +12,14 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { lessonComplete, lessonUnlocked, recordLessonStepsComplete, useLearningProgress } from "@/data/learningProgress";
 
-const actionHover = "transition-[background-color,filter] duration-300 enabled:hover:bg-brand-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary dark:enabled:hover:brightness-110";
+const actionHover = "transition-[background-color,filter] duration-300 enabled:hover:bg-brand-primary-hover focus-visible:shadow-[0_0_0_2px_#0091DE] dark:enabled:hover:brightness-110";
 
 export default function LessonExperience({ course, lesson }) {
   const router = useRouter();
   const progress = useLearningProgress();
   const [step, setStep] = useState(0);
   const [exitOpen, setExitOpen] = useState(false);
+  const advancing = useRef(false);
   const totalSteps = 1 + (lesson.contentSteps?.length || 0);
   const currentStep = lesson.contentSteps?.[step - 1];
   const content = currentStep ? { idea: currentStep.title, example: currentStep.body, cue: "" } : null;
@@ -33,12 +34,14 @@ export default function LessonExperience({ course, lesson }) {
   }
 
   async function advance() {
-    if (step === totalSteps - 1) {
-      try { await recordLessonStepsComplete(course.id, lesson.id); router.push(quizHref || courseHref); }
-      catch (error) { window.alert(error.message); }
-      return;
-    }
-    setStep((current) => current + 1);
+    if (advancing.current) return;
+    advancing.current = true;
+    try {
+      await recordLessonStepsComplete(course.id, lesson.id, step);
+      if (step === totalSteps - 1) router.push(quizHref || courseHref);
+      else setStep((current) => current + 1);
+    } catch (error) { window.alert(error.message); }
+    finally { advancing.current = false; }
   }
 
   if (!lessonUnlocked(course, lesson.id, progress)) return (
@@ -50,7 +53,7 @@ export default function LessonExperience({ course, lesson }) {
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background lg:grid lg:grid-cols-[88px_minmax(0,1fr)_88px] lg:grid-rows-[minmax(0,1fr)]">
       <header className="mx-auto flex w-full max-w-5xl shrink-0 items-center gap-3 px-4 py-1.5 sm:gap-5 sm:px-8 sm:py-2 lg:col-start-1 lg:row-start-1 lg:mx-0 lg:h-[85svh] lg:max-w-none lg:self-center lg:flex-col lg:justify-center lg:border-r lg:border-border lg:px-3 lg:py-4">
-        <AppButton type="button" onClick={closeLesson} aria-label="Close lesson" className="group/rail relative grid size-10 shrink-0 place-items-center rounded-full border border-border bg-surface text-muted transition-colors hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-brand-primary"><X size={20} /><span className={learningRailTooltip} aria-hidden="true">Close lesson</span></AppButton>
+        <AppButton type="button" onClick={closeLesson} aria-label="Close lesson" className="group/rail relative grid size-10 shrink-0 place-items-center rounded-full border border-border bg-surface text-muted transition-colors hover:text-brand-primary focus-visible:shadow-[0_0_0_2px_#0091DE] "><X size={20} /><span className={learningRailTooltip} aria-hidden="true">Close lesson</span></AppButton>
         <div className="flex flex-1 gap-1.5 lg:min-h-0 lg:w-2.5 lg:flex-col" role="progressbar" aria-label="Lesson steps" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={totalSteps}>
           {Array.from({ length: totalSteps }, (_, index) => <span key={index} className={`h-2.5 flex-1 rounded-full transition-colors duration-300 lg:h-auto lg:w-2.5 ${index <= step ? "bg-brand-primary" : "bg-foreground/10"}`} />)}
         </div>

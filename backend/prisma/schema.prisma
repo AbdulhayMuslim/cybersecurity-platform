@@ -49,6 +49,7 @@ model User {
   sessions Session[]
   resets PasswordReset[]
   emailVerifications EmailVerification[]
+  stepVisits LessonStepVisit[]
   @@map("users")
 }
 
@@ -97,6 +98,7 @@ model Lesson {
   steps LessonStep[]
   quizzes Quiz[]
   progress LessonProgress[]
+  stepVisits LessonStepVisit[]
   @@unique([courseId, slug])
   @@index([courseId, status, sortOrder])
   @@map("lessons")
@@ -163,6 +165,24 @@ model LessonProgress {
   @@id([userId, lessonId])
   @@index([lessonId, completedAt])
   @@map("lesson_progress")
+}
+
+model LessonStepVisit {
+  userId String @map("user_id") @db.Uuid
+  lessonId String @map("lesson_id") @db.Uuid
+  stepIndex Int @map("step_index")
+  visitedAt DateTime @default(now()) @map("visited_at")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  @@id([userId, lessonId, stepIndex])
+  @@map("lesson_step_visits")
+}
+
+model AuthThrottle {
+  key String @id @db.VarChar(128)
+  windowStart DateTime @map("window_start")
+  count Int
+  @@map("auth_throttles")
 }
 
 model QuizAttempt {

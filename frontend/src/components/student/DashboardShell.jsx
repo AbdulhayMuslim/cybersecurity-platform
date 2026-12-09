@@ -43,7 +43,7 @@ const NavItem = forwardRef(function NavItem(
       onClick={signOut ? () => { import("@/services/api").then(({ authApi }) => authApi.logout().catch(() => {})); } : undefined}
       aria-label={label}
       aria-current={active ? "page" : undefined}
-      className={`group relative z-10 grid size-[clamp(1.75rem,9vw,2.5rem)] shrink-0 place-items-center rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 ${compact ? "" : "sm:size-11"} sm:size-10 lg:size-12 ${signOut ? "text-muted hover:bg-red-500/10 hover:text-red-600 focus-visible:outline-red-500 dark:hover:bg-red-400/15 dark:hover:text-red-300" : active ? "text-white focus-visible:outline-brand-primary dark:text-white" : "text-muted hover:bg-brand-primary/10 hover:text-brand-primary focus-visible:outline-brand-primary dark:hover:bg-white/10 dark:hover:text-foreground"}`}
+      className={`group relative z-10 grid size-[clamp(1.75rem,9vw,2.5rem)] shrink-0 place-items-center rounded-full transition-colors duration-200 focus-visible:shadow-[0_0_0_2px_#0091DE] ${compact ? "" : "sm:size-11"} sm:size-10 lg:size-12 ${signOut ? "text-muted hover:bg-red-500/10 hover:text-red-600 dark:hover:bg-red-400/15 dark:hover:text-red-300" : active ? "text-white dark:text-white" : "text-muted hover:bg-brand-primary/10 hover:text-brand-primary dark:hover:bg-white/10 dark:hover:text-foreground"}`}
     >
       {avatar ? <Image src={avatar} alt="" width={48} height={48} unoptimized className="size-full scale-90 rounded-full border border-border object-cover dark:border-white/40" /> : <Icon
         className={`${signOut ? "-scale-x-100 " : ""}lg:size-6`}

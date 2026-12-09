@@ -19,7 +19,7 @@ export default function CourseCard({ course }) {
   const displayProgress = progress;
   const status = displayProgress === 100 ? "Completed" : displayProgress === 0 ? "Not started" : "In progress";
   const [startColor, endColor] = progressColors[course.color] || progressColors.blue;
-  const cardClass = "group relative block h-full overflow-hidden rounded-2xl border border-border bg-surface p-2.5 text-center shadow-[0_8px_24px_rgba(54,69,77,0.08)] transition-shadow duration-500 hover:shadow-[0_16px_32px_rgba(54,69,77,0.14)] focus-visible:border-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary";
+  const cardClass = "group relative block h-full overflow-hidden rounded-2xl border border-border bg-surface p-2.5 text-center shadow-[0_8px_24px_rgba(54,69,77,0.08)] transition-shadow duration-500 hover:shadow-[0_16px_32px_rgba(54,69,77,0.14)] focus-visible:border-brand-primary focus-visible:shadow-[0_0_0_2px_#0091DE] ";
   const content = <>
     <span aria-hidden="true" className="pointer-events-none absolute left-0 top-8 h-10 w-1 translate-y-[calc(100%+20rem)] rounded-r-full bg-brand-primary transition-transform duration-[1400ms] ease-in-out group-hover:translate-y-0 group-hover:duration-700" />
     <span aria-hidden="true" className="pointer-events-none absolute inset-0 scale-[1.04] rounded-2xl bg-white/20 opacity-0 transition-[opacity,transform] duration-700 ease-out group-hover:scale-100 group-hover:opacity-100 dark:bg-transparent" />

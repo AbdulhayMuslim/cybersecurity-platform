@@ -53,7 +53,7 @@ export async function updateRecord(kind, id, values) {
   if (kind === "content") {
     const parent = values.courseId ? await courseId(values.courseId) : undefined;
     const row = await prisma.$transaction(async (tx) => {
-      if (Array.isArray(values.contentSteps)) { await tx.lessonStep.deleteMany({ where: { lessonId: id } }); }
+      if (Array.isArray(values.contentSteps)) { await tx.lessonStepVisit.deleteMany({ where: { lessonId: id } }); await tx.lessonStep.deleteMany({ where: { lessonId: id } }); }
       return tx.lesson.update({ where: { id }, data: { title: values.title?.trim(), courseId: parent, imageUrl: values.image, status: values.status ? status(values.status) : undefined, sortOrder: values.order ? values.order - 1 : undefined, ...(Array.isArray(values.contentSteps) ? { steps: { create: values.contentSteps.map((step, sortOrder) => ({ title: step.title, body: step.body || "", sortOrder })) } } : {}) }, include: lessonInclude });
     }); return lessonView(row);
   }
@@ -71,16 +71,32 @@ export async function deleteRecord(kind, id) {
 }
 
 export async function replaceLessonQuizzes(lessonRecordId, quizzes) {
+  if (quizzes.some((quiz) => quiz?.id !== undefined && typeof quiz.id !== "string")) throw new Error("Invalid quiz content.");
+  const slugs = quizzes.map((quiz) => quiz?.id?.split("/").at(-1) || uniqueSlug(quiz?.title));
+  if (new Set(slugs).size !== slugs.length || slugs.some((slug) => !/^[a-z0-9-]{1,150}$/.test(slug))) throw new Error("Invalid quiz content.");
+  if (quizzes.length > 30 || quizzes.some((quiz) =>
+    typeof quiz?.title !== "string" || !quiz.title.trim() || quiz.title.length > 200 ||
+    !["Draft", "Published"].includes(quiz.status) ||
+    !Number.isInteger(quiz.passingScore) || quiz.passingScore < 0 || quiz.passingScore > 100 ||
+    !Array.isArray(quiz.questions) || quiz.questions.length < 1 || quiz.questions.length > 100 ||
+    quiz.questions.some((question) =>
+      typeof question?.prompt !== "string" || !question.prompt.trim() || question.prompt.length > 10000 ||
+      typeof question.type !== "string" || question.type.length > 40 ||
+      !Array.isArray(question.options) || question.options.length < 2 || question.options.length > 10 ||
+      question.options.some((option) => typeof option !== "string" || !option.trim() || option.length > 2000) ||
+      !Number.isInteger(question.answer) || question.answer < 0 || question.answer >= question.options.length
+    )
+  )) throw new Error("Invalid quiz content.");
   const lesson = await prisma.lesson.findUnique({ where: { id: lessonRecordId }, include: { quizzes: true } });
   if (!lesson) throw new Error("Lesson not found.");
   await prisma.$transaction(async (tx) => {
     const kept = [];
     for (const [sortOrder, source] of quizzes.entries()) {
-      const slug = source.id?.split("/").at(-1) || uniqueSlug(source.title);
+      const slug = slugs[sortOrder];
       const existing = lesson.quizzes.find((item) => item.slug === slug);
       const quiz = existing
-        ? await tx.quiz.update({ where: { id: existing.id }, data: { title: source.title, status: status(source.status), passingScore: Number(source.passingScore) || 80, sortOrder } })
-        : await tx.quiz.create({ data: { lessonId: lesson.id, slug, title: source.title, status: status(source.status), passingScore: Number(source.passingScore) || 80, sortOrder } });
+        ? await tx.quiz.update({ where: { id: existing.id }, data: { title: source.title.trim(), status: status(source.status), passingScore: source.passingScore, sortOrder } })
+        : await tx.quiz.create({ data: { lessonId: lesson.id, slug, title: source.title.trim(), status: status(source.status), passingScore: source.passingScore, sortOrder } });
       kept.push(quiz.id);
       if (Array.isArray(source.questions)) {
         await tx.quizQuestion.deleteMany({ where: { quizId: quiz.id } });
