@@ -116,7 +116,7 @@ export default function DashboardShell({ children }) {
       window.removeEventListener("resize", updateIndicator);
       observer.disconnect();
     };
-  }, [activeHref]);
+  }, [activeHref, ready, catalogReady]);
 
   if (!ready || !catalogReady) return null;
 

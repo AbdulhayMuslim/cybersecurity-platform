@@ -4,9 +4,10 @@ import AppButton from "@/components/shared/AppButton";
 
 import { useState } from "react";
 import Image from "next/image";
-import { GripVertical, ImageIcon, Plus } from "lucide-react";
+import { GripVertical, Plus } from "lucide-react";
 import { AdminPageHeader, AdminTable, PrimaryButton } from "@/components/admin/AdminUI";
-import { courseImages } from "@/data/courseImages";
+import { lessonImage } from "@/data/courseImages";
+import RecordImageFallback from "@/components/shared/RecordImageFallback";
 import SearchField from "@/components/shared/SearchField";
 import CustomSelect from "@/components/shared/CustomSelect";
 import RecordActions from "@/components/admin/records/RecordActions";
@@ -16,16 +17,10 @@ import LessonRecordEditor from "@/components/admin/records/LessonRecordEditor";
 import DashboardPagination from "@/components/shared/DashboardPagination";
 import useResponsivePagination from "@/hooks/useResponsivePagination";
 
-function lessonImage(lesson, courses) {
-  if (lesson?.image) return lesson.image;
-  const course = courses.find((item) => item.id === lesson?.courseId || item.title === lesson?.course);
-  return course?.image || courseImages[course?.id];
-}
-
-function LessonThumbnail({ lesson, courses, className = "" }) {
-  const image = lessonImage(lesson, courses);
+function LessonThumbnail({ lesson, className = "" }) {
+  const image = lessonImage(lesson);
   return <div className={`relative shrink-0 overflow-hidden rounded-xl border border-border bg-background ${className}`}>
-    {image ? <Image src={image} alt="" fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 4rem" unoptimized={image.startsWith("data:")} className="object-cover" /> : <div className="grid size-full place-items-center text-muted"><ImageIcon size={24} aria-hidden="true" /></div>}
+    {image ? <Image src={image} alt="" fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 4rem" unoptimized={image.startsWith("data:")} className="object-cover" /> : <RecordImageFallback size={24} />}
   </div>;
 }
 
@@ -38,7 +33,7 @@ export default function ContentPage() {
     { name: "title", label: "Lesson title" },
     { name: "course", label: "Course", courses, quizRecords: quizzes, saveQuizzes: quizManager.replaceForLesson, options: courses.map((item) => item.title) },
     { name: "status", label: "Publish status", options: ["Published", "Draft"] },
-    { name: "image", label: "Image", type: "image", preview: (lesson) => lessonImage(lesson, courses) },
+    { name: "image", label: "Image", type: "image" },
   ], LessonRecordEditor);
   const [query, setQuery] = useState("");
   const [course, setCourse] = useState("All courses");
@@ -73,10 +68,10 @@ export default function ContentPage() {
           <RecordStatusBadge large status={lesson.status} label={lesson.title} onToggle={() => manager.toggleStatus(lesson)} />
           <p className="whitespace-nowrap text-xs font-medium text-muted min-[380px]:text-sm md:text-xs min-[880px]:text-sm">{lesson.steps ?? 0} Steps · {questionCount(lesson)} {questionCount(lesson) === 1 ? "Question" : "Questions"} · Order {lesson.order}</p>
         </div>
-        <div className="flex shrink-0 flex-col items-end justify-between gap-3 self-stretch" aria-label={`Actions for ${lesson.title}`}><LessonThumbnail lesson={lesson} courses={courses} className="size-[4.75rem]" /><RecordActions record={lesson} label={lesson.title} onEdit={manager.edit} onDelete={manager.remove} /></div>
+        <div className="flex shrink-0 flex-col items-end justify-between gap-3 self-stretch" aria-label={`Actions for ${lesson.title}`}><LessonThumbnail lesson={lesson} className="size-[4.75rem]" /><RecordActions record={lesson} label={lesson.title} onEdit={manager.edit} onDelete={manager.remove} /></div>
       </article>) : <p className="rounded-2xl border border-border bg-surface px-5 py-12 text-center text-sm text-muted">No records found.</p>}
     </section>
-    <div className="hidden lg:block"><AdminTable columns={["Lesson", "Course", "Order", "Steps", "Questions", "Status", "Actions"]} rows={pageItems} centerLastColumn renderRow={(lesson) => <tr key={lesson._recordId} onDragOver={(event) => { if (manager.records.some((item) => item._recordId === draggedId && item.course === lesson.course)) { event.preventDefault(); setDropTargetId(lesson._recordId); } }} onDrop={(event) => { event.preventDefault(); dropLesson(lesson, event.dataTransfer.getData("text/plain")); }} className={`hover:bg-foreground/[.06] dark:hover:bg-background/50 ${dropTargetId === lesson._recordId && draggedId !== lesson._recordId ? "bg-brand-primary/10" : ""}`}><td className="px-5 py-2 font-semibold"><div className="flex items-center gap-3"><LessonThumbnail lesson={lesson} courses={courses} className="size-14" /><span className="min-w-0 break-words">{lesson.title}</span></div></td><td className="px-5 py-2 text-muted">{lesson.course}</td><td className="px-5 py-2"><div className="flex items-center gap-1"><AppButton type="button" draggable onDragStart={(event) => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", lesson._recordId); setDraggedId(lesson._recordId); }} onDragEnd={() => { setDraggedId(null); setDropTargetId(null); }} aria-label={`Drag to reorder ${lesson.title}`} className="grid size-8 cursor-grab place-items-center rounded-lg border border-border text-muted active:cursor-grabbing"><GripVertical size={16} /></AppButton><span className="min-w-5 text-center tabular-nums">{lesson.order ?? "—"}</span></div></td><td className="px-5 py-2">{lesson.steps ?? "—"}</td><td className="px-5 py-2">{questionCount(lesson)}</td><td className="px-5 py-2"><RecordStatusBadge status={lesson.status} label={lesson.title} onToggle={() => manager.toggleStatus(lesson)} /></td><td className="px-5 py-2"><div className="flex justify-end"><RecordActions record={lesson} label={lesson.title} onEdit={manager.edit} onDelete={manager.remove} /></div></td></tr>} /></div>
+    <div className="hidden lg:block"><AdminTable columns={["Lesson", "Course", "Order", "Steps", "Questions", "Status", "Actions"]} rows={pageItems} centerLastColumn renderRow={(lesson) => <tr key={lesson._recordId} onDragOver={(event) => { if (manager.records.some((item) => item._recordId === draggedId && item.course === lesson.course)) { event.preventDefault(); setDropTargetId(lesson._recordId); } }} onDrop={(event) => { event.preventDefault(); dropLesson(lesson, event.dataTransfer.getData("text/plain")); }} className={`hover:bg-foreground/[.06] dark:hover:bg-background/50 ${dropTargetId === lesson._recordId && draggedId !== lesson._recordId ? "bg-brand-primary/10" : ""}`}><td className="px-5 py-2 font-semibold"><div className="flex items-center gap-3"><LessonThumbnail lesson={lesson} className="size-14" /><span className="min-w-0 break-words">{lesson.title}</span></div></td><td className="px-5 py-2 text-muted">{lesson.course}</td><td className="px-5 py-2"><div className="flex items-center gap-1"><AppButton type="button" draggable onDragStart={(event) => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", lesson._recordId); setDraggedId(lesson._recordId); }} onDragEnd={() => { setDraggedId(null); setDropTargetId(null); }} aria-label={`Drag to reorder ${lesson.title}`} className="grid size-8 cursor-grab place-items-center rounded-lg border border-border text-muted active:cursor-grabbing"><GripVertical size={16} /></AppButton><span className="min-w-5 text-center tabular-nums">{lesson.order ?? "—"}</span></div></td><td className="px-5 py-2">{lesson.steps ?? "—"}</td><td className="px-5 py-2">{questionCount(lesson)}</td><td className="px-5 py-2"><RecordStatusBadge status={lesson.status} label={lesson.title} onToggle={() => manager.toggleStatus(lesson)} /></td><td className="px-5 py-2"><div className="flex justify-end"><RecordActions record={lesson} label={lesson.title} onEdit={manager.edit} onDelete={manager.remove} /></div></td></tr>} /></div>
     <DashboardPagination currentPage={page} totalPages={totalPages} onPageChange={setCurrentPage} label="Lesson pages" />
     {manager.dialogs}
   </div>;

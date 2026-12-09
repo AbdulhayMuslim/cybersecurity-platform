@@ -4,27 +4,28 @@ import AppButton from "@/components/shared/AppButton";
 
 import { useState } from "react";
 import Image from "next/image";
-import { GripVertical, ImageIcon, Plus } from "lucide-react";
+import { GripVertical, Plus } from "lucide-react";
 import { AdminPageHeader, AdminTable, AdminToolbar, PrimaryButton } from "@/components/admin/AdminUI";
 import SearchField from "@/components/shared/SearchField";
 import CustomSelect from "@/components/shared/CustomSelect";
 import RecordActions from "@/components/admin/records/RecordActions";
 import { useAdminRecords } from "@/components/admin/records/useAdminRecords";
 import RecordStatusBadge from "@/components/admin/records/RecordStatusBadge";
-import { courseImages } from "@/data/courseImages";
+import { courseImage } from "@/data/courseImages";
+import RecordImageFallback from "@/components/shared/RecordImageFallback";
 import DashboardPagination from "@/components/shared/DashboardPagination";
 import useResponsivePagination from "@/hooks/useResponsivePagination";
 
 const fields = [
   { name: "title", label: "Course title" },
   { name: "status", label: "Publish status", options: ["Published", "Draft"] },
-  { name: "image", label: "Image", type: "image", preview: (course) => courseImages[course?.id] },
+  { name: "image", label: "Image", type: "image" },
 ];
 
 function CourseThumbnail({ course, className = "" }) {
-  const image = course.image === undefined ? courseImages[course.id] : course.image;
+  const image = courseImage(course);
   return <div className={`relative shrink-0 overflow-hidden rounded-xl border border-border bg-background ${className}`}>
-    {image ? <Image src={image} alt="" fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 4rem" unoptimized={image.startsWith("data:")} className="object-cover" /> : <div className="grid size-full place-items-center text-muted"><ImageIcon size={24} aria-hidden="true" /></div>}
+    {image ? <Image src={image} alt="" fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 4rem" unoptimized={image.startsWith("data:")} className="object-cover" /> : <RecordImageFallback size={24} />}
   </div>;
 }
 

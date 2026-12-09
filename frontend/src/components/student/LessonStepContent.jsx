@@ -4,7 +4,8 @@ import { createPortal } from "react-dom";
 import { sanitizeRichText } from "@/components/admin/rich-text-editor/sanitizeRichText";
 import Image from "next/image";
 import { Check, ShieldCheck } from "lucide-react";
-import { courseImages } from "@/data/courseImages";
+import { lessonImage } from "@/data/courseImages";
+import RecordImageFallback from "@/components/shared/RecordImageFallback";
 import { richTextActionButtonStyles } from "@/components/shared/richTextActionButtonStyles.jsx";
 import AudioMedia from "@/components/admin/rich-text-editor/media/AudioMedia";
 import ImageMedia from "@/components/admin/rich-text-editor/media/ImageMedia";
@@ -14,8 +15,7 @@ export function LessonIntro({ course, lesson }) {
   return (
     <div className="grid md:grid-cols-[.95fr_1.05fr]">
       <div className="relative h-[clamp(120px,23svh,270px)] overflow-hidden md:h-[min(60svh,420px)] lg:h-[min(76svh,620px)]">
-        <Image src={lesson.image || course.image || courseImages[course.id] || "/course-art/browsing.jpg"} alt="" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" priority />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/35 to-transparent md:bg-gradient-to-r" />
+        {lessonImage(lesson) ? <><Image src={lesson.image} alt="" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" priority /><div className="absolute inset-0 bg-gradient-to-t from-black/35 to-transparent md:bg-gradient-to-r" /></> : <RecordImageFallback size={56} />}
       </div>
       <div className="flex flex-col justify-center p-5 sm:p-8 md:p-10">
         <span className="mb-3 inline-flex w-fit items-center gap-2 rounded-full bg-brand-primary/10 px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-brand-primary">

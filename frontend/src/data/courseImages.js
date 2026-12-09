@@ -1,7 +1,8 @@
-export const courseImages = {
-  "password-account-safety": "/course-art/password security.webp",
-  "phishing-social-engineering": "/course-art/phishing.jpg",
-  "safe-browsing-downloads": "/course-art/browsing.jpg",
-  "privacy-digital-footprint": "/course-art/privacy.webp",
-  "incident-response": "/course-art/incident response.jpg",
-};
+// Only an image explicitly assigned to this record should appear in its card.
+export function courseImage(course) {
+  return course?.image || "";
+}
+
+export function lessonImage(lesson) {
+  return lesson?.image || "";
+}

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { courseProgress, useLearningProgress } from "@/data/learningProgress";
-import { courseImages } from "@/data/courseImages";
+import { courseImage } from "@/data/courseImages";
+import RecordImageFallback from "@/components/shared/RecordImageFallback";
 
 const progressColors = {
   blue: ["#38bdf8", "#2563eb"],
@@ -24,7 +25,7 @@ export default function CourseCard({ course }) {
     <span aria-hidden="true" className="pointer-events-none absolute left-0 top-8 h-10 w-1 translate-y-[calc(100%+20rem)] rounded-r-full bg-brand-primary transition-transform duration-[1400ms] ease-in-out group-hover:translate-y-0 group-hover:duration-700" />
     <span aria-hidden="true" className="pointer-events-none absolute inset-0 scale-[1.04] rounded-2xl bg-white/20 opacity-0 transition-[opacity,transform] duration-700 ease-out group-hover:scale-100 group-hover:opacity-100 dark:bg-transparent" />
     <div className="relative aspect-[1.65] overflow-hidden rounded-xl bg-background">
-      <Image src={course.image || courseImages[course.id] || "/course-art/browsing.jpg"} alt="" width={1600} height={960} className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]" />
+      {courseImage(course) ? <Image src={course.image} alt="" width={1600} height={960} className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]" /> : <RecordImageFallback size={40} />}
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 scale-110 bg-white/10 opacity-0 transition-[opacity,transform] duration-700 ease-out group-hover:scale-100 group-hover:opacity-100 dark:bg-white/5" />
     </div>
     <div className="px-2.5 pb-2 pt-4 text-center">

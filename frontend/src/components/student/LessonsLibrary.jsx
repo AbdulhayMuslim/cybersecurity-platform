@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { BookOpen, LockKeyhole } from "lucide-react";
 import { courseProgress, lessonComplete, lessonUnlocked, useLearningProgress } from "@/data/learningProgress";
-import { courseImages } from "@/data/courseImages";
+import { lessonImage } from "@/data/courseImages";
+import RecordImageFallback from "@/components/shared/RecordImageFallback";
 import { iconMap, PageHeading } from "./LearningUI";
 import SearchField from "@/components/shared/SearchField";
 import CustomSelect from "@/components/shared/CustomSelect";
@@ -73,7 +74,7 @@ export default function LessonsLibrary({ courses }) {
                 const content = (
                   <>
                     <div className="relative aspect-[1.55] overflow-hidden bg-background">
-                      <Image src={lesson.image || course.image || courseImages[course.id] || "/course-art/browsing.jpg"} alt="" width={1600} height={960} className="size-full object-cover transition-transform duration-[600ms] ease-out group-hover:scale-[1.04]" />
+                      {lessonImage(lesson) ? <Image src={lesson.image} alt="" width={1600} height={960} className="size-full object-cover transition-transform duration-[600ms] ease-out group-hover:scale-[1.04]" /> : <RecordImageFallback size={40} />}
                       <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-full translate-y-full bg-[#80027f]/65 transition-transform duration-[600ms] ease-out group-hover:translate-y-0" />
                       {!lesson.available && <span aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center bg-black/35"><span className="grid size-12 place-items-center rounded-full border border-white/50 bg-black/50 text-white shadow-lg backdrop-blur-sm"><LockKeyhole size={22} strokeWidth={2.2} /></span></span>}
                     </div>
