@@ -15,10 +15,11 @@ export function useStudentCatalog() {
 
 let catalogPromise;
 let catalogSignature;
+let catalogRefresh;
 export function loadStudentCatalog(force = false) {
   if (force) catalogPromise = null;
   catalogPromise ??= studentApi.catalog().then((data) => {
-    const signature = JSON.stringify(data);
+    const signature = data.version ?? JSON.stringify(data);
     const changed = catalogSignature !== undefined && catalogSignature !== signature;
     catalogSignature = signature;
     courses.splice(0, courses.length, ...data.courses.map((course) => ({
@@ -35,6 +36,13 @@ export function loadStudentCatalog(force = false) {
     return { ...data, changed };
   }).catch((error) => { catalogPromise = null; throw error; });
   return catalogPromise;
+}
+
+export function refreshStudentCatalog() {
+  catalogRefresh ??= studentApi.catalogVersion().then(({ version }) =>
+    version === catalogSignature ? { changed: false } : loadStudentCatalog(true)
+  ).finally(() => { catalogRefresh = null; });
+  return catalogRefresh;
 }
 
 export function getCourse(courseId) {

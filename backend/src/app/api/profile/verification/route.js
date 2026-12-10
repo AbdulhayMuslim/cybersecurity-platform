@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { newToken, requireUser, tokenHash } from "@/lib/auth";
 import { checkOrigin, failure, options, response } from "@/lib/http";
 import { assertMailConfigured, MailConfigurationError, MailDeliveryError, sendVerificationLink } from "@/lib/mail";
+import { authRateLimited } from "@/lib/authThrottle";
 
 export const OPTIONS = options;
 
@@ -13,6 +14,7 @@ export async function POST(request) {
     if (auth.error) return auth.error;
     assertMailConfigured();
     const email = auth.user.pendingEmail || auth.user.email;
+    if (await authRateLimited(request, "verification", email.toLowerCase(), { ip: 30, email: 5 }, 3600)) return response({ error: "Too many verification requests. Try again later." }, 429, request);
     const token = newToken();
     const verification = await prisma.emailVerification.create({ data: { tokenHash: tokenHash(token), userId: auth.user.id, email, expiresAt: new Date(Date.now() + 60 * 60 * 1000) } });
     try { await sendVerificationLink(email, token); }

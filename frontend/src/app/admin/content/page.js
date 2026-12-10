@@ -31,7 +31,7 @@ export default function ContentPage() {
   const quizzes = quizManager.records;
   const manager = useAdminRecords("content", [
     { name: "title", label: "Lesson title" },
-    { name: "course", label: "Course", courses, quizRecords: quizzes, saveQuizzes: quizManager.replaceForLesson, options: courses.map((item) => item.title) },
+    { name: "course", label: "Course", courses, quizRecords: quizzes, options: courses.map((item) => item.title) },
     { name: "status", label: "Publish status", options: ["Published", "Draft"] },
     { name: "image", label: "Image", type: "image" },
   ], LessonRecordEditor);

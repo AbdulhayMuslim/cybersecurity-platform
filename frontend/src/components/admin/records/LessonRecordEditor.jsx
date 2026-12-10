@@ -91,10 +91,9 @@ export default function LessonRecordEditor({ record, fields, onClose, onSave }) 
     if (!values.title.trim() || !values.contentSteps.every((step) => step.title.trim())) { setActiveTab("lesson"); toast.error("Add a lesson title and a title for every step."); return false; }
     if (quizzes.some((quiz) => !quiz.questions.length || quiz.questions.some((question) => !question.prompt.trim() || (question.type === "True / false" ? false : question.options.length < 2 || question.options.some((option) => !option.trim()) || question.answer < 0 || question.answer >= question.options.length)))) { setActiveTab("quizzes"); toast.error("Complete each question and its answer."); return false; }
     const course = courses.find((item) => item.title === values.course);
-    const lesson = { ...values, id: record?.id || crypto.randomUUID(), title: values.title.trim(), courseId: course?.id, steps: values.contentSteps.length };
+    const lesson = { ...values, id: record?.id || crypto.randomUUID(), title: values.title.trim(), courseId: course?.id, steps: values.contentSteps.length, quizzes };
     const saved = await onSave(lesson);
     if (saved === false) return false;
-    await courseField?.saveQuizzes?.({ ...lesson, _recordId: saved._recordId }, quizzes);
   };
 
   const selectTab = (tab) => {

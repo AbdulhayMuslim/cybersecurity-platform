@@ -68,11 +68,6 @@ export function useAdminRecords(kind, fields, Editor = RecordEditor) {
     pendingDeletes.set(key, { timer, dismiss });
     announce();
   };
-  const replaceForLesson = async (lesson, quizzes) => {
-    if (kind !== "quizzes") return;
-    try { await recordsApi.quizzes(lesson._recordId, quizzes); await refresh(); announce(); }
-    catch (error) { toast.error(error.message); }
-  };
   const reorder = async (source, target) => {
     if (!["content", "courses"].includes(kind) || (kind === "content" && source.course !== target.course) || recordId(source) === recordId(target)) return;
     const siblings = records.filter((item) => kind === "courses" || item.course === source.course).sort((a, b) => a.order - b.order);
@@ -88,7 +83,7 @@ export function useAdminRecords(kind, fields, Editor = RecordEditor) {
   };
   const editingRecord = editor?.record ?? null;
   return {
-    records, loaded, replaceForLesson, reorder, toggleStatus,
+    records, loaded, reorder, toggleStatus,
     create: () => setEditor({ record: null }),
     edit: (record) => setEditor({ record }),
     remove: (record) => setDeleting(record),

@@ -103,6 +103,7 @@ export const recordsApi = {
 };
 export const studentApi = {
   catalog: () => api("/student/catalog"),
+  catalogVersion: () => api("/student/catalog/version"),
   progress: () => api("/student/progress"),
   steps: (data) => api("/student/steps", { method: "POST", data }),
   attempt: (data) => api("/student/attempts", { method: "POST", data }),

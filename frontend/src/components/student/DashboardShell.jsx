@@ -18,7 +18,7 @@ import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
 import DashboardToaster from "@/components/shared/DashboardToaster";
 import { useProfileAvatar } from "@/data/profileAvatar";
 import { useDashboardAuth } from "@/hooks/useDashboardAuth";
-import { loadStudentCatalog } from "@/data/studentLearning";
+import { loadStudentCatalog, refreshStudentCatalog } from "@/data/studentLearning";
 import { refreshProgress } from "@/data/learningProgress";
 import { refreshProfileDetails } from "@/data/profileDetails";
 import { refreshProfileAvatar } from "@/data/profileAvatar";
@@ -73,8 +73,8 @@ export default function DashboardShell({ children }) {
   }, [ready]);
   useLayoutEffect(() => {
     if (!ready || !catalogReady) return;
-    const refresh = () => loadStudentCatalog(true).then(({ changed }) => { if (changed) router.refresh(); }).catch(() => {});
-    const timer = window.setInterval(() => { if (!document.hidden) refresh(); }, 4000);
+    const refresh = () => refreshStudentCatalog().then(({ changed }) => { if (changed) router.refresh(); }).catch(() => {});
+    const timer = window.setInterval(() => { if (!document.hidden) refresh(); }, 30000);
     window.addEventListener("focus", refresh);
     return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
   }, [ready, catalogReady, router]);
