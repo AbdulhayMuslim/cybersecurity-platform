@@ -37,14 +37,26 @@ export default function AuthForm({ kind, className, children }) {
     if (kind === "login" && params.get("verification") === "verified") queueMicrotask(() => setMessage("Email verified. You can now sign in."));
   }, [kind]);
   useEffect(() => {
-    if (kind !== "login" || !signupCredentials?.credentials || !formRef.current) return;
+    if (kind !== "login" || !formRef.current) return;
+    if (new URLSearchParams(window.location.search).has("verification")) {
+      formRef.current.elements.email.value = "";
+      formRef.current.elements.password.value = "";
+      if (signupCredentials?.credentials) signupCredentials.setCredentials(null);
+      return;
+    }
+    if (!signupCredentials?.credentials) return;
     formRef.current.elements.email.value = signupCredentials.credentials.email;
     formRef.current.elements.password.value = signupCredentials.credentials.password;
-  }, [kind, signupCredentials?.credentials]);
+    signupCredentials.setCredentials(null);
+  }, [kind, signupCredentials]);
   function closeDialog() {
     setVerificationEmail("");
     setDialogError("");
-    if (kind === "signup") router.push("/login");
+    if (kind === "signup") {
+      const fields = formRef.current?.elements;
+      if (fields) signupCredentials?.setCredentials({ email: fields.email.value, password: fields.password.value });
+      router.push("/login");
+    }
   }
   async function resend() {
     setResending(true);
@@ -87,7 +99,6 @@ export default function AuthForm({ kind, className, children }) {
           email: fields.email,
           password: fields.password,
         });
-        signupCredentials?.setCredentials({ email: fields.email, password: fields.password });
         setVerificationEmail(fields.email);
         setVerificationSent(true);
       } else if (kind === "forgot") {
