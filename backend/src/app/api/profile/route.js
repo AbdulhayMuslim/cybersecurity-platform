@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { cookieName, publicUser, requireUser, validEmail, verifyPassword } from "@/lib/auth";
 import { body, checkOrigin, failure, options, response } from "@/lib/http";
+import { authRateLimited } from "@/lib/authThrottle";
 export const OPTIONS = options;
 export async function GET(request) {
   try { const auth = await requireUser(request); return auth.error ?? response({ profile: publicUser(auth.user) }, 200, request); } catch (error) { return failure(error, request); }
@@ -21,6 +22,7 @@ export async function PUT(request) {
       return response({ error: "Invalid profile." }, 400, request);
     }
     const email = data.email?.trim().toLowerCase();
+    if (email && email !== auth.user.email && email !== auth.user.pendingEmail && await authRateLimited(request, "email-change", auth.user.id, { ip: 30, email: 5 }, 3600)) return response({ error: "Too many email changes. Try again later." }, 429, request);
     if (email && email !== auth.user.email && await prisma.user.findFirst({ where: { email, id: { not: auth.user.id } } })) {
       return response({ error: "This email is already linked to another account. Choose a different address." }, 409, request);
     }

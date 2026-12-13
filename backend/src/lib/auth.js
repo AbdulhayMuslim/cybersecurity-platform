@@ -25,7 +25,7 @@ export async function currentUser(request) {
   const token = request.cookies.get(cookieName)?.value;
   if (!token) return null;
   const session = await prisma.session.findUnique({ where: { tokenHash: hash(token) }, include: { user: true } });
-  return session?.expiresAt > new Date() && session.user.status === "ACTIVE" ? session.user : null;
+  return session?.expiresAt > new Date() && session.user.status === "ACTIVE" && session.user.emailVerifiedAt ? session.user : null;
 }
 
 export async function requireUser(request, role) {

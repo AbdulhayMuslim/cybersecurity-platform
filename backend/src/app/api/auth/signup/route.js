@@ -1,11 +1,12 @@
 import { prisma } from "@/lib/db";
 import {
-  createSession,
   hashPassword,
   validEmail,
   validPassword,
 } from "@/lib/auth";
 import { body, checkOrigin, failure, options, response } from "@/lib/http";
+import { assertMailConfigured, MailConfigurationError, MailDeliveryError } from "@/lib/mail";
+import { sendEmailVerification } from "@/lib/emailVerification";
 export const OPTIONS = options;
 export async function POST(request) {
   if (!checkOrigin(request))
@@ -28,6 +29,7 @@ export async function POST(request) {
       request,
     );
   try {
+    assertMailConfigured();
     const user = await prisma.user.create({
       data: {
         name: data.name.trim(),
@@ -37,8 +39,12 @@ export async function POST(request) {
         profile: { create: {} },
       },
     });
-    return createSession(user, request);
+    try { await sendEmailVerification(user.id, user.email); }
+    catch (error) { await prisma.user.delete({ where: { id: user.id } }); throw error; }
+    return response({ message: "Check your email to verify your account before signing in." }, 201, request);
   } catch (error) {
+    if (error instanceof MailConfigurationError) return response({ error: "Email verification is unavailable. Please try again later." }, 503, request);
+    if (error instanceof MailDeliveryError) return response({ error: "We could not send the verification email. Please try again later." }, 502, request);
     if (error.code === "P2002")
       return response(
         { error: "An account with this email already exists." },

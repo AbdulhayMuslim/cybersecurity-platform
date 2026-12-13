@@ -85,8 +85,8 @@ export async function updateRecord(kind, id, values) {
       return tx.lesson.findUnique({ where: { id }, include: lessonInclude });
     }); return lessonView(row);
   }
-  if (kind === "students") return studentView(await prisma.user.update({ where: { id }, data: { name: values.name?.trim(), email: values.email?.trim().toLowerCase(), status: values.status ? values.status === "Suspended" ? "SUSPENDED" : "ACTIVE" : undefined }, include: { progress: { where: { completedAt: { not: null } } }, attempts: true } }));
-  if (kind === "admins") return adminView(await prisma.user.update({ where: { id, role: "ADMIN" }, data: { name: values.name?.trim(), email: values.email?.trim().toLowerCase(), status: values.status ? values.status === "Suspended" ? "SUSPENDED" : "ACTIVE" : undefined } }));
+  if (kind === "students") return studentView(await prisma.user.update({ where: { id }, data: { name: values.name?.trim(), pendingEmail: values.email?.trim().toLowerCase(), status: values.status ? values.status === "Suspended" ? "SUSPENDED" : "ACTIVE" : undefined }, include: { progress: { where: { completedAt: { not: null } } }, attempts: true } }));
+  if (kind === "admins") return adminView(await prisma.user.update({ where: { id, role: "ADMIN" }, data: { name: values.name?.trim(), pendingEmail: values.email?.trim().toLowerCase(), status: values.status ? values.status === "Suspended" ? "SUSPENDED" : "ACTIVE" : undefined } }));
   throw new Error("Unsupported record type.");
 }
 

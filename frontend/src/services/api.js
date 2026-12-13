@@ -48,6 +48,8 @@ export async function api(path, { method = "GET", data, ...options } = {}) {
       payload.error || `Request failed (${result.status}).`,
     );
     error.status = result.status;
+    error.code = payload.code;
+    error.verificationSent = payload.verificationSent;
     if (
       (result.status === 401 || result.status === 403) &&
       !path.startsWith("/auth/")
@@ -66,10 +68,9 @@ export const authApi = {
     return result;
   },
   signup: async (data) => {
-    const result = await api("/auth/signup", { method: "POST", data });
-    announceAuthChange();
-    return result;
+    return api("/auth/signup", { method: "POST", data });
   },
+  resendVerification: (data) => api("/auth/resend-verification", { method: "POST", data }),
   logout: async () => {
     const result = await api("/auth/logout", { method: "POST" });
     announceAuthChange();

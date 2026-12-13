@@ -74,6 +74,8 @@ Reusable React behavior belongs in `src/hooks/`. Add `features/`, `services/`, o
 
 API routes belong in `backend/src/app/api/`. Shared server-only code belongs in `backend/src/lib/`. Database access must use environment variables and must never expose credentials to the frontend. Frontend components call the backend through `frontend/src/services/api.js`; backend session cookies and role checks protect dashboard operations.
 
+Student signup and administrator creation send an email verification link. Accounts must verify their email before password sign-in or use of a session. Email changes remain pending until the new address is verified. The bootstrap super admin is trusted as a local provisioning exception.
+
 The admin interface does not grant authority by itself. Every protected backend operation must verify the signed-in user and required role.
 
 ## Data ownership

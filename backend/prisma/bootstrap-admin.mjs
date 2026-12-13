@@ -16,6 +16,7 @@ try {
     email,
     name: process.env[`${prefix}_NAME`] || (role === "ADMIN" ? "AM Security Admin" : "AM Security Super Admin"),
     role,
+    emailVerifiedAt: role === "SUPER_ADMIN" ? new Date() : null,
     passwordHash: `${salt}:${scryptSync(password, salt, 64).toString("hex")}`,
   } });
   console.info(`${role} account created.`);

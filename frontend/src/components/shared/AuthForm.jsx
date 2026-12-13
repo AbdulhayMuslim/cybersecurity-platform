@@ -1,9 +1,11 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authApi } from "@/services/api";
 import AppButton from "@/components/shared/AppButton";
+import EmailVerificationDialog from "@/components/shared/EmailVerificationDialog";
+import { useSignupCredentials } from "@/components/shared/SignupCredentials";
 
 const AuthBusyContext = createContext(false);
 
@@ -21,10 +23,37 @@ export default function AuthForm({ kind, className, children }) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [verificationEmail, setVerificationEmail] = useState("");
+  const [resending, setResending] = useState(false);
+  const [verificationSent, setVerificationSent] = useState(false);
+  const [dialogMessage, setDialogMessage] = useState("");
+  const [dialogError, setDialogError] = useState("");
+  const formRef = useRef(null);
+  const signupCredentials = useSignupCredentials();
   useEffect(() => {
-    const reason = new URLSearchParams(window.location.search).get("error");
+    const params = new URLSearchParams(window.location.search);
+    const reason = params.get("error");
     if (reason && kind === "login") queueMicrotask(() => setError(reason));
+    if (kind === "login" && params.get("verification") === "verified") queueMicrotask(() => setMessage("Email verified. You can now sign in."));
   }, [kind]);
+  useEffect(() => {
+    if (kind !== "login" || !signupCredentials?.credentials || !formRef.current) return;
+    formRef.current.elements.email.value = signupCredentials.credentials.email;
+    formRef.current.elements.password.value = signupCredentials.credentials.password;
+  }, [kind, signupCredentials?.credentials]);
+  function closeDialog() {
+    setVerificationEmail("");
+    setDialogError("");
+    if (kind === "signup") router.push("/login");
+  }
+  async function resend() {
+    setResending(true);
+    setDialogMessage("");
+    setDialogError("");
+    try { setDialogMessage((await authApi.resendVerification({ email: verificationEmail })).message); }
+    catch (caught) { setDialogError(caught.message); }
+    finally { setResending(false); }
+  }
   async function submit(event) {
     event.preventDefault();
     if (busy) return;
@@ -39,12 +68,14 @@ export default function AuthForm({ kind, className, children }) {
     setBusy(true);
     setError("");
     setMessage("");
+    if (kind === "login") setVerificationEmail("");
     try {
       if (kind === "login") {
         const { user } = await authApi.login({
           email: fields.email,
           password: fields.password,
         });
+        signupCredentials?.setCredentials(null);
         router.push(
           user.role === "ADMIN" || user.role === "SUPER_ADMIN"
             ? "/admin"
@@ -56,7 +87,9 @@ export default function AuthForm({ kind, className, children }) {
           email: fields.email,
           password: fields.password,
         });
-        router.push("/dashboard");
+        signupCredentials?.setCredentials({ email: fields.email, password: fields.password });
+        setVerificationEmail(fields.email);
+        setVerificationSent(true);
       } else if (kind === "forgot") {
         await authApi.requestReset({ email: fields.email });
         setMessage("If that account exists, a reset link has been requested.");
@@ -67,13 +100,18 @@ export default function AuthForm({ kind, className, children }) {
         router.push("/login");
       }
     } catch (caught) {
-      setError(caught.message);
+      if (kind === "login" && caught.code === "EMAIL_UNVERIFIED") {
+        setVerificationEmail(fields.email);
+        setVerificationSent(Boolean(caught.verificationSent));
+        setDialogMessage("");
+        setDialogError("");
+      } else setError(caught.message);
     } finally {
       setBusy(false);
     }
   }
   return (
-    <form onSubmit={submit} className={className} aria-busy={busy}>
+    <><form ref={formRef} onSubmit={submit} className={className} aria-busy={busy}>
       <AuthBusyContext.Provider value={busy}>
         {children}
       </AuthBusyContext.Provider>
@@ -94,5 +132,7 @@ export default function AuthForm({ kind, className, children }) {
         </p>
       )}
     </form>
+    {verificationEmail && <EmailVerificationDialog mode={kind} email={verificationEmail} sent={verificationSent} resending={resending} error={dialogError} message={dialogMessage} onDone={closeDialog} onResend={resend} />}
+    </>
   );
 }
