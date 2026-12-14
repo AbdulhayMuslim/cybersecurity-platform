@@ -70,7 +70,8 @@ export const authApi = {
   signup: async (data) => {
     return api("/auth/signup", { method: "POST", data });
   },
-  resendVerification: (data) => api("/auth/resend-verification", { method: "POST", data }),
+  resendVerification: (data) =>
+    api("/auth/resend-verification", { method: "POST", data }),
   logout: async () => {
     const result = await api("/auth/logout", { method: "POST" });
     announceAuthChange();

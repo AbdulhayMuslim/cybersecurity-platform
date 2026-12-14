@@ -34,19 +34,22 @@ export default function AuthForm({ kind, className, children }) {
     const params = new URLSearchParams(window.location.search);
     const reason = params.get("error");
     if (reason && kind === "login") queueMicrotask(() => setError(reason));
-    if (kind === "login" && params.get("verification") === "verified") queueMicrotask(() => setMessage("Email verified. You can now sign in."));
+    if (kind === "login" && params.get("verification") === "verified")
+      queueMicrotask(() => setMessage("Email verified. You can now sign in."));
   }, [kind]);
   useEffect(() => {
     if (kind !== "login" || !formRef.current) return;
     if (new URLSearchParams(window.location.search).has("verification")) {
       formRef.current.elements.email.value = "";
       formRef.current.elements.password.value = "";
-      if (signupCredentials?.credentials) signupCredentials.setCredentials(null);
+      if (signupCredentials?.credentials)
+        signupCredentials.setCredentials(null);
       return;
     }
     if (!signupCredentials?.credentials) return;
     formRef.current.elements.email.value = signupCredentials.credentials.email;
-    formRef.current.elements.password.value = signupCredentials.credentials.password;
+    formRef.current.elements.password.value =
+      signupCredentials.credentials.password;
     signupCredentials.setCredentials(null);
   }, [kind, signupCredentials]);
   function closeDialog() {
@@ -54,7 +57,11 @@ export default function AuthForm({ kind, className, children }) {
     setDialogError("");
     if (kind === "signup") {
       const fields = formRef.current?.elements;
-      if (fields) signupCredentials?.setCredentials({ email: fields.email.value, password: fields.password.value });
+      if (fields)
+        signupCredentials?.setCredentials({
+          email: fields.email.value,
+          password: fields.password.value,
+        });
       router.push("/login");
     }
   }
@@ -62,9 +69,16 @@ export default function AuthForm({ kind, className, children }) {
     setResending(true);
     setDialogMessage("");
     setDialogError("");
-    try { setDialogMessage((await authApi.resendVerification({ email: verificationEmail })).message); }
-    catch (caught) { setDialogError(caught.message); }
-    finally { setResending(false); }
+    try {
+      setDialogMessage(
+        (await authApi.resendVerification({ email: verificationEmail }))
+          .message,
+      );
+    } catch (caught) {
+      setDialogError(caught.message);
+    } finally {
+      setResending(false);
+    }
   }
   async function submit(event) {
     event.preventDefault();
@@ -122,28 +136,45 @@ export default function AuthForm({ kind, className, children }) {
     }
   }
   return (
-    <><form ref={formRef} onSubmit={submit} className={className} aria-busy={busy}>
-      <AuthBusyContext.Provider value={busy}>
-        {children}
-      </AuthBusyContext.Provider>
-      {error && (
-        <p
-          role="alert"
-          className="col-span-full mx-5 mt-3 text-center text-sm font-medium text-red-600 dark:text-red-400"
-        >
-          {error}
-        </p>
+    <>
+      <form
+        ref={formRef}
+        onSubmit={submit}
+        className={className}
+        aria-busy={busy}
+      >
+        <AuthBusyContext.Provider value={busy}>
+          {children}
+        </AuthBusyContext.Provider>
+        {error && (
+          <p
+            role="alert"
+            className="col-span-full mx-5 mt-3 text-center text-sm font-medium text-red-600 dark:text-red-400"
+          >
+            {error}
+          </p>
+        )}
+        {message && (
+          <p
+            role="status"
+            className="col-span-full mx-5 mt-3 text-center text-sm font-medium text-brand-secondary"
+          >
+            {message}
+          </p>
+        )}
+      </form>
+      {verificationEmail && (
+        <EmailVerificationDialog
+          mode={kind}
+          email={verificationEmail}
+          sent={verificationSent}
+          resending={resending}
+          error={dialogError}
+          message={dialogMessage}
+          onDone={closeDialog}
+          onResend={resend}
+        />
       )}
-      {message && (
-        <p
-          role="status"
-          className="col-span-full mx-5 mt-3 text-center text-sm font-medium text-brand-secondary"
-        >
-          {message}
-        </p>
-      )}
-    </form>
-    {verificationEmail && <EmailVerificationDialog mode={kind} email={verificationEmail} sent={verificationSent} resending={resending} error={dialogError} message={dialogMessage} onDone={closeDialog} onResend={resend} />}
     </>
   );
 }
