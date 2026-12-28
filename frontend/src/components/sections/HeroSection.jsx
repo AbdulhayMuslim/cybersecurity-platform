@@ -29,7 +29,7 @@ export default function HeroSection() {
     >
       <div className="pointer-events-none absolute left-[7%] top-24 size-64 rounded-full bg-brand-primary/10 blur-[100px]" />
       <div className="pointer-events-none absolute bottom-20 right-[6%] size-72 rounded-full bg-brand-secondary/10 blur-[110px]" />
-      <div className="pointer-events-none absolute inset-0 opacity-65 [background-image:linear-gradient(color-mix(in_srgb,var(--border)_85%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--border)_85%,transparent)_1px,transparent_1px)] [background-size:40px_40px] [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" />
+      <div className="pointer-events-none absolute inset-0 opacity-65 bg-[linear-gradient(color-mix(in_srgb,var(--border)_85%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--border)_85%,transparent)_1px,transparent_1px)] bg-size-[40px_40px] mask-[linear-gradient(to_bottom,black,transparent_80%)]" />
       <div className="relative mx-auto grid w-full max-w-7xl items-center gap-10 md:gap-10 lg:grid-cols-[1.05fr_.95fr] lg:gap-10">
         <div className="order-2 flex flex-col items-center text-center lg:order-1 lg:items-start lg:text-left">
           <div className="mb-7 inline-flex items-center gap-3 rounded-full border border-border bg-surface px-3 py-2 pr-4 shadow-sm">
@@ -80,8 +80,8 @@ export default function HeroSection() {
           </div>
         </div>
         <div className="order-1 mx-auto w-full max-w-xl lg:order-2 lg:max-w-xl">
-          <div className="relative flex min-h-88 flex-col justify-center gap-5 px-2 pt-4 pb-0 sm:min-h-[24rem] sm:px-8 sm:py-5 md:min-h-[23rem] md:py-3 lg:min-h-[32rem] lg:py-10">
-            <div className="absolute left-1/2 top-1/2 size-72 -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-primary/20 bg-brand-primary/5 sm:size-80 lg:size-[22rem]" />
+          <div className="relative flex min-h-88 flex-col justify-center gap-5 px-2 pt-4 pb-0 sm:min-h-96 sm:px-8 sm:py-5 md:min-h-92 md:py-3 lg:min-h-128 lg:py-10">
+            <div className="absolute left-1/2 top-1/2 size-72 -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-primary/20 bg-brand-primary/5 sm:size-80 lg:size-88" />
             <div className="absolute left-1/2 top-1/2 grid size-28 -translate-x-1/2 -translate-y-1/2 rotate-6 place-items-center rounded-[1.75rem] bg-brand-primary text-brand-contrast shadow-2xl shadow-brand-primary/25">
               <LockKeyhole size={44} />
             </div>
