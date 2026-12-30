@@ -10,7 +10,7 @@ const devices = [
 export default function NetworkSection() {
   return (
     <section id="network" className={shell}>
-      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] border border-[var(--showcase-border)] bg-[var(--showcase-bg)] px-6 py-12 text-[var(--showcase-text)] shadow-[0_30px_90px_rgba(15,23,42,.12)] sm:px-10 lg:px-14 lg:py-12">
+      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] border border-(--showcase-border) bg-(--showcase-bg) px-6 py-12 text-(--showcase-text) shadow-[0_30px_90px_rgba(15,23,42,.12)] sm:px-10 lg:px-14 lg:py-12">
         <div className="absolute -left-24 -top-32 size-96 rounded-full bg-brand-primary/25 blur-[110px]" />
         <div className="absolute -bottom-40 -right-32 size-[30rem] rounded-full bg-brand-secondary/20 blur-[130px]" />
         <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(color-mix(in_srgb,var(--showcase-border)_65%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--showcase-border)_65%,transparent)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:linear-gradient(to_bottom,black,transparent_90%)]" />
@@ -23,7 +23,7 @@ export default function NetworkSection() {
             <h2 className="mt-6 max-w-2xl font-display text-[clamp(2.2rem,5vw,4.75rem)] font-semibold leading-[.98] tracking-[-.06em] sm:text-[clamp(2.8rem,5vw,4.75rem)]">
               Not every network is friendly.
             </h2>
-            <p className="mt-5 max-w-xl text-sm leading-6 text-[var(--showcase-muted)] sm:text-base sm:leading-7">
+            <p className="mt-5 max-w-xl text-sm leading-6 text-(--showcase-muted) sm:text-base sm:leading-7">
               Public WiFi is convenient, but it should never be trusted with
               sensitive activity. Verify the network, prefer mobile data, and
               avoid important logins.
@@ -36,7 +36,7 @@ export default function NetworkSection() {
               ].map((item) => (
                 <span
                   key={item}
-                  className="rounded-full border border-[var(--showcase-border)] bg-[var(--showcase-soft)] px-4 py-2 text-sm text-[var(--showcase-muted)]"
+                  className="rounded-full border border-(--showcase-border) bg-(--showcase-soft) px-4 py-2 text-sm text-(--showcase-muted)"
                 >
                   {item}
                 </span>
@@ -44,8 +44,8 @@ export default function NetworkSection() {
             </div>
           </div>
           <div className="relative mx-auto grid aspect-square w-full max-w-md place-items-center">
-            <div className="absolute inset-[6%] rounded-full border border-[var(--showcase-border)]" />
-            <div className="absolute inset-[20%] rounded-full border border-dashed border-[var(--showcase-border)]" />
+            <div className="absolute inset-[6%] rounded-full border border-(--showcase-border)" />
+            <div className="absolute inset-[20%] rounded-full border border-dashed border-(--showcase-border)" />
             <div className="relative grid size-28 place-items-center rounded-4xl bg-brand-primary text-brand-contrast shadow-2xl shadow-brand-primary/30">
               <ShieldCheck size={50} />
             </div>

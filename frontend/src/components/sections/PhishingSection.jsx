@@ -13,11 +13,11 @@ export default function PhishingSection() {
       <div className="mx-3 w-auto max-w-sm sm:mx-auto sm:w-full"><div className="relative aspect-[4/5]">
         <div className="absolute inset-0 rotate-3 rounded-[2.25rem] bg-brand-secondary/15" />
         <div className="absolute inset-0 -rotate-3 rounded-[2.25rem] border border-brand-primary/30 bg-brand-primary/10" />
-        <div className="absolute inset-3 flex flex-col overflow-hidden rounded-[1.7rem] border border-[var(--showcase-border)] bg-[var(--showcase-bg)] p-5 text-[var(--showcase-text)] shadow-xl dark:bg-gray-800">
-          <div className="flex items-center justify-between text-xs text-[var(--showcase-muted)]"><span>INBOX</span><span className="rounded-full bg-red-500/15 px-3 py-1 text-red-500 dark:text-red-300">Suspicious</span></div>
-          <div className="mt-7 flex items-center gap-3"><span className="grid size-11 place-items-center rounded-full bg-[var(--showcase-soft)] text-sm font-semibold">IT</span><div><p className="font-semibold">Security Team</p><p className="text-xs text-[var(--showcase-muted)]">support@secure-check.co</p></div></div>
+        <div className="absolute inset-3 flex flex-col overflow-hidden rounded-[1.7rem] border border-(--showcase-border) bg-(--showcase-bg) p-5 text-(--showcase-text) shadow-xl dark:bg-gray-800">
+          <div className="flex items-center justify-between text-xs text-(--showcase-muted)"><span>INBOX</span><span className="rounded-full bg-red-500/15 px-3 py-1 text-red-500 dark:text-red-300">Suspicious</span></div>
+          <div className="mt-7 flex items-center gap-3"><span className="grid size-11 place-items-center rounded-full bg-(--showcase-soft) text-sm font-semibold">IT</span><div><p className="font-semibold">Security Team</p><p className="text-xs text-(--showcase-muted)">support@secure-check.co</p></div></div>
           <h3 className="mt-9 font-display text-2xl font-semibold leading-tight">Your account will be locked today.</h3>
-          <p className="mt-4 text-sm leading-6 text-[var(--showcase-muted)]">Confirm your password immediately to keep access.</p>
+          <p className="mt-4 text-sm leading-6 text-(--showcase-muted)">Confirm your password immediately to keep access.</p>
           <div className="mt-7 rounded-full bg-red-500 py-3 text-center text-sm font-semibold text-white">Verify account</div>
           <div className="mt-auto flex items-center gap-2 rounded-2xl border border-amber-500/25 bg-amber-500/10 p-4 text-xs leading-5 text-amber-700 dark:text-amber-100"><MailWarning size={20} className="shrink-0" />This message uses urgency and an unfamiliar domain.</div>
         </div>
