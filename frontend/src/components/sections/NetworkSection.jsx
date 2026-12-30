@@ -12,8 +12,8 @@ export default function NetworkSection() {
     <section id="network" className={shell}>
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] border border-(--showcase-border) bg-(--showcase-bg) px-6 py-12 text-(--showcase-text) shadow-[0_30px_90px_rgba(15,23,42,.12)] sm:px-10 lg:px-14 lg:py-12">
         <div className="absolute -left-24 -top-32 size-96 rounded-full bg-brand-primary/25 blur-[110px]" />
-        <div className="absolute -bottom-40 -right-32 size-[30rem] rounded-full bg-brand-secondary/20 blur-[130px]" />
-        <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(color-mix(in_srgb,var(--showcase-border)_65%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--showcase-border)_65%,transparent)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:linear-gradient(to_bottom,black,transparent_90%)]" />
+        <div className="absolute -bottom-40 -right-32 size-120 rounded-full bg-brand-secondary/20 blur-[130px]" />
+        <div className="absolute inset-0 opacity-30 bg-[linear-gradient(color-mix(in_srgb,var(--showcase-border)_65%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--showcase-border)_65%,transparent)_1px,transparent_1px)] bg-size-[32px_32px] mask-[linear-gradient(to_bottom,black,transparent_90%)]" />
         <div className="relative grid items-center gap-12 lg:grid-cols-[1fr_1fr]">
           <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
             <span className="inline-flex items-center gap-2 rounded-full border border-brand-secondary/25 bg-brand-secondary/10 px-4 py-2 text-sm font-semibold text-brand-secondary">
